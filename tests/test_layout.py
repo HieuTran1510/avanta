@@ -56,6 +56,12 @@ class Layout(unittest.TestCase):
         self.assertIn('OUT_FILE = os.path.join(HERE, "data", "tbyt_index.json.gz")', s)
         self.assertIn("STATE_DIR = os.environ.get", s)
 
+    def test_muasamcong_scripts_write_to_project_root(self):
+        for name in ("goi_thau.py", "thong_bao_mail.py"):
+            with open(os.path.join(ROOT, "scripts", name), encoding="utf-8") as f:
+                s = f.read()
+            self.assertIn("HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))", s, name)
+
     def test_env_example_documents_auto_update(self):
         with open(os.path.join(ROOT, ".env.example"), encoding="utf-8") as f:
             s = f.read()

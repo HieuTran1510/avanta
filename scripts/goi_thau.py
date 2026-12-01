@@ -19,7 +19,7 @@ Thiếu thì bỏ qua, mặt hàng vẫn có, chỉ trống cột thông số.
 import difflib, glob, html as html_lib, json, os, re, shutil, ssl, subprocess, sys, time, unicodedata, urllib.request
 from datetime import datetime, timedelta
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # gốc dự án
 HOST = "https://muasamcong.mof.gov.vn"
 FORMS_URL = HOST + "/api/unau/portal/ebidinv/bido-inv-biddings-sign"
 FILE_URL = HOST + "/api/unau/edocproxy/file/share/"

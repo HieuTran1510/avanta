@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # gốc dự án
 STATE = os.path.join(HERE, "thong_bao_da_gui.json")
 SITE = "https://muasamcongadc.vercel.app"
 VN = timezone(timedelta(hours=7))

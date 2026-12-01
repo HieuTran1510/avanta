@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root { --bg1: #e9eef8; --bg2: #e6e3f3; --tile: #fff; --text: #1f2a44; --muted: #5b6b82; --surface: #fff; --line: #e2e8f0; --line-2: #eef2f7; --shadow: 0 1px 2px rgba(16,35,70,.08), 0 4px 14px rgba(16,35,70,.08); }
-/* Top bar kiá»ƒu Odoo */
+/* Top bar kiểu Odoo */
 .odoo-topbar{position:sticky;top:0;z-index:10001;display:flex;align-items:center;gap:14px;height:40px;padding:0 14px 0 0;background:transparent;color:#4c5564;font-size:13px}
 body.app-launcher .odoo-topbar{position:relative}
 .odoo-topbar .ob-right{margin-left:auto;display:flex;align-items:center;gap:2px;height:100%}
@@ -104,8 +104,8 @@ body.app-launcher .odoo-topbar{padding-left:12px;background:transparent;border:0
 <body class="app-launcher">
 <header class="odoo-topbar">
   <div class="ob-right">
-    <button class="odoo-icobtn" type="button" aria-label="ThÃ´ng bÃ¡o" title="ThÃ´ng bÃ¡o"><svg viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm7-5.5-1.6-1.7V10a5.4 5.4 0 0 0-4.1-5.2V4a1.3 1.3 0 0 0-2.6 0v.8A5.4 5.4 0 0 0 6.6 10v4.8L5 16.5V18h14z"/></svg><b id="odoo-badge" hidden>3</b></button>
-    <button class="odoo-icobtn" type="button" aria-label="Trá»£ giÃºp" title="Trá»£ giÃºp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.2-1.2 2.3H11v-.5c0-.9.4-1.4 1.1-2.1l1.3-1.3c.4-.4.6-.9.6-1.5a2.5 2.5 0 0 0-5 0H8a4 4 0 0 1 8 0c0 1-.4 1.9-1.1 2.6z"/></svg></button>
+    <button class="odoo-icobtn" type="button" aria-label="Thông báo" title="Thông báo"><svg viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm7-5.5-1.6-1.7V10a5.4 5.4 0 0 0-4.1-5.2V4a1.3 1.3 0 0 0-2.6 0v.8A5.4 5.4 0 0 0 6.6 10v4.8L5 16.5V18h14z"/></svg><b id="odoo-badge" hidden>3</b></button>
+    <button class="odoo-icobtn" type="button" aria-label="Trợ giúp" title="Trợ giúp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.2-1.2 2.3H11v-.5c0-.9.4-1.4 1.1-2.1l1.3-1.3c.4-.4.6-.9.6-1.5a2.5 2.5 0 0 0-5 0H8a4 4 0 0 1 8 0c0 1-.4 1.9-1.1 2.6z"/></svg></button>
     <div style="position:relative">
       <button class="odoo-user" id="odoo-user-btn" type="button" aria-haspopup="true" aria-expanded="false">
         <span class="odoo-avatar" id="odoo-avatar"></span>
@@ -121,24 +121,24 @@ body.app-launcher .odoo-topbar{padding-left:12px;background:transparent;border:0
   </div>
 </header>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16.5" y="4" width="4" height="16" rx="1"/><path d="M4 9 9 5l4 2 6-4"/></symbol><symbol id="icon-tender" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 20V5a1.5 1.5 0 0 1 2-1.5Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></symbol><symbol id="icon-price" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M12 11.5c-1.2 0-2 .6-2 1.4s.8 1.2 2 1.5 2 .7 2 1.5-.8 1.4-2 1.4m0-6.2v6.2"/></symbol><symbol id="icon-hospital" viewBox="0 0 24 24"><path d="M4 21V5h16v16M8 5V3h8v2M9 9v3M7.5 10.5h3M16 9h.01M16 13h.01M9 17h6v4"/></symbol><symbol id="icon-award" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5"/><path d="m9 21 3-2 3 2v-4H9z"/></symbol><symbol id="icon-glucose" viewBox="0 0 24 24"><path d="M12 3c2.8 4.1 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3.2-6.9 6-11Z"/><path d="M9 15.5c.7 1.1 1.4 1.5 2.5 1.5"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 5 5M8.5 10.8h4.6M10.8 8.5v4.6"/></symbol><symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1.5 1.5L11 8m2 1h4m-10 6 1.5 1.5L11 14m2 1h4"/></symbol><symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.4 13.5 1.1.8-1.1 2-1.3-.4a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-2.3l-.4-1.3a7.8 7.8 0 0 1-1.7 0l-.5 1.3h-2.2l-.2-1.4a7.8 7.8 0 0 1-1.5-.9l-1.3.4-1.1-2 1.1-.8a7.4 7.4 0 0 1 0-1.8l-1.1-.8 1.1-2 1.3.4a7.8 7.8 0 0 1 1.5-.9l.2-1.4h2.3l.4 1.3a7.8 7.8 0 0 1 1.7 0l.5-1.3h2.2l.2 1.4a7.8 7.8 0 0 1 1.5.9l1.3-.4 1.1 2-1.1.8a7.4 7.4 0 0 1 0 1.8Z"/></symbol></defs></svg>
-<aside class="app-sidebar" aria-label="Äiá»u hÆ°á»›ng chÃ­nh">
-  <a class="app-brand" href="/" aria-label="Trang chá»§ AVANTA"><span class="app-brand-mark">+</span><span>AVANTA<small>PHÃ’NG BÃN HÃ€NG</small></span></a>
+<aside class="app-sidebar" aria-label="Điều hướng chính">
+  <a class="app-brand" href="/" aria-label="Trang chủ AVANTA"><span class="app-brand-mark">+</span><span>AVANTA<small>PHÒNG BÁN HÀNG</small></span></a>
   <nav class="app-nav">
     <a href="/" data-route="/trang-chu"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Ph\u00f2ng ban</a>
-    <a href="/tong-quan" data-route="/tong-quan"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Tá»•ng quan</a>
-    <a href="/goi-thau" data-route="/goi-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tender"/></svg></span>GÃ³i tháº§u</a>
-    <a href="/bao-gia" data-route="/bao-gia"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-price"/></svg></span>BÃ¡o giÃ¡</a>
-    <a href="/co-so-y-te" data-route="/co-so-y-te"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-hospital"/></svg></span>CÆ¡ sá»Ÿ y táº¿</a>
-    <a href="/trung-thau" data-route="/trung-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-award"/></svg></span>Káº¿t quáº£ Test</a>
-    <a href="/duong-huyet" data-route="/duong-huyet"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-glucose"/></svg></span>Káº¿t quáº£ ÄÆ°á»ng huyáº¿t</a>
-    <a href="/index.html" data-route="/index.html"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-search"/></svg></span>Tra cá»©u thiáº¿t bá»‹ y táº¿</a>
-    <a href="/ban-hang/cong-viec" data-route="/ban-hang/cong-viec"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>CÃ´ng viá»‡c</a>
+    <a href="/tong-quan" data-route="/tong-quan"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Tổng quan</a>
+    <a href="/goi-thau" data-route="/goi-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tender"/></svg></span>Gói thầu</a>
+    <a href="/bao-gia" data-route="/bao-gia"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-price"/></svg></span>Báo giá</a>
+    <a href="/co-so-y-te" data-route="/co-so-y-te"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-hospital"/></svg></span>Cơ sở y tế</a>
+    <a href="/trung-thau" data-route="/trung-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-award"/></svg></span>Kết quả Test</a>
+    <a href="/duong-huyet" data-route="/duong-huyet"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-glucose"/></svg></span>Kết quả Đường huyết</a>
+    <a href="/index.html" data-route="/index.html"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-search"/></svg></span>Tra cứu thiết bị y tế</a>
+    <a href="/ban-hang/cong-viec" data-route="/ban-hang/cong-viec"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>Công việc</a>
     <a href="/crm" data-route="/crm"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>CRM</a>
-    <a href="/quan-tri" data-route="/quan-tri"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-settings"/></svg></span>Quáº£n trá»‹</a>
+    <a href="/quan-tri" data-route="/quan-tri"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-settings"/></svg></span>Quản trị</a>
   </nav>
-  <div class="app-sidebar-foot">AVANTA <span>â€¢</span> WORKSPACE</div>
+  <div class="app-sidebar-foot">AVANTA <span>•</span> WORKSPACE</div>
 </aside>
-<button class="app-menu-toggle" type="button" aria-label="Má»Ÿ menu" aria-expanded="false">â˜°</button>
+<button class="app-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">â˜°</button>
 <div class="app-backdrop"></div>
 <script>
 (() => {
@@ -162,12 +162,12 @@ body.app-launcher .odoo-topbar{padding-left:12px;background:transparent;border:0
 </div></header>
 <main>
   <div class="departments" id="departments"></div>
-  <section class="apps-view" aria-label="CÃ¡c á»©ng dá»¥ng PhÃ²ng bÃ¡n hÃ ng">
+  <section class="apps-view" aria-label="Các ứng dụng Phòng bán hàng">
     <div class="app-grid" id="app-grid"></div>
   </section>
 </main>
 <script>
-// Icon tá»± váº½: hÃ¬nh pháº³ng nhiá»u mÃ u chá»“ng lÃªn nhau (viewBox 64x64)
+// Icon tự vẽ: hình phẳng nhiều màu chồng lên nhau (viewBox 64x64)
 const I = {
   'tong-quan': `<rect x="6" y="8" width="52" height="48" rx="7" fill="#0b5cad"/><rect x="14" y="34" width="7" height="14" rx="2" fill="#8cc0f5"/><rect x="25" y="26" width="7" height="22" rx="2" fill="#fff"/><rect x="36" y="30" width="7" height="18" rx="2" fill="#8cc0f5"/><path d="M14 24l11-7 10 5 13-8" stroke="#f2b705" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="14" r="4" fill="#f2b705"/>`,
   'goi-thau': `<rect x="14" y="8" width="32" height="42" rx="4" fill="#8b5cf6"/><path d="M22 14h22l8 8v34a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#f97316"/><path d="M44 14v8h8z" fill="#fdba74"/><rect x="25" y="32" width="20" height="4" rx="2" fill="#fff"/><rect x="25" y="41" width="14" height="4" rx="2" fill="#fff"/>`,
@@ -233,7 +233,7 @@ const smallIcons = new Set(['css-sla','css-work','css-device','css-ticket','css-
 const tile = (a, badge) => `<a class="app" href="${a.href}"${a.ngoai ? ' target="_blank" rel="noopener"' : ''}>
   <div class="ico${badge ? ' badge' : ''}"><svg viewBox="${smallIcons.has(a.id) ? '0 0 24 24' : '0 0 64 64'}" aria-hidden="true">${I[a.id]}</svg>${badge ? `<b>${badge}</b>` : ''}</div>
   <span>${esc(a.ten)}</span></a>`;
-const departmentCard = d => `<a class="department" data-department="${d.id}" style="--dept:${d.color}" href="${d.href}" aria-label="Má»Ÿ ${esc(d.name)}">
+const departmentCard = d => `<a class="department" data-department="${d.id}" style="--dept:${d.color}" href="${d.href}" aria-label="Mở ${esc(d.name)}">
   <span class="department-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.icon}</svg></span>
   <span class="department-title">${esc(d.name)}</span></a>`;
 const $ = s => document.querySelector(s);
@@ -263,7 +263,7 @@ fetch('/api/auth?action=toi', { cache: 'no-store' }).then(r => r.ok ? r.json() :
   $('#odoo-avatar').textContent = (ten.trim()[0] || 'A').toUpperCase();
   draw(d.tai_khoan, d.cho_duyet);
 }).catch(() => {});
-// Menu ngÆ°á»i dÃ¹ng kiá»ƒu Odoo
+// Menu người dùng kiểu Odoo
 (() => {
   const btn = document.getElementById('odoo-user-btn'), menu = document.getElementById('odoo-menu');
   btn.addEventListener('click', e => {
