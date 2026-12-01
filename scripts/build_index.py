@@ -16,8 +16,9 @@ import argparse, gzip, json, os, subprocess, sys, time, urllib.error, urllib.par
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # vimda_scraper ở gốc
 import vimda_scraper as v
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DIR = os.path.join(HERE, "index")
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # gốc dự án, không phải scripts/
+STATE_DIR = os.environ.get("STATE_DIR", HERE)
+DIR = os.path.join(STATE_DIR, "index")
 LIST_FILE = os.path.join(DIR, "list.jsonl")
 DETAIL_FILE = os.path.join(DIR, "details.jsonl")
 STATE_FILE = os.path.join(DIR, "state.json")

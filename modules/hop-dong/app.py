@@ -6320,7 +6320,7 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def tep_tinh(self, ten):
-        goc = os.path.join(HERE, "public", "static")
+        goc = os.path.join(HERE, "public")
         p = os.path.realpath(os.path.join(goc, ten))
         if not p.startswith(goc + os.sep) or not os.path.isfile(p):
             self.send_error(404)

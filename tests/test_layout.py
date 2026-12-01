@@ -49,6 +49,19 @@ class Layout(unittest.TestCase):
                        "assets/js/tai_khoan.js", "assets/js/tro_ly.js", "assets/js/vercel_csv.js"):
             self.assertIn(needle, s, needle)
 
+    def test_build_index_writes_to_project_root(self):
+        with open(os.path.join(ROOT, "scripts", "build_index.py"), encoding="utf-8") as f:
+            s = f.read()
+        self.assertIn("HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))", s)
+        self.assertIn('OUT_FILE = os.path.join(HERE, "data", "tbyt_index.json.gz")', s)
+        self.assertIn("STATE_DIR = os.environ.get", s)
+
+    def test_env_example_documents_auto_update(self):
+        with open(os.path.join(ROOT, ".env.example"), encoding="utf-8") as f:
+            s = f.read()
+        self.assertIn("UPDATE_EVERY", s)
+        self.assertIn("GEMINI_API_KEY", s)
+
     def test_workflows_use_scripts_folder(self):
         for name in ("cap-nhat-bao-gia.yml", "goi-thau-moi.yml", "thong-bao-mail.yml"):
             with open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8") as f:

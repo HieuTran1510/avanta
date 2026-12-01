@@ -145,8 +145,8 @@ class Handler(BaseHTTPRequestHandler):
             raw = self.rfile.read(int(self.headers.get("Content-Length", "0"))) if self.command == "POST" else b""
             local_path = request_url.path.removeprefix("/hop-dong-app") or "/"
             if local_path.startswith("/static/") and self.command == "GET":
-                file_path = os.path.realpath(os.path.join(root, "public", "static", local_path[8:]))
-                static_root = os.path.realpath(os.path.join(root, "public", "static"))
+                file_path = os.path.realpath(os.path.join(root, "public", local_path[8:]))
+                static_root = os.path.realpath(os.path.join(root, "public"))
                 if not file_path.startswith(static_root + os.sep) or not os.path.isfile(file_path):
                     return self.send(404, {"loi": "Không tìm thấy tài nguyên."})
                 mime = __import__("mimetypes").guess_type(file_path)[0] or "application/octet-stream"

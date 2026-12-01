@@ -125,7 +125,8 @@ if os.path.exists(INDEX_FILE):
         index_rows.sort(key=lambda r: date_key(r["Ngày công bố"]), reverse=True)
         index_maker = [norm(r["Hãng / cơ sở sản xuất"] + " | " + r["Chủ sở hữu"]) for r in index_rows]
         index_info = {"count": len(index_rows), "built": data.get("built"), "complete_from": data.get("complete_from")}
-        print(f"Đã nạp kho dữ liệu: {len(index_rows):,} hồ sơ (đóng gói {data.get('built')}; mới nhất {index_info.get('newest')})", file=sys.stderr)
+        newest = index_rows[0].get("Ngày công bố") if index_rows else None
+        print(f"Đã nạp kho dữ liệu: {len(index_rows):,} hồ sơ (đóng gói {data.get('built')}; mới nhất {newest})", file=sys.stderr)
     except Exception as e:
         print(f"Không nạp được kho dữ liệu: {e}", file=sys.stderr)
 

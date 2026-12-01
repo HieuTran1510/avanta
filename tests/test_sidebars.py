@@ -23,6 +23,11 @@ class SidebarsHidden(unittest.TestCase):
                 self.assertIn('id="an-sidebar"', s, name + " thiếu override ẩn sidebar")
                 self.assertIn("display:none", s, name + " không ẩn sidebar")
 
+    def test_tra_cuu_tile_is_visible_without_sidebar(self):
+        s = read("trang_chu.html")
+        self.assertIn("id: 'tra-cuu'", s)
+        self.assertRegex(s, r"\{ id: 'tra-cuu',[^}]*luon: true")
+
     def test_react_css_module_has_no_sidebar(self):
         s = read(os.path.join("modules", "css", "src", "App.tsx"))
         self.assertNotIn("Điều hướng Phòng CSS", s)
