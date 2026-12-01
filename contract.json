@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "ghi_chu": "Hợp đồng dữ liệu dùng chung giữa app.py (local/Render) và api/*.js (Vercel). Sửa field thì sửa ở đây trước, rồi cập nhật hai bên theo test.",
+  "tabs": ["goi-thau", "bao-gia", "co-so-y-te", "trung-thau", "duong-huyet", "so-sanh", "crm"],
+  "middleware_them": ["phieu-ho-tro"],
+  "crm": {
+    "action": {
+      "doc": "crm",
+      "luu": "crm-luu",
+      "xoa": "crm-xoa",
+      "nhap": "crm-nhap"
+    },
+    "khoa_du_lieu": ["khach", "nhat_ky", "muc_tieu", "ke_hoach", "thuc_hien", "nv", "khach_nv", "toi", "la_ql", "cap_nhat"],
+    "bang": {
+      "khach": {
+        "table": "mc_crm_khach",
+        "truong": {
+          "ten": {"cot": "ten", "kieu": "chuoi", "toi_da": 300, "bat_buoc": true},
+          "loai": {"cot": "loai", "kieu": "chuoi", "toi_da": 80},
+          "nv": {"cot": "nv", "kieu": "chuoi", "toi_da": 160},
+          "dia_chi": {"cot": "dia_chi", "kieu": "chuoi", "toi_da": 300},
+          "lien_he": {"cot": "lien_he", "kieu": "chuoi", "toi_da": 160},
+          "phone": {"cot": "phone", "kieu": "chuoi", "toi_da": 60},
+          "ghi_chu": {"cot": "ghi_chu", "kieu": "chuoi", "toi_da": 4000}
+        }
+      },
+      "nhat_ky": {
+        "table": "mc_crm_nhat_ky",
+        "truong": {
+          "ngay": {"cot": "ngay", "kieu": "chuoi", "toi_da": 20, "bat_buoc": true},
+          "khach": {"cot": "khach", "kieu": "chuoi", "toi_da": 300, "bat_buoc": true},
+          "nv": {"cot": "nv", "kieu": "chuoi", "toi_da": 160},
+          "lien_he": {"cot": "lien_he", "kieu": "chuoi", "toi_da": 200},
+          "chuc_vu": {"cot": "chuc_vu", "kieu": "chuoi", "toi_da": 200},
+          "loai": {"cot": "loai", "kieu": "chuoi", "toi_da": 80},
+          "phan_loai": {"cot": "phan_loai", "kieu": "chuoi", "toi_da": 4},
+          "hang_muc": {"cot": "hang_muc", "kieu": "chuoi", "toi_da": 80},
+          "noi_dung": {"cot": "noi_dung", "kieu": "chuoi", "toi_da": 5000},
+          "san_pham": {"cot": "san_pham", "kieu": "json", "toi_da": 20000},
+          "ket_luan": {"cot": "ket_luan", "kieu": "chuoi", "toi_da": 3000},
+          "link": {"cot": "link", "kieu": "chuoi", "toi_da": 2000},
+          "muc_dich": {"cot": "muc_dich", "kieu": "chuoi", "toi_da": 4000},
+          "ket_qua": {"cot": "ket_qua", "kieu": "chuoi", "toi_da": 4000},
+          "hanh_dong_tiep": {"cot": "hanh_dong_tiep", "kieu": "chuoi", "toi_da": 4000},
+          "han_tiep": {"cot": "han_tiep", "kieu": "chuoi", "toi_da": 20},
+          "trang_thai": {"cot": "trang_thai", "kieu": "chuoi", "toi_da": 80},
+          "ghi_chu": {"cot": "ghi_chu", "kieu": "chuoi", "toi_da": 4000}
+        }
+      },
+      "muc_tieu": {
+        "table": "mc_crm_muc_tieu",
+        "truong": {
+          "nam": {"cot": "nam", "kieu": "chuoi", "toi_da": 8},
+          "ma_hang": {"cot": "ma_hang", "kieu": "chuoi", "toi_da": 160, "bat_buoc": true},
+          "khach": {"cot": "khach", "kieu": "chuoi", "toi_da": 300},
+          "co_so": {"cot": "co_so", "kieu": "chuoi", "toi_da": 300},
+          "sl_muc_tieu": {"cot": "sl_muc_tieu", "kieu": "so", "toi_da": 40},
+          "ghi_chu": {"cot": "ghi_chu", "kieu": "chuoi", "toi_da": 1000}
+        }
+      },
+      "ke_hoach": {
+        "table": "mc_crm_ke_hoach",
+        "truong": {
+          "khach": {"cot": "khach", "kieu": "chuoi", "toi_da": 300, "bat_buoc": true},
+          "nam": {"cot": "nam", "kieu": "chuoi", "toi_da": 8},
+          "phuong_an": {"cot": "phuong_an", "kieu": "chuoi", "toi_da": 4000},
+          "hanh_dong": {"cot": "hanh_dong", "kieu": "chuoi", "toi_da": 4000},
+          "dinh_ky": {"cot": "dinh_ky", "kieu": "chuoi", "toi_da": 300},
+          "ghi_chu": {"cot": "ghi_chu", "kieu": "chuoi", "toi_da": 4000}
+        }
+      }
+    }
+  },
+  "cong_viec": {
+    "action": {
+      "doc": "cong-viec",
+      "luu": "cong-viec-luu"
+    },
+    "luu_truong": ["ma", "nv", "khach", "tham_gia", "san_pham", "ket_qua", "ghi_chu"],
+    "gia_tri_hop_le": {
+      "tham_gia": ["", "co", "khong"],
+      "ket_qua": ["", "cho", "trung", "truot", "huy"]
+    }
+  },
+  "nguoi_dung": {
+    "action": {
+      "doc": "ds",
+      "luu": "sua",
+      "xoa": "xoa",
+      "tao": "dang-ky",
+      "dat_mat_khau": "dat-mat-khau",
+      "gui_mat_khau": "gui-mat-khau",
+      "dat_lai_mat_khau": "dat-lai-mat-khau"
+    },
+    "khoa_du_lieu": ["id", "ten", "email", "sdt", "vai_tro", "ten_vai_tro", "trang_thai", "ngon_ngu",
+      "tabs", "kq_nv", "cv_nv", "tao_luc", "duyet_luc", "dang_nhap_cuoi"],
+    "truong": {
+      "ten": {"cot": "ten", "toi_da": 120, "bat_buoc": true},
+      "email": {"cot": "email", "toi_da": 200, "bat_buoc": true},
+      "sdt": {"cot": "sdt", "toi_da": 40},
+      "ngon_ngu": {"cot": "ngon_ngu", "toi_da": 20},
+      "vai_tro": {"cot": "vai_tro", "toi_da": 40},
+      "trang_thai": {"cot": "trang_thai", "toi_da": 40},
+      "tabs": {"cot": "tabs", "toi_da": 500},
+      "kq_nv": {"cot": "kq_nv", "toi_da": 1000},
+      "cv_nv": {"cot": "cv_nv", "toi_da": 100}
+    },
+    "gia_tri_hop_le": {
+      "trang_thai": ["cho_duyet", "hoat_dong", "khoa"],
+      "ngon_ngu": ["vi", "en"],
+      "vai_tro": ["admin", "quan_ly", "nhan_vien"]
+    }
+  }
+}

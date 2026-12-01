@@ -1,0 +1,83 @@
+name: tracuu
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8765
+      OPEN_BROWSER: "0"
+      CSS_EXTERNAL: "1"
+      CSS_BACKEND_URL: http://css:3000
+      STATE_DIR: /var/lib/tracuu
+      HD_DB: /var/lib/tracuu/hop_dong.db
+      LOCAL_ADMIN: "0"
+    expose:
+      - "8765"
+    volumes:
+      - app_state:/var/lib/tracuu
+    depends_on:
+      css:
+        condition: service_started
+    networks:
+      - backend
+
+  css:
+    build:
+      context: ./modules/css
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATA_DIR: /var/lib/css
+    expose:
+      - "3000"
+    volumes:
+      - css_data:/var/lib/css
+    networks:
+      - backend
+
+  # PostgreSQL is provisioned privately as requested. The current auth handler still
+  # uses Neon HTTP SQL and is NOT wired to this service until the DB adapter is ported.
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a strong POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      # Local-only by default. Do not change to 0.0.0.0 until VPS auth gateway is implemented.
+      - "${NGINX_BIND:-127.0.0.1}:${NGINX_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - backend
+
+volumes:
+  app_state:
+  css_data:
+  postgres_data:
+
+networks:
+  backend:
+    driver: bridge

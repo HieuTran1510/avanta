@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM · Khách hàng &amp; Nhật ký – AVANTA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f8;--surface:#fff;--text:#17233b;--muted:#68758c;--line:#e3e8f0;--line2:#f1f4f9;--blue:#155ca8;--violet:#6547b8;--shadow:0 1px 2px rgba(16,35,70,.06),0 8px 24px rgba(16,35,70,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--text);background:var(--bg)}
+.odoo-topbar{position:sticky;top:0;z-index:9900;display:flex;align-items:center;min-height:46px;padding:0 12px;background:transparent;border:0;box-shadow:none}
+.odoo-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid transparent;border-radius:5px;color:var(--text);text-decoration:none;font-weight:700;font-size:13px}
+.odoo-switch:hover{background:#f0ebfb;border-color:#e6dcf8;color:var(--violet)}.odoo-switch svg{width:17px;height:17px;fill:var(--blue)}
+.wrap{max-width:1320px;margin:0 auto;padding:22px clamp(14px,3vw,34px) 60px}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.eyebrow{margin:0 0 4px;color:var(--violet);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}h1{margin:0;font-size:25px;letter-spacing:-.04em}.sub{margin:6px 0 0;color:var(--muted);font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 14px}.tabs button{padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.btn{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:#c9d4e6}.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.danger{color:#b42318}
+input,select,textarea{font:inherit;font-size:12px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid #cfe0f8;border-color:var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.card .ch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.card h2{margin:0;font-size:14px}.card .cap{margin:0;color:var(--muted);font-size:11px}
+.scroll{overflow:auto;max-height:620px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line2);vertical-align:top}
+th{position:sticky;top:0;background:#f7f9fd;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap;z-index:1}tbody tr:hover{background:#fafbfe}td .s2{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef3fb;color:var(--blue);font-size:10px;font-weight:700}.tag.done{background:#e7f7ef;color:#087a4f}.tag.warn{background:#fff3e0;color:#a75c00}
+.bar2{display:flex;align-items:center;gap:6px;min-width:120px}.bar2 i{height:6px;flex:1;border-radius:99px;background:var(--line2);overflow:hidden}.bar2 i b{display:block;height:100%;background:var(--blue)}
+.pane{display:none}.pane.on{display:block}
+.drawer{margin-top:16px;padding:16px}.drawer h3{margin:0 0 4px;font-size:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.box{border:1px solid var(--line);border-radius:11px;padding:12px}.box h4{margin:0 0 8px;font-size:12px;color:var(--violet)}
+.tl{list-style:none;margin:0;padding:0}.tl li{padding:8px 0;border-bottom:1px solid var(--line2);font-size:12px}.tl li:last-child{border:0}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:12px}
+.modal{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;background:rgba(16,35,70,.38);padding:16px}.modal[hidden]{display:none}
+.sheet{width:min(660px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:15px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:18px}
+.sheet h3{margin:0 0 14px;font-size:16px}.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.f label{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%}.f .wide{grid-column:1/-1}.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10020;background:#14213d;color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;display:none}.toast.on{display:block}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr}.wrap{padding-top:14px}}
+</style>
+</head>
+<body>
+<div class="odoo-topbar"><a class="odoo-switch" href="/" aria-label="Về trang chủ"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx=".7"/><rect x="7" y="0" width="4" height="4" rx=".7"/><rect x="14" y="0" width="4" height="4" rx=".7"/><rect x="0" y="7" width="4" height="4" rx=".7"/><rect x="7" y="7" width="4" height="4" rx=".7"/><rect x="14" y="7" width="4" height="4" rx=".7"/><rect x="0" y="14" width="4" height="4" rx=".7"/><rect x="7" y="14" width="4" height="4" rx=".7"/><rect x="14" y="14" width="4" height="4" rx=".7"/></svg><span>CRM</span></a></div>
+<main class="wrap">
+  <header class="hd"><div><p class="eyebrow">Phòng bán hàng</p><h1>Khách hàng · Nhật ký làm việc</h1><p class="sub">Ghi lại lần đi gặp, thông tin khách hàng, mục tiêu và kế hoạch chăm sóc theo từng nhân viên.</p></div><span class="tag" id="who"></span></header>
+  <div class="tabs"><button data-t="khach" class="on">Khách hàng</button><button data-t="nhat_ky">Nhật ký</button><button data-t="muc_tieu">Mục tiêu</button><button data-t="ke_hoach">Kế hoạch</button></div>
+  <div class="bar"><input id="q" placeholder="Tìm tên khách, mã hàng, nội dung…" style="min-width:230px"><select id="fNv"><option value="">Tất cả nhân viên</option></select><button class="btn pri" id="add">+ Thêm</button><button class="btn" id="imp">Nhập Excel</button><button class="btn" id="exp">Xuất Excel</button></div>
+
+  <section class="pane on" id="p-khach"><div class="card"><div class="ch"><h2>Danh sách khách hàng</h2><p class="cap" id="c1"></p></div><div class="scroll"><table><thead><tr><th>Khách hàng</th><th>Loại</th><th>Nhân viên phụ trách</th><th>Liên hệ</th><th></th></tr></thead><tbody id="t-khach"></tbody></table></div></div><div class="card drawer" id="detail" hidden></div></section>
+   <section class="pane" id="p-nhat_ky"><div class="card"><div class="ch"><h2>Nhật ký công việc</h2><p class="cap" id="c2"></p></div><div class="scroll"><table><thead><tr><th>Thời gian</th><th>Nhân viên</th><th>Khách hàng</th><th>Người liên hệ</th><th>Chức vụ</th><th>Phân loại</th><th>Hạng mục</th><th>Hình thức</th><th>Nội dung</th><th>Sản phẩm</th><th>Số lượng</th><th>Đơn vị</th><th>Giá</th><th>Kết luận</th><th>Hành động tiếp</th><th>Hạn</th><th>Link</th><th></th></tr></thead><tbody id="t-nhat_ky"></tbody></table></div></div></section>
+  <section class="pane" id="p-muc_tieu"><div class="card"><div class="ch"><h2>Mục tiêu &amp; thực hiện theo mã hàng</h2><p class="cap">Thực hiện tính từ kết quả trúng thầu theo mã hàng + khách hàng (nhà thầu).</p></div><div class="scroll"><table><thead><tr><th>Năm</th><th>Mã hàng</th><th>Khách hàng</th><th>Cơ sở y tế</th><th>Mục tiêu</th><th>Thực hiện</th><th>Tỷ lệ</th><th></th></tr></thead><tbody id="t-muc_tieu"></tbody></table></div></div></section>
+  <section class="pane" id="p-ke_hoach"><div class="card"><div class="ch"><h2>Phương án · Hành động · Định kỳ</h2><p class="cap">Kế hoạch chăm sóc từng khách hàng, nhắc báo cáo định kỳ.</p></div><div class="scroll"><table><thead><tr><th>Khách hàng</th><th>Năm</th><th>Phương án</th><th>Hành động</th><th>Định kỳ</th><th></th></tr></thead><tbody id="t-ke_hoach"></tbody></table></div></div></section>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet"><h3 id="mTitle"></h3><div class="f" id="mForm"></div><div class="acts"><button class="btn" id="mCancel">Hủy</button><button class="btn pri" id="mSave">Lưu</button></div></div></div>
+<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g,'d').toLowerCase();
+let D = {khach:[],nhat_ky:[],muc_tieu:[],ke_hoach:[],thuc_hien:{},nv:[],khach_nv:[],toi:'',la_ql:true};
+let TAB = 'khach', EDIT = null;
+const FIELDS = {
+  khach: [['ten','Tên khách hàng','text',1],['loai','Loại','select:Cty thương mại|Nhà thầu|Bệnh viện|Phòng khám'],['nv','Nhân viên phụ trách','text'],['dia_chi','Địa chỉ','text'],['lien_he','Người liên hệ','text'],['phone','Điện thoại','text'],['ghi_chu','Ghi chú','textarea|wide']],
+  nhat_ky: [['ngay','Thời gian','datetime-local',1],['khach','Khách hàng','text',1],['nv','Nhân viên','text'],['lien_he','Người liên hệ','text'],['chuc_vu','Chức vụ','text'],['phan_loai','Phân loại','select:A|B|C|D'],['loai','Hình thức','select:Gọi điện|Gặp trực tiếp'],['hang_muc','Hạng mục','select:Xử lý đơn hàng|Thông tin sản phẩm|Thông tin đấu thầu|Chăm sóc khách hàng|Khác'],['noi_dung','Nội dung làm việc','textarea|wide'],['san_pham','Sản phẩm (JSON)','textarea|wide'],['ket_luan','Kết luận','textarea|wide'],['muc_dich','Mục đích / nội dung','textarea|wide'],['ket_qua','Kết quả','textarea|wide'],['link','Link dữ liệu','url'],['hanh_dong_tiep','Hành động tiếp theo','textarea|wide'],['han_tiep','Hạn tiếp','date'],['trang_thai','Trạng thái','select:Chưa xong|Đang làm|Hoàn thành'],['ghi_chu','Ghi chú','textarea|wide']],
+  muc_tieu: [['nam','Năm','number'],['ma_hang','Mã hàng','text',1],['khach','Khách hàng','text'],['co_so','Cơ sở y tế','text'],['sl_muc_tieu','Số lượng mục tiêu','number'],['ghi_chu','Ghi chú','text']],
+  ke_hoach: [['khach','Khách hàng','text',1],['nam','Năm','number'],['phuong_an','Phương án','textarea|wide'],['hanh_dong','Hành động','textarea|wide'],['dinh_ky','Định kỳ báo cáo','text'],['ghi_chu','Ghi chú','text']]
+};
+const TEN = {khach:'khách hàng',nhat_ky:'nhật ký',muc_tieu:'mục tiêu',ke_hoach:'kế hoạch'};
+function toast(x){const t=$('#toast');t.textContent=x;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+async function api(action, body){
+  const opt = body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'};
+  const r = await fetch('/api/auth?action='+encodeURIComponent(action),opt);
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.loi || ('HTTP '+r.status));
+  return j;
+}
+async function load(){ try{ D = Object.assign(D, await api('crm')); render(); }catch(e){ toast('Lỗi tải: '+e.message); } }
+let q = '', fnv = '';
+function match(row){ const s = fold(q); return !s || Object.values(row).some(v => fold(v).includes(s)); }
+function render(){
+  $('#who').textContent = (D.toi || 'Nhân viên') + (D.la_ql ? ' · Quản lý' : '');
+  const nvs = [...new Set((D.nv||[]).concat((D.khach||[]).map(x=>x.nv),(D.nhat_ky||[]).map(x=>x.nv)).filter(Boolean))].sort();
+  const sel = $('#fNv'); sel.innerHTML = '<option value="">Tất cả nhân viên</option>'+nvs.map(x=>`<option${x===fnv?' selected':''}>${esc(x)}</option>`).join('');
+  const okNv = r => !fnv || (r.nv||'') === fnv;
+  const khach = (D.khach||[]).filter(r=>okNv(r)&&match(r));
+  $('#c1').textContent = khach.length+' khách hàng';
+  $('#t-khach').innerHTML = khach.length ? khach.map(r=>`<tr><td><b>${esc(r.ten)}</b><span class="s2">${esc(r.dia_chi||'')}</span></td><td><span class="tag">${esc(r.loai||'Chưa rõ')}</span></td><td>${esc(r.nv||'—')}</td><td>${esc(r.lien_he||'')}<span class="s2">${esc(r.phone||'')}</span></td><td><button class="btn" data-open="${esc(r.id)}">Chi tiết</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Chưa có khách hàng. Bấm “+ Thêm”.</td></tr>';
+  const nk = (D.nhat_ky||[]).filter(r=>okNv(r)&&match(r));
+  $('#c2').textContent = nk.length+' lần ghi nhận';
+  $('#t-nhat_ky').innerHTML = nk.length ? nk.slice().sort((a,b)=>String(b.ngay||'').localeCompare(String(a.ngay||''))).map(r=>`<tr><td>${esc(r.ngay||'')}</td><td>${esc(r.nv||'')}</td><td><b>${esc(r.khach||'')}</b></td><td><span class="tag">${esc(r.loai||'')}</span></td><td>${esc(r.muc_dich||'')}<span class="s2">${esc(r.ket_qua||'')}</span></td><td>${esc(r.hanh_dong_tiep||'')}</td><td>${esc(r.han_tiep||'')}</td><td><button class="btn" data-edit="nhat_ky|${esc(r.id)}">Sửa</button></td></tr>`).join('') : '<tr><td colspan="8" class="empty">Chưa có nhật ký.</td></tr>';
+  const mt = (D.muc_tieu||[]).filter(r=>okNv(r)&&match(r));
+  $('#t-muc_tieu').innerHTML = mt.length ? mt.map(r=>{const thuc=+(D.thuc_hien[fold(r.ma_hang)+'|'+fold(r.khach)]||D.thuc_hien[fold(r.ma_hang)+'|'+fold(r.co_so)]||0),muc=+r.sl_muc_tieu||0,pc=muc?Math.min(999,Math.round(thuc/muc*100)):0;return `<tr><td>${esc(r.nam||'')}</td><td><b>${esc(r.ma_hang)}</b></td><td>${esc(r.khach||'—')}</td><td>${esc(r.co_so||'—')}</td><td>${muc.toLocaleString()}</td><td>${thuc.toLocaleString()}</td><td><div class="bar2"><i><b style="width:${Math.min(100,pc)}%"></b></i><span>${pc}%</span></div></td><td><button class="btn" data-edit="muc_tieu|${esc(r.id)}">Sửa</button></td></tr>`}).join('') : '<tr><td colspan="8" class="empty">Chưa có mục tiêu. Nhập từ Excel hoặc bấm “+ Thêm”.</td></tr>';
+  const kh = (D.ke_hoach||[]).filter(r=>match(r));
+  $('#t-ke_hoach').innerHTML = kh.length ? kh.map(r=>`<tr><td><b>${esc(r.khach)}</b></td><td>${esc(r.nam||'')}</td><td>${esc(r.phuong_an||'')}</td><td>${esc(r.hanh_dong||'')}</td><td>${esc(r.dinh_ky||'')}</td><td><button class="btn" data-edit="ke_hoach|${esc(r.id)}">Sửa</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Chưa có kế hoạch.</td></tr>';
+}
+function detail(id){
+  const r=(D.khach||[]).find(x=>x.id===id); if(!r)return;
+  const logs=(D.nhat_ky||[]).filter(x=>fold(x.khach)===fold(r.ten)).sort((a,b)=>String(b.ngay||'').localeCompare(String(a.ngay||'')));
+  const mt=(D.muc_tieu||[]).filter(x=>fold(x.khach)===fold(r.ten)||fold(x.co_so)===fold(r.ten));
+  const plans=(D.ke_hoach||[]).filter(x=>fold(x.khach)===fold(r.ten));
+  $('#detail').hidden=false;
+  $('#detail').innerHTML=`<h3>${esc(r.ten)}</h3><p class="cap">${esc(r.loai||'')} · phụ trách: ${esc(r.nv||'—')} · ${esc(r.lien_he||'')} ${esc(r.phone||'')}</p>
+  <div class="grid"><div class="box"><h4>Mục tiêu / thực hiện</h4>${mt.length?mt.map(x=>`<div>${esc(x.ma_hang)}: ${esc(x.sl_muc_tieu||0)} / ${esc(D.thuc_hien[fold(x.ma_hang)+'|'+fold(r.ten)]||D.thuc_hien[fold(x.ma_hang)+'|'+fold(x.co_so)]||0)}</div>`).join(''):'<span class="cap">Chưa có mục tiêu</span>'}</div>
+  <div class="box"><h4>Kế hoạch chăm sóc</h4>${plans.length?plans.map(x=>`<div><b>${esc(x.phuong_an||'')}</b><div class="s2">${esc(x.hanh_dong||'')} · ${esc(x.dinh_ky||'')}</div></div>`).join(''):'<span class="cap">Chưa có kế hoạch</span>'}</div></div>
+  <h4 style="margin:16px 0 0;font-size:13px">Nhật ký</h4><ul class="tl">${logs.length?logs.map(x=>`<li><b>${esc(x.ngay)}</b> · ${esc(x.loai||'')} · ${esc(x.nv||'')}<div>${esc(x.muc_dich||'')}</div>${x.hanh_dong_tiep?`<div class="s2">Tiếp: ${esc(x.hanh_dong_tiep)} ${esc(x.han_tiep||'')}</div>`:''}</li>`).join(''):'<li class="cap">Chưa có lần gặp nào</li>'}</ul>
+  <div class="acts"><button class="btn pri" id="logFor">+ Ghi lần đi gặp</button><button class="btn danger" data-del="khach|${esc(r.id)}">Xóa khách</button></div>`;
+  $('#logFor').onclick=()=>form('nhat_ky',null,r.ten,r.nv);
+  $('#detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function form(bang,row,khach,nv){
+  EDIT = row ? {bang,id:row.id} : null;
+  $('#mTitle').textContent=(row?'Sửa ':'Thêm ')+TEN[bang];
+  const nvs=[...new Set((D.nv||[]).concat((D.khach||[]).map(x=>x.nv)).filter(Boolean))];
+  const dl = `<datalist id="dlNv">${nvs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="dlKh">${(D.khach||[]).map(x=>`<option value="${esc(x.ten)}">`).join('')}</datalist>`;
+  $('#mForm').innerHTML=dl+'<div class="fgrid">'+FIELDS[bang].map(([k,label,type])=>{
+    const wide=String(type).includes('wide'),t=String(type).split('|')[0];
+    let v=row?String(row[k]??''):'';
+    if(!row && k==='khach' && khach) v=khach;
+    if(!row && k==='nv' && nv) v=nv;
+    if(!row && (k==='ngay'||k==='han_tiep')) v=new Date().toISOString().slice(0,10);
+    if(!row && k==='nam') v=String(new Date().getFullYear());
+    let inp;
+    if(t.startsWith('select:')){const opts=t.slice(7).split('|');inp=`<select name="${k}"><option value=""></option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;}
+    else if(t==='textarea') inp=`<textarea name="${k}" rows="3">${esc(k==='san_pham'&&row?JSON.stringify((()=>{try{return JSON.parse(v||'[]')}catch{return[]}})(),null,2):v)}</textarea>`;
+    else inp=`<input name="${k}" type="${t}" value="${esc(v)}" list="${k==='nv'?'dlNv':(k==='khach'?'dlKh':'')}" ${FIELDS[bang].some(f=>f[0]===k&&f[3])?'required':''}>`;
+    return `<div class="f${wide?' wide':''}"><label>${label}</label>${inp}</div>`;
+  }).join('')+'</div>';
+  $('#modal').hidden=false;
+}
+function readForm(bang){const out={};FIELDS[bang].forEach(([k])=>{const el=$('#mForm [name="'+k+'"]');out[k]=el?String(el.value||'').trim():''});if(bang==='nhat_ky'){try{out.san_pham=JSON.parse(out.san_pham||'[]')}catch{throw Error('Sản phẩm phải là JSON hợp lệ (mảng).')}}return out}
+async function sheetjs(){ if(window.XLSX)return; await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}) }
+function exportXlsx(){
+  const bangs=['khach','nhat_ky','muc_tieu','ke_hoach'],name={khach:'khach-hang',nhat_ky:'nhat-ky',muc_tieu:'muc-tieu',ke_hoach:'ke-hoach'};
+  sheetjs().then(()=>{const wb=XLSX.utils.book_new();bangs.forEach(b=>{const rows=[FIELDS[b].map(f=>f[1])].concat((D[b]||[]).map(r=>FIELDS[b].map(f=>r[f[0]]||'')));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),name[b])});XLSX.writeFile(wb,'crm-'+new Date().toISOString().slice(0,10)+'.xlsx')}).catch(()=>toast('Không tải được thư viện Excel'));
+}
+async function importXlsx(file){
+  await sheetjs();
+  const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array'});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  const out=[];
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i].map(x=>String(x||'').trim());
+    const h=r.findIndex(x=>fold(x)==='mahang');
+    if(h>=0){var ix={};r.forEach((x,j)=>{const k=fold(x);if(/mahang/.test(k))ix.ma=j;else if(/muctieu|muc tieu|muc-tieu/.test(k))ix.mt=j;else if(/khachhang/.test(k))ix.kh=j;else if(/cosoyte/.test(k))ix.cs=j;else if(/soluong|so luong/.test(k)&&ix.sl==null)ix.sl=j});continue}
+    if(!ix||!ix.ma)continue;
+    const ma=r[ix.ma];if(!ma||/^(ma hang|mã hàng)$/i.test(ma))continue;
+    out.push({nam:new Date().getFullYear(),ma_hang:ma,khach:ix.kh!=null?r[ix.kh]:'',co_so:ix.cs!=null?r[ix.cs]:'',sl_muc_tieu:Number(ix.mt!=null?r[ix.mt]:(ix.sl!=null?r[ix.sl]:0))||0,ghi_chu:''});
+  }
+  if(!out.length)return toast('Không tìm thấy cột “Mã hàng” trong file');
+  try{const j=await api('crm-nhap',{rows:out});toast('Đã nhập '+j.so+' dòng mục tiêu');await load()}catch(e){toast('Lỗi nhập: '+e.message)}
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+TAB));$('#add').textContent='+ Thêm '+TEN[TAB];$('#imp').style.display=TAB==='muc_tieu'?'':'none';$('#detail').hidden=true});
+$('#q').oninput=e=>{q=e.target.value;render()};$('#fNv').onchange=e=>{fnv=e.target.value;render()};
+$('#add').onclick=()=>form(TAB);
+$('#exp').onclick=exportXlsx;$('#imp').onclick=()=>$('#file').click();$('#file').onchange=e=>{if(e.target.files[0])importXlsx(e.target.files[0]);e.target.value=''};
+$('#mCancel').onclick=()=>$('#modal').hidden=true;
+$('#mSave').onclick=async()=>{const row=readForm(EDIT.bang);if(FIELDS[EDIT.bang].some(f=>f[3]&&!row[f[0]]))return toast('Thiếu thông tin bắt buộc');try{await api('crm-luu',{bang:EDIT.bang,row:Object.assign({},row,EDIT.id?{id:EDIT.id}:{})});$('#modal').hidden=true;await load()}catch(e){toast('Lỗi lưu: '+e.message)}};
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o)return detail(o.dataset.open);const ed=e.target.closest('[data-edit]');if(ed){const [b,id]=ed.dataset.edit.split('|');return form(b,(D[b]||[]).find(x=>x.id===id))}const del=e.target.closest('[data-del]');if(del&&confirm('Xóa mục này?')){const [b,id]=del.dataset.del;try{await api('crm-xoa',{bang:b,id});$('#detail').hidden=true;await load()}catch(x){toast(x.message)}}});
+load();
+</script>
+</body>
+</html>

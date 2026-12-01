@@ -1,0 +1,389 @@
+{
+  "_ghi_chu": "Sản phẩm quan tâm. 'tu' = từ khóa tìm trong tên mặt hàng (không phân biệt hoa thường). 'tim' = từ khóa gõ vào ô Loại hàng hóa trên muasamcong khi quét hằng ngày. 'loai_tru' = bỏ mặt hàng có các chữ này.",
+  "tim": [
+    "test",
+    "que thử",
+    "khay thử"
+  ],
+  "nhom": [
+    {
+      "ten": "HIV",
+      "tu": [
+        "HIV"
+      ]
+    },
+    {
+      "ten": "HBsAg / viêm gan B",
+      "tu": [
+        "HBsAg",
+        "HBeAg",
+        "HBsAb",
+        "HBcAb",
+        "HBc ",
+        "viêm gan B",
+        "siêu vi B",
+        "viên gan B",
+        "viêm gan siêu vi B",
+        "hbs",
+        "anti hbs",
+        "hbv",
+        "kháng nguyên hbs",
+        "kháng nguyên bề mặt"
+      ]
+    },
+    {
+      "ten": "HCV / viêm gan C",
+      "tu": [
+        "HCV",
+        "viêm gan C",
+        "siêu vi C",
+        "viên gan C",
+        "viêm gan siêu vi C"
+      ]
+    },
+    {
+      "ten": "HAV / HEV",
+      "tu": [
+        "HAV",
+        "HEV",
+        "viêm gan A",
+        "viêm gan E"
+      ]
+    },
+    {
+      "ten": "Dengue NS1",
+      "tu": [
+        "dengue",
+        "sốt xuất huyết",
+        "NS1",
+        "ns1ag",
+        "ns1 ag",
+        "dengue ns1"
+      ]
+    },
+    {
+      "ten": "Dengue IgG/IgM",
+      "tu": [],
+      "_ghi_chu": "tách tự động: chỉ kháng thể IgG/IgM"
+    },
+    {
+      "ten": "Dengue Duo (NS1 + IgG/IgM)",
+      "tu": [],
+      "_ghi_chu": "tách tự động: kháng nguyên NS1 + kháng thể trong một test"
+    },
+    {
+      "ten": "Dengue khác",
+      "tu": [],
+      "_ghi_chu": "không ghi rõ NS1 hay IgG/IgM"
+    },
+    {
+      "ten": "Giang mai",
+      "tu": [
+        "giang mai",
+        "syphilis",
+        "TPHA",
+        "RPR",
+        "treponema",
+        "pallidum"
+      ]
+    },
+    {
+      "ten": "Cúm A/B",
+      "tu": [
+        "cúm",
+        "influenza",
+        "covid",
+        "sars-cov",
+        "RSV",
+        "adeno",
+        "hợp bào hô hấp",
+        "andeno",
+        "flu a",
+        "flu b",
+        "sars cov",
+        "bệnh hô hấp",
+        "bệnh đường hô hấp",
+        "tác nhân gây bệnh đường hô hấp",
+        "adv"
+      ]
+    },
+    {
+      "ten": "Cúm AB/COVID",
+      "tu": [],
+      "_ghi_chu": "tách tự động: test kết hợp cúm A/B + COVID, không có RSV/Adeno"
+    },
+    {
+      "ten": "Cúm AB/COVID/RSV (4 in 1)",
+      "tu": [],
+      "_ghi_chu": "tách tự động: cúm A/B + COVID + RSV"
+    },
+    {
+      "ten": "Cúm AB/RSV/COV/Adeno",
+      "tu": [],
+      "_ghi_chu": "chỉ test 5 trong 1: cúm A, cúm B, RSV, COVID, Adeno"
+    },
+    {
+      "ten": "Hô hấp 6 in 1 trở lên",
+      "tu": [],
+      "_ghi_chu": "tách tự động: test từ 6 tác nhân trở lên"
+    },
+    {
+      "ten": "Cúm kết hợp khác",
+      "tu": [],
+      "_ghi_chu": "cúm kèm tác nhân khác không thuộc các nhóm trên"
+    },
+    {
+      "ten": "COVID-19",
+      "tu": [],
+      "_ghi_chu": "tách tự động từ nhóm hô hấp"
+    },
+    {
+      "ten": "RSV",
+      "tu": [],
+      "_ghi_chu": "tách tự động từ nhóm hô hấp"
+    },
+    {
+      "ten": "Adeno hô hấp",
+      "tu": [],
+      "_ghi_chu": "tách tự động từ nhóm hô hấp"
+    },
+    {
+      "ten": "Hô hấp khác (kết hợp không có cúm)",
+      "tu": [],
+      "_ghi_chu": "COVID+RSV, Mycoplasma, hMPV..."
+    },
+    {
+      "ten": "H. pylori",
+      "tu": [
+        "pylori",
+        "test nhanh HP",
+        "HP dạ dày",
+        "viêm dạ dày",
+        "pylor",
+        "helicobacter",
+        "hp"
+      ]
+    },
+    {
+      "ten": "Ma túy 4in1 (AMP/MOP/MET/THC)",
+      "tu": [
+        "ma túy",
+        "ma tuý",
+        "morphin",
+        "heroin",
+        "amphetamin",
+        "methamphetamin",
+        "MDMA",
+        "THC",
+        "ketamin",
+        "chất gây nghiện",
+        "codein",
+        "codeine",
+        "marijuana",
+        "cần sa",
+        "opiate",
+        "opiat",
+        "drug",
+        "doa",
+        "mop",
+        "met/",
+        "morphine",
+        "amp/"
+      ]
+    },
+    {
+      "ten": "Ma túy 5in1 (AMP/MOP/THC/COD/HER)",
+      "tu": []
+    },
+    {
+      "ten": "Ma túy khác",
+      "tu": []
+    },
+    {
+      "ten": "Thử thai hCG",
+      "tu": [
+        "hCG",
+        "thử thai",
+        "thai sớm"
+      ]
+    },
+    {
+      "ten": "Rota / Noro / máu ẩn trong phân",
+      "tu": [
+        "rota",
+        "noro",
+        "máu ẩn",
+        "máu trong phân",
+        "hồng cầu trong phân",
+        "rotavirus",
+        "norovirus",
+        "rôta",
+        "rotavirrus",
+        "fob",
+        "hồng cầu ẩn",
+        "máu ẩn trong phân"
+      ]
+    },
+    {
+      "ten": "Chlamydia / Strep / lao / Rubella",
+      "tu": [
+        "chlamydia",
+        "strep",
+        "kháng nguyên vi khuẩn lao",
+        "rubella",
+        "thử lao",
+        "test lao",
+        "nhanh lao",
+        "lao TB",
+        "tuberculosis",
+        "mycobacterium",
+        "lao",
+        "tb",
+        "tubeculosis",
+        "kháng thể kháng lao",
+        "kháng thể lao",
+        "bệnh lao"
+      ]
+    },
+    {
+      "ten": "Troponin",
+      "tu": [
+        "troponin"
+      ]
+    },
+    {
+      "ten": "Tay chân miệng EV71",
+      "tu": [
+        "EV71",
+        "tay chân miệng",
+        "chân tay miệng",
+        "chân, tay, miệng",
+        "enterovirus"
+      ]
+    },
+    {
+      "ten": "AFP / CEA / PSA",
+      "tu": [
+        "afp",
+        "cea",
+        "psa",
+        "alpha fetoprotein",
+        "kháng nguyên ung thư"
+      ]
+    },
+    {
+      "ten": "Vi khuẩn kháng carbapenem",
+      "tu": [
+        "carbapenem",
+        "kpc",
+        "ndm",
+        "oxa 48",
+        "oxa-48",
+        "resist 5",
+        "resist-5"
+      ]
+    },
+    {
+      "ten": "Ối vỡ / sinh non (IGFBP-1)",
+      "tu": [
+        "igfbp",
+        "actim prom",
+        "actim partus",
+        "ối vỡ",
+        "rỉ ối"
+      ]
+    },
+    {
+      "ten": "Sốt mò (Tsutsugamushi)",
+      "tu": [
+        "tsutsugamushi",
+        "sốt mò",
+        "scrub typhus",
+        "orientia"
+      ]
+    },
+    {
+      "ten": "Que thử nước tiểu",
+      "tu": [
+        "nước tiểu"
+      ]
+    },
+    {
+      "ten": "Đường huyết",
+      "tu": [
+        "đường huyết",
+        "đường máu",
+        "tiểu đường",
+        "que thử đường",
+        "test đường",
+        "que đường",
+        "thử đường",
+        "đường mao mạch",
+        "blood glucose",
+        "glucose mao mạch",
+        "test glucose",
+        "que glucose"
+      ]
+    }
+  ],
+  "can_co": [
+    "test",
+    "que thử",
+    "khay thử",
+    "thanh thử",
+    "rapid",
+    "cassette",
+    "kit thử",
+    "bộ thử",
+    "khay xét nghiệm",
+    "xét nghiệm nhanh",
+    "chẩn đoán nhanh",
+    "chuẩn đoán nhanh"
+  ],
+  "loai_tru": [
+    "testosteron",
+    "ELISA",
+    "PCR",
+    "real-time",
+    "nồng độ ức chế",
+    "kháng sinh đồ",
+    "định danh",
+    "khử khuẩn",
+    "sát khuẩn",
+    "chỉ thị",
+    "ống nghiệm",
+    "hóa chất định lượng",
+    "định lượng",
+    "chất chuẩn",
+    "hiệu chuẩn",
+    "control",
+    "nội kiểm",
+    "ngoại kiểm",
+    "peroxide",
+    "peracetic",
+    "clo ",
+    "chlorine",
+    "miễn dịch -",
+    "test miễn dịch",
+    "khí máu",
+    "điện giải",
+    "đột biến gen",
+    "dị ứng",
+    "hba1c",
+    "hb a1c",
+    "crp",
+    "c-reactive",
+    "sốt rét",
+    "malaria",
+    "ký sinh trùng",
+    "kí sinh trùng",
+    "aspergillus",
+    "galactomannan",
+    "galactomanan",
+    "lao động",
+    "bảo hộ",
+    "quần áo",
+    "công tác kĩ thuật",
+    "công tác kỹ thuật"
+  ]
+}

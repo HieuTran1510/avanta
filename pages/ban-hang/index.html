@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tra cứu TBYT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231f6feb%22/%3E%3Cpath d=%22M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+body::after { content: ""; position: fixed; inset: -50%; z-index: 9999; pointer-events: none;
+  background: url("/static/avanta-wm.png") repeat; background-size: 420px auto; opacity: .06; transform: rotate(-30deg); }
+@media print { body::after { opacity: .08; } }
+:root {
+  --bg: #f3f6fa; --surface: #ffffff; --text: #14213d; --muted: #5b6b82; --line: #e2e8f0; --line-2: #eef2f7;
+  --brand: #0b5cad; --brand-2: #0e9f9a; --accent: #0b5cad; --accent-soft: #e6f0fb;
+  --ok: #15803d; --ok-bg: #e8f7ee; --bad: #c2410c; --bad-bg: #fdeee6; --warn: #b45309; --warn-bg: #fdf3e2;
+  --k-slh: #4338ca; --k-slh-bg: #eef0ff; --k-cb: #0f766e; --k-cb-bg: #e3f6f3; --k-nk: #b45309; --k-nk-bg: #fdf3e2;
+  --skeleton: #e9eef5; --shadow: 0 1px 2px rgba(16,35,70,.06), 0 6px 20px rgba(16,35,70,.06);
+}* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+
+
+.hero { background: linear-gradient(120deg, var(--brand) 0%, #0a4a8c 45%, var(--brand-2) 100%); color: #fff; padding: 28px 16px 84px; }
+.hero-in { max-width: 1160px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.16); display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.logo svg { width: 22px; height: 22px; }
+h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
+h1 a { color: inherit; text-decoration: none; }
+.sub { color: rgba(255,255,255,.82); margin: 10px 0 0; font-size: 14px; }
+.sub a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+a.home { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; text-decoration: none;
+  font-size: 14px; font-weight: 500; white-space: nowrap; color: #fff; background: rgba(255,255,255,.14);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+a.home:hover { background: rgba(255,255,255,.24); }
+a.home svg { width: 16px; height: 16px; }
+
+.wrap { max-width: 1160px; margin: -60px auto 0; padding: 0 16px 64px; position: relative; }
+.panel { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 18px; border: 1px solid var(--line); }
+form { display: flex; gap: 10px; flex-wrap: wrap; }
+.qbox { flex: 1 1 320px; min-width: 0; position: relative; }
+.qbox svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--muted); }
+input[type=search] { width: 100%; padding: 13px 14px 13px 42px; font-size: 16px; border: 1.5px solid var(--line);
+  border-radius: 12px; background: var(--bg); color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s; }
+input[type=search]:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px var(--accent-soft); }
+button { padding: 12px 22px; font-size: 15px; border-radius: 12px; border: 0; cursor: pointer; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 4px 12px rgba(11,92,173,.25); font-family: inherit; }
+button:hover { filter: brightness(1.06); }
+button.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: none; font-weight: 500; padding: 9px 14px; font-size: 14px; }
+button.ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
+button:disabled { opacity: .5; cursor: default; filter: none; }
+.modes { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 0; }
+.modes label { cursor: pointer; }
+.modes input { display: none; }
+.modes span { display: inline-block; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 13px; color: var(--muted); background: var(--surface); transition: all .15s; }
+.modes span:hover { border-color: var(--accent); color: var(--accent); }
+.modes input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.note { font-size: 13px; color: var(--accent); margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; background: var(--accent-soft); }
+.filter { margin: 14px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.filter input { flex: 1 1 280px; min-width: 0; padding: 9px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--text); outline: none; }
+.filter input:focus, .filter input:not(:placeholder-shown) { border-color: var(--brand-2); background: var(--surface); box-shadow: 0 0 0 3px var(--k-cb-bg); }
+
+.sec { display: flex; align-items: center; gap: 10px; margin: 26px 2px 0; font-size: 18px; }
+.sec .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-bg);
+  padding: 3px 10px; border-radius: 999px; }
+.sec .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: p 1.6s infinite; }
+.sec .upd { font-size: 12.5px; font-weight: 600; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  color: var(--ok); background: var(--ok-bg); border: 1px solid transparent; }
+.sec .upd:hover { border-color: currentColor; }
+.sec .upd:disabled { cursor: progress; opacity: .75; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 2px 12px; }
+.status { color: var(--muted); font-size: 14px; }
+.status.err { color: var(--bad); }
+.opts { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+
+.results { display: grid; gap: 12px; }
+.res { display: grid; grid-template-columns: minmax(0,1fr) 230px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: 0 1px 2px rgba(16,35,70,.04); overflow: hidden; transition: box-shadow .15s, border-color .15s; }
+.res:hover { border-color: #c9d6e6; box-shadow: var(--shadow); }
+.res-main { padding: 16px 18px; min-width: 0; border-left: 4px solid var(--k, var(--line)); }
+.res-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.chip.k-slh { color: var(--k-slh); background: var(--k-slh-bg); }
+.chip.k-cb  { color: var(--k-cb);  background: var(--k-cb-bg); }
+.chip.k-nk  { color: var(--k-nk);  background: var(--k-nk-bg); }
+.chip.k-x   { color: var(--muted); background: var(--line-2); }
+.chip.ok  { color: var(--ok); background: var(--ok-bg); }
+.chip.bad { color: var(--bad); background: var(--bad-bg); }
+.chip.ok::before, .chip.bad::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.date { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+.prod { font-size: 16.5px; font-weight: 700; line-height: 1.4; margin: 0; color: var(--text); }
+.tm { color: var(--muted); font-size: 13.5px; margin-top: 2px; font-style: italic; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px 18px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line-2); }
+.facts div { min-width: 0; }
+.facts dt { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+.facts dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.facts .maker dd { font-weight: 600; color: var(--brand); }
+.res-side { background: linear-gradient(180deg, var(--line-2), transparent 140%); padding: 16px; display: flex; flex-direction: column; gap: 4px; border-left: 1px solid var(--line-2); }
+.sln-l { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.sln { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 14px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.ma { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.actions { display: flex; gap: 6px; margin-top: auto; padding-top: 12px; }
+.actions a { flex: 1; text-align: center; white-space: nowrap; font-size: 13px; font-weight: 600; text-decoration: none; padding: 7px 8px; border-radius: 9px;
+  border: 1px solid var(--line); color: var(--accent); background: var(--surface); }
+.actions a:hover { border-color: var(--accent); background: var(--accent-soft); }
+.meta { color: var(--muted); font-size: 13px; }
+.sk { display: inline-block; height: 12px; width: 70%; max-width: 160px; border-radius: 6px; background: var(--skeleton); animation: p 1.2s infinite; }
+@keyframes p { 50% { opacity: .45; } }
+a.lnk { color: var(--accent); text-decoration: none; font-size: 13px; white-space: nowrap; }
+a.lnk:hover { text-decoration: underline; }
+.empty { padding: 56px 16px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+.empty b { display: block; font-size: 16px; color: var(--text); margin-bottom: 4px; }
+.more { text-align: center; margin-top: 18px; display: flex; gap: 8px; justify-content: center; }
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text);
+  padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+.dlg { padding: 20px; }
+.dlg h2 { font-size: 18px; margin: 0 0 4px; }
+.dlg h3 { font-size: 14px; margin: 18px 0 6px; }
+.dlg p, .dlg li { font-size: 14px; color: var(--muted); margin: 4px 0; }
+.dlg ol { padding-left: 20px; margin: 6px 0; }
+.dlg input[type=url] { width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--text); margin: 6px 0; }
+.dlg .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.dlg .msg { font-size: 14px; margin-top: 10px; min-height: 1.5em; }
+.dlg .msg.ok { color: var(--ok); } .dlg .msg.err { color: var(--bad); }
+.dlg details { margin-top: 6px; } .dlg summary { cursor: pointer; font-size: 14px; color: var(--accent); }
+.dlg code { font-size: 12px; }
+.x { float: right; background: none; border: none; color: var(--muted); font-size: 22px; padding: 0 4px; line-height: 1; }
+mark { background: #fff3b0; color: inherit; border-radius: 3px; padding: 0 1px; }
+@media (max-width: 820px) {
+  .res { grid-template-columns: 1fr; }
+  .res-side { border-left: 0; border-top: 1px solid var(--line-2); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .actions { margin: 0 0 0 auto; padding: 0; }
+  .facts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .hero { padding: 20px 16px 76px; } h1 { font-size: 20px; } .logo { width: 36px; height: 36px; }
+  .facts { grid-template-columns: 1fr; } .panel { padding: 14px; } button { width: 100%; }
+  .date { margin-left: 0; width: 100%; }
+}
+
+.app-sidebar{position:fixed;inset:0 auto 0 0;z-index:10000;width:256px;display:flex;flex-direction:column;overflow-x:hidden;padding:22px 14px 14px;background:#fff;color:#151922;border-right:1px solid #e7eaf0;box-shadow:6px 0 28px rgba(22,34,54,.045);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.app-brand{display:flex;align-items:center;gap:11px;padding:2px 10px 24px;color:#151922;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:-.02em}
+.app-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#155ca8;color:#fff;font-size:26px;font-weight:500;line-height:1}
+.app-brand small{display:block;margin-top:3px;color:#8a93a2;font-size:9px;font-weight:600;letter-spacing:.13em}
+.app-nav{display:grid;gap:5px;overflow-x:hidden;overflow-y:auto}
+.app-nav a{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 11px;border-radius:9px;color:#4c5564;text-decoration:none;font-size:13px;font-weight:500;transition:background .16s,color .16s,transform .16s}
+.app-nav a:hover{background:#f2f6fb;color:#155ca8;transform:translateX(2px)}
+.app-nav a.is-active{background:#eaf2fb;color:#155ca8;font-weight:650}
+.app-nav a.is-active::before{position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#155ca8;content:""}
+.app-icon{display:grid;place-items:center;width:20px;flex:0 0 20px;color:#758093;line-height:1}.app-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app-nav a.is-active .app-icon{color:#155ca8}
+.app-sidebar-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid #edf0f4;color:#9199a6;font-size:9px;font-weight:600;letter-spacing:.1em}
+.app-sidebar-foot span{padding:0 4px;color:#155ca8}
+.app-menu-toggle,.app-backdrop{display:none}
+@media(min-width:761px){body{padding-left:256px!important}.hero{display:none!important}.wrap{margin:0 auto!important;padding-top:24px!important}.layout{margin-top:0!important}.app-sidebar{padding-top:25px}}
+@media(max-width:760px){.app-sidebar{width:min(290px,84vw);transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(15,23,42,.14)}body.app-menu-open .app-sidebar{transform:translateX(0)}.app-menu-toggle{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:10001;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e7eaf0;border-radius:12px;background:#fff;color:#172033;font-size:19px;box-shadow:0 4px 14px rgba(15,23,42,.12)}.app-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.34)}body.app-menu-open .app-backdrop{display:block}.hero{padding-left:62px!important}}
+</style>
+<style id="an-sidebar">
+html body{padding-left:0!important}
+html body .app-sidebar,html body .app-menu-toggle,html body .app-backdrop{display:none!important}
+html body .hero{padding-left:0!important}
+.odoo-topbar{position:sticky;top:0;z-index:9900;display:flex;align-items:center;min-height:46px;padding:0 12px;background:transparent;border:0;box-shadow:none}
+.odoo-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid transparent;border-radius:5px;color:#17233b;text-decoration:none;font:700 13px "Be Vietnam Pro",system-ui,sans-serif}
+.odoo-switch:hover{background:#f0ebfb;border-color:#e6dcf8;color:#6547b8}
+.odoo-switch svg{width:17px;height:17px;fill:#155ca8}
+</style>
+</head>
+<body>
+<div class="odoo-topbar"><a class="odoo-switch" href="/trang-chu?department=ban-hang" aria-label="Quay l?i danh s?ch module"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx=".7"/><rect x="7" y="0" width="4" height="4" rx=".7"/><rect x="14" y="0" width="4" height="4" rx=".7"/><rect x="0" y="7" width="4" height="4" rx=".7"/><rect x="7" y="7" width="4" height="4" rx=".7"/><rect x="14" y="7" width="4" height="4" rx=".7"/><rect x="0" y="14" width="4" height="4" rx=".7"/><rect x="7" y="14" width="4" height="4" rx=".7"/><rect x="14" y="14" width="4" height="4" rx=".7"/></svg><span class="odoo-switch-label"></span></a></div><script>document.querySelector(".odoo-switch-label").textContent="Tra c\u1ee9u thi\u1ebft b\u1ecb y t\u1ebf";</script>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16.5" y="4" width="4" height="16" rx="1"/><path d="M4 9 9 5l4 2 6-4"/></symbol><symbol id="icon-tender" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 20V5a1.5 1.5 0 0 1 2-1.5Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></symbol><symbol id="icon-price" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M12 11.5c-1.2 0-2 .6-2 1.4s.8 1.2 2 1.5 2 .7 2 1.5-.8 1.4-2 1.4m0-6.2v6.2"/></symbol><symbol id="icon-hospital" viewBox="0 0 24 24"><path d="M4 21V5h16v16M8 5V3h8v2M9 9v3M7.5 10.5h3M16 9h.01M16 13h.01M9 17h6v4"/></symbol><symbol id="icon-award" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5"/><path d="m9 21 3-2 3 2v-4H9z"/></symbol><symbol id="icon-glucose" viewBox="0 0 24 24"><path d="M12 3c2.8 4.1 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3.2-6.9 6-11Z"/><path d="M9 15.5c.7 1.1 1.4 1.5 2.5 1.5"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 5 5M8.5 10.8h4.6M10.8 8.5v4.6"/></symbol><symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1.5 1.5L11 8m2 1h4m-10 6 1.5 1.5L11 14m2 1h4"/></symbol><symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.4 13.5 1.1.8-1.1 2-1.3-.4a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-2.3l-.4-1.3a7.8 7.8 0 0 1-1.7 0l-.5 1.3h-2.2l-.2-1.4a7.8 7.8 0 0 1-1.5-.9l-1.3.4-1.1-2 1.1-.8a7.4 7.4 0 0 1 0-1.8l-1.1-.8 1.1-2 1.3.4a7.8 7.8 0 0 1 1.5-.9l.2-1.4h2.3l.4 1.3a7.8 7.8 0 0 1 1.7 0l.5-1.3h2.2l.2 1.4a7.8 7.8 0 0 1 1.5.9l1.3-.4 1.1 2-1.1.8a7.4 7.4 0 0 1 0 1.8Z"/></symbol></defs></svg>
+<aside class="app-sidebar" aria-label="Điều hướng chính">
+  <a class="app-brand" href="/" aria-label="Trang chủ AVANTA"><span class="app-brand-mark">+</span><span>AVANTA<small>PHÒNG BÁN HÀNG</small></span></a>
+  <nav class="app-nav">
+    <a href="/tong-quan" data-route="/tong-quan"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Tổng quan</a>
+    <a href="/goi-thau" data-route="/goi-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tender"/></svg></span>Gói thầu</a>
+    <a href="/bao-gia" data-route="/bao-gia"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-price"/></svg></span>Báo giá</a>
+    <a href="/co-so-y-te" data-route="/co-so-y-te"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-hospital"/></svg></span>Cơ sở y tế</a>
+    <a href="/trung-thau" data-route="/trung-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-award"/></svg></span>Kết quả Test</a>
+    <a href="/duong-huyet" data-route="/duong-huyet"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-glucose"/></svg></span>KQ Đường huyết</a>
+    <a href="/index.html" data-route="/index.html"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-search"/></svg></span>Tra cứu thiết bị y tế</a>
+    <a href="/ban-hang/cong-viec" data-route="/ban-hang/cong-viec"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>Công việc</a>
+    <a href="/quan-tri" data-route="/quan-tri"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-settings"/></svg></span>Quản trị</a>
+  </nav>
+  <div class="app-sidebar-foot">AVANTA <span>•</span> WORKSPACE</div>
+</aside>
+<button class="app-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+<div class="app-backdrop"></div>
+<script>
+(() => {
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const normalizedPath = path === '/' ? '/trang-chu' : path;
+  const links = [...document.querySelectorAll('.app-nav a')];
+  const active = links.find(a => a.dataset.route === normalizedPath);
+  if (active) { active.classList.add('is-active'); active.setAttribute('aria-current', 'page'); }
+  const menu = document.querySelector('.app-menu-toggle');
+  const close = () => { document.body.classList.remove('app-menu-open'); menu.setAttribute('aria-expanded', 'false'); };
+  menu.addEventListener('click', () => {
+    const open = document.body.classList.toggle('app-menu-open');
+    menu.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelector('.app-backdrop').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
+<header class="hero"><div class="hero-in">
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
+      <h1><a href="/" class="go-home">Tra cứu thiết bị y tế</a></h1>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+    <a href="/goi-thau" class="home" title="Gói thầu đang mở có sản phẩm quan tâm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      Gói thầu
+    </a>
+    <a href="/bao-gia" class="home" title="Giá từ Yêu cầu báo giá trên muasamcong">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+      Báo giá
+    </a>
+    <a href="/" class="home go-home" title="Về trang chủ, xoá kết quả tìm kiếm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+      Trang chủ
+    </a>
+    </div>
+  </div>
+  <p class="sub">Số lưu hành, công ty công bố, sản phẩm, hãng sản xuất – tra trực tiếp từ <a href="https://vimda.moh.gov.vn/web/guest/van-ban-cong-bo" target="_blank" rel="noopener">vimda.moh.gov.vn</a> (Bộ Y tế).</p>
+</div></header>
+
+<div class="wrap">
+  <section class="panel">
+  <form id="f">
+    <div class="qbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="Tên sản phẩm, công ty, số lưu hành hoặc hãng… (vd: rubella, B. Braun, 260003688)" autofocus>
+    </div>
+    <button id="go">Tìm kiếm</button>
+  </form>
+  <div class="modes" id="modes">
+    <label><input type="radio" name="m" value="tat_ca" checked><span>Sản phẩm + Công ty</span></label>
+    <label><input type="radio" name="m" value="san_pham"><span>Chỉ tên sản phẩm</span></label>
+    <label><input type="radio" name="m" value="cong_ty"><span>Chỉ tên công ty</span></label>
+    <label><input type="radio" name="m" value="so"><span>Số lưu hành / Mã hồ sơ</span></label>
+    <label><input type="radio" name="m" value="hang"><span>Hãng / Chủ sở hữu</span></label>
+  </div>
+  <p class="note" id="idxNote" hidden></p>
+  <div class="filter">
+    <label for="flt">Lọc kết quả</label>
+    <input type="search" id="flt" placeholder="theo hãng sản xuất / chủ sở hữu… (vd: Mindray, Bio-Rad)" autocomplete="off">
+  </div>
+  </section>
+
+  <h2 class="sec" id="secTitle"><span id="secText">Hồ sơ mới công bố</span><button class="upd" id="secLive" type="button" title="Lấy các hồ sơ mới công bố trên vimda ngay bây giờ">Cập nhật ngay</button></h2>
+  <div class="bar">
+    <div class="status" id="status">Nhập từ khóa để bắt đầu. Gõ không dấu cũng được.</div>
+    <div class="opts">
+      <label><input type="checkbox" id="onlyProd" checked> Chỉ hồ sơ có sản phẩm</label>
+      <button class="ghost" id="csv" disabled>Tải CSV</button>
+      <button class="ghost" id="gs" disabled>Google Sheets</button>
+    </div>
+  </div>
+
+  <div class="results" id="tb"><div class="empty"><b>Bắt đầu tra cứu</b>Nhập tên sản phẩm, công ty hoặc số lưu hành ở ô phía trên.</div></div>
+  <div class="more"><button class="ghost" id="more" hidden>Tải thêm</button> <button class="ghost" id="all" hidden>Tải tất cả</button></div>
+</div>
+
+<dialog id="dlg"><div class="dlg">
+  <button class="x" id="dlgClose" aria-label="Đóng">×</button>
+  <h2>Xuất ra Google Sheets</h2>
+  <p id="dlgInfo"></p>
+
+  <h3>Cách 1 · Sao chép rồi dán</h3>
+  <p>Chép bảng vào bộ nhớ tạm và mở một Google Sheet mới. Sang đó bấm vào ô A1 rồi <b>Cmd+V</b> (Windows: Ctrl+V).</p>
+  <div class="row"><button id="gsCopy">Sao chép &amp; mở Google Sheets</button></div>
+
+  <h3>Cách 2 · Gửi thẳng vào Sheet của bạn</h3>
+  <p>Ghi thêm vào trang tính “vimda” của một Sheet cố định, tự bỏ qua hồ sơ đã có.</p>
+  <input type="url" id="gsUrl" placeholder="URL Apps Script: https://script.google.com/macros/s/…/exec">
+  <div class="row"><button id="gsSend">Gửi vào Google Sheet</button></div>
+  <details><summary>Cài đặt lần đầu (khoảng 2 phút)</summary>
+    <ol>
+      <li>Mở Google Sheet muốn lưu → <b>Tiện ích mở rộng → Apps Script</b>.</li>
+      <li>Xoá code mẫu, dán đoạn code (nút bên dưới), bấm <b>Lưu</b>.</li>
+      <li><b>Triển khai → Tùy chọn triển khai mới</b> → loại <b>Ứng dụng web</b>; Thực thi với tư cách: <b>Tôi</b>; Quyền truy cập: <b>Bất kỳ ai</b>.</li>
+      <li>Bấm Triển khai, cấp quyền, sao chép <b>URL ứng dụng web</b> (đuôi <code>/exec</code>) dán vào ô trên.</li>
+    </ol>
+    <div class="row"><button class="ghost" id="gsCode">Sao chép code Apps Script</button></div>
+  </details>
+  <div class="msg" id="gsMsg"></div>
+</div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+let state = { q: "", mode: "tat_ca", page: 1, rows: [], total: 0, more: false, token: 0 };
+const details = new Map();       // link -> {..} | "loading" | "error"
+const queue = []; let running = 0;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function strip(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase(); }
+function hl(text, term = state.q) {
+  text = String(text ?? ""); const q = strip(term.trim()); if (!q || q.length < 2) return esc(text);
+  const flat = Array.from(text, c => strip(c).charAt(0) || c).join("");  // giữ nguyên độ dài để vị trí khớp
+  const i = flat.indexOf(q); if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+function fltTerm() { return strip($("#flt").value.trim()); }
+// Lọc theo hãng / chủ sở hữu: chỉ áp dụng được cho hồ sơ đã tải xong trang chi tiết
+function matchMaker(r) {
+  const d = details.get(r["Link chi tiết"]);
+  if (typeof d !== "object") return false;
+  return strip((d["Hãng / cơ sở sản xuất"] || "") + " | " + (d["Chủ sở hữu"] || "")).includes(fltTerm());
+}
+function visible() {
+  let rows = $("#onlyProd").checked ? state.rows.filter(r => r["Tên sản phẩm (TBYT)"]) : state.rows;
+  if (fltTerm()) rows = rows.filter(matchMaker);
+  return rows;
+}
+function pendingRows() {
+  return state.rows.filter(r => r["Tên sản phẩm (TBYT)"] && typeof details.get(r["Link chi tiết"]) !== "object");
+}
+
+function detailCell(r, key) {
+  const d = details.get(r["Link chi tiết"]);
+  if (!r["Tên sản phẩm (TBYT)"]) return '<span class="meta">—</span>';
+  if (!d || d === "loading") return '<span class="sk"></span>';
+  if (d === "error") return `<a href="#" class="lnk" data-retry="${esc(r["Link chi tiết"])}">Lỗi – thử lại</a>`;
+  return hl(d[key], $("#flt").value || state.q) || '<span class="meta">—</span>';
+}
+
+// Nhãn ngắn + màu theo loại thủ tục
+function kindOf(t) {
+  t = t || "";
+  const loai = (t.match(/loại\s*([A-D](?:\s*,\s*[A-D])*)/i) || [])[1];
+  if (/giấy phép nhập khẩu/i.test(t)) return { c: "nk", label: "Giấy phép nhập khẩu" };
+  if (/số lưu hành/i.test(t)) return { c: "slh", label: "Số lưu hành" + (loai ? " · loại " + loai.replace(/\s+/g, "") : "") };
+  if (/tiêu chuẩn/i.test(t)) return { c: "cb", label: "Công bố" + (loai ? " loại " + loai : "") };
+  if (/sản xuất/i.test(t)) return { c: "x", label: "Đủ ĐK sản xuất" };
+  if (/mua bán/i.test(t)) return { c: "x", label: "Đủ ĐK mua bán" };
+  return { c: "x", label: t.replace(/\s*\(.*$/, "").slice(0, 40) || "Hồ sơ" };
+}
+
+function setSection() {
+  const latestMode = state.mode === "latest";
+  $("#secText").textContent = latestMode ? "Hồ sơ mới công bố" : `Kết quả cho “${state.q}”`;
+  $("#secLive").hidden = !latestMode;
+}
+
+function render() {
+  const rows = visible();
+  if (!rows.length) {
+    const waiting = fltTerm() && pendingRows().length;
+    $("#tb").innerHTML = `<div class="empty">${!state.q ? "<b>Bắt đầu tra cứu</b>Nhập tên sản phẩm, công ty hoặc số lưu hành ở ô phía trên."
+      : waiting ? `Chưa có hồ sơ nào khớp “${esc($("#flt").value.trim())}” — đang tải hãng sản xuất cho ${waiting} hồ sơ…`
+      : fltTerm() ? `Không có hồ sơ nào có hãng / chủ sở hữu khớp “${esc($("#flt").value.trim())}” trong ${state.rows.length} hồ sơ đã tải`
+      : "<b>Không có hồ sơ phù hợp</b>Thử từ khoá ngắn hơn hoặc đổi kiểu tìm."}</div>`;
+  } else {
+    $("#tb").innerHTML = rows.map(r => {
+      const d = details.get(r["Link chi tiết"]);
+      const tm = d && typeof d === "object" && d["Tên thương mại"] ? `<div class="tm">${hl(d["Tên thương mại"])}</div>` : "";
+      const st = r["Trạng thái"]; const cls = /hiệu lực/i.test(st) && !/hết|thu hồi/i.test(st) ? "ok" : "bad";
+      const k = kindOf(r["Thủ tục"]);
+      return `<article class="res" data-link="${esc(r["Link chi tiết"])}" style="--k:${k.c === "x" ? "var(--line)" : "var(--k-" + k.c + ")"}">
+        <div class="res-main">
+          <div class="res-head">
+            <span class="chip k-${k.c}" title="${esc(r["Thủ tục"])}">${esc(k.label)}</span>
+            ${st ? `<span class="chip ${cls}">${esc(st)}</span>` : ""}
+            <span class="date">Công bố ${esc(r["Ngày công bố"])}</span>
+          </div>
+          <h3 class="prod">${hl(r["Tên sản phẩm (TBYT)"]) || '<span class="meta">(Hồ sơ không có tên sản phẩm)</span>'}</h3>${tm}
+          <dl class="facts">
+            <div><dt>Công ty công bố</dt><dd>${hl(r["Công ty công bố"])}</dd></div>
+            <div class="maker"><dt>Hãng / cơ sở sản xuất</dt><dd>${detailCell(r, "Hãng / cơ sở sản xuất")}</dd></div>
+            <div><dt>Chủ sở hữu</dt><dd>${detailCell(r, "Chủ sở hữu")}</dd></div>
+          </dl>
+        </div>
+        <aside class="res-side">
+          <div class="sln-l">Số lưu hành / công bố</div>
+          <div class="sln">${hl(r["Số công bố / số lưu hành"])}</div>
+          <div class="ma">${esc(r["Mã hồ sơ"])}</div>
+          <div class="actions">
+            ${r["File công bố"] ? `<a target="_blank" rel="noopener" href="${esc(r["File công bố"])}">PDF</a>` : ""}
+            <a target="_blank" rel="noopener" href="${esc(r["Link chi tiết"])}">Chi tiết ↗</a>
+          </div>
+        </aside>
+      </article>`;
+    }).join("");
+  }
+  observeRows();
+  const shown = rows.length, all = state.rows.length;
+  if (state.mode === "latest" && !state.q && !fltTerm() && !$("#status").classList.contains("err")) {
+    $("#status").textContent = `Mới nhất trực tiếp từ VIMDA · đang hiện ${shown}/${state.total.toLocaleString("vi-VN")} hồ sơ`;
+  } else if ((state.q || state.mode === "latest") && !$("#status").classList.contains("err")) {
+    const pending = pendingRows().length;
+    if (fltTerm()) {
+      $("#status").textContent = `Lọc “${$("#flt").value.trim()}”: ${shown} hồ sơ khớp trong ${all} hồ sơ đã tải` +
+        (pending ? ` · còn ${pending} hồ sơ đang tải hãng sản xuất…` : "") +
+        (state.more ? ` · bấm “Tải tất cả” ở cuối trang để lọc trên toàn bộ ~${state.total.toLocaleString("vi-VN")} hồ sơ` : "");
+    } else {
+      $("#status").textContent = (state.mode === "hang"
+        ? `${state.total.toLocaleString("vi-VN")} hồ sơ trong kho có hãng / chủ sở hữu khớp · đang hiện ${shown}`
+        : `Khoảng ${state.total.toLocaleString("vi-VN")} hồ sơ trên vimda · đang hiện ${shown}`) +
+        (shown < all ? ` (ẩn ${all - shown} hồ sơ không có sản phẩm)` : "") + (pending ? ` · đang tải hãng sản xuất cho ${pending} hồ sơ…` : "");
+    }
+  }
+  $("#more").hidden = $("#all").hidden = !state.more || state.loadingAll;
+  if (state.mode === "latest") $("#all").hidden = true;
+  $("#all").textContent = `Tải tất cả (${state.total.toLocaleString("vi-VN")})`;
+  $("#csv").disabled = $("#gs").disabled = !rows.length;
+}
+
+// Dòng nào đang hiện trên màn hình thì tải hãng sản xuất trước
+const io = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  for (const en of entries) {
+    if (!en.isIntersecting) continue;
+    const link = en.target.dataset.link, i = queue.indexOf(link);
+    if (i > 0) { queue.splice(i, 1); queue.unshift(link); }
+  }
+}) : null;
+function observeRows() {
+  if (!io) return;
+  io.disconnect();
+  document.querySelectorAll("#tb [data-link]").forEach(tr => {
+    if (details.get(tr.dataset.link) === "loading") io.observe(tr);
+  });
+}
+
+// Vẽ lại tối đa ~1 lần/0,5 giây — bảng có thể tới hàng nghìn dòng
+let renderTimer = null;
+function scheduleRender() { if (!renderTimer) renderTimer = setTimeout(() => { renderTimer = null; render(); }, 500); }
+
+const tries = new Map();
+function enqueue(link) { if (!details.has(link)) { details.set(link, "loading"); queue.push(link); pump(); } }
+function pump() {
+  while (running < 4 && queue.length) {
+    const link = queue.shift(); running++;
+    fetch("/api/detail?url=" + encodeURIComponent(link)).then(r => r.ok ? r.json() : Promise.reject())
+      .then(d => details.set(link, d))
+      .catch(() => {
+        // vimda hay trả 503 khi bận: thử lại tối đa 3 lần, giãn cách tăng dần
+        const n = (tries.get(link) || 0) + 1; tries.set(link, n);
+        if (n <= 3) setTimeout(() => { queue.push(link); pump(); }, 5000 * n);
+        else details.set(link, "error");
+      })
+      .finally(() => { running--; scheduleRender(); pump(); });
+  }
+}
+
+async function load(page, size = 50) {
+  const token = ++state.token; state.lastError = false;
+  $("#go").disabled = $("#more").disabled = true;
+  $("#status").classList.remove("err");
+  $("#status").textContent = page === 1 ? (state.mode === "latest" ? "Đang lấy hồ sơ mới công bố…" : "Đang tìm trên vimda…") : "Đang tải thêm…";
+  setSection();
+  try {
+    const r = await fetch(state.mode === "latest" ? `/api/latest?page=${page}&size=${size}`
+      : `/api/search?q=${encodeURIComponent(state.q)}&mode=${state.mode}&page=${page}&size=${size}`, { cache: "no-store" });
+    const j = await r.json();
+    if (token !== state.token) return;
+    if (!r.ok) throw new Error(j.error);
+    state.page = page; state.total = j.total; state.more = j.more;
+    if (page === 1) {
+      // tìm mới: bỏ các hồ sơ đang chờ trong hàng đợi để chúng được tải lại khi cần
+      queue.splice(0).forEach(l => details.delete(l));
+      state.rows = j.rows;
+    } else {
+      const seen = new Set(state.rows.map(x => x["Mã hồ sơ"] + "|" + x["Số công bố / số lưu hành"]));
+      state.rows = state.rows.concat(j.rows.filter(x => !seen.has(x["Mã hồ sơ"] + "|" + x["Số công bố / số lưu hành"])));
+    }
+    j.rows.forEach(x => { if (x._d && x["Link chi tiết"]) details.set(x["Link chi tiết"], x._d); });  // đã có sẵn
+    j.rows.filter(x => x["Tên sản phẩm (TBYT)"] && x["Link chi tiết"]).forEach(x => enqueue(x["Link chi tiết"]));
+    return token;
+  } catch (e) {
+    if (token !== state.token) return;
+    $("#status").classList.add("err");
+    state.lastError = true;
+    $("#status").textContent = e.message || "Không kết nối được. app.py còn đang chạy không?";
+  } finally {
+    if (token === state.token) { $("#go").disabled = $("#more").disabled = false; render(); }
+  }
+}
+
+$("#f").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = $("#q").value.trim(); if (!q) return;
+  state.q = q; state.mode = document.querySelector("input[name=m]:checked").value; state.loadingAll = false;
+  const u = new URL(location); u.searchParams.set("q", q); u.searchParams.set("mode", state.mode); history.replaceState(null, "", u);
+  load(1);
+});
+$("#modes").addEventListener("change", () => { if ($("#q").value.trim()) $("#f").requestSubmit(); });
+$("#more").addEventListener("click", () => load(state.page + 1));
+$("#all").addEventListener("click", async () => {
+  // Lấy lại từ đầu với 200 hồ sơ/lần cho nhanh, rồi lặp tới trang cuối
+  state.loadingAll = true; render();
+  let page = Math.floor(state.rows.length / 200) + 1;   // giữ lại phần đã có
+  try {
+    let fails = 0;
+    while (state.loadingAll) {
+      const t = await load(page, 200);
+      if (!t) {
+        // vimda bận: chờ rồi thử lại trang này, tối đa 5 lần
+        if (!state.lastError || ++fails > 5) break;
+        $("#status").textContent = `vimda đang bận — thử lại sau 20 giây (lần ${fails}/5)…`;
+        await new Promise(r => setTimeout(r, 20000));
+        continue;
+      }
+      fails = 0;
+      if (!state.more) break;
+      $("#status").textContent = `Đã lấy ${state.rows.length.toLocaleString("vi-VN")} / ~${state.total.toLocaleString("vi-VN")} hồ sơ, đang lấy tiếp…`;
+      page++;
+      await new Promise(r => setTimeout(r, 1000));
+    }
+  } finally { state.loadingAll = false; render(); }
+});
+$("#onlyProd").addEventListener("change", render);
+$("#flt").addEventListener("input", render);
+$("#tb").addEventListener("click", e => {
+  const link = e.target.dataset && e.target.dataset.retry;
+  if (link) { e.preventDefault(); details.delete(link); enqueue(link); render(); }
+});
+const EXPORT_COLS = ["Số công bố / số lưu hành", "Mã hồ sơ", "Thủ tục", "Ngày công bố", "Công ty công bố", "Tên sản phẩm (TBYT)",
+  "Tên thương mại", "Hãng / cơ sở sản xuất", "Chủ sở hữu", "Trạng thái", "File công bố", "Link chi tiết"];
+function exportRows() {
+  return visible().map(r => {
+    const d = details.get(r["Link chi tiết"]); const x = Object.assign({}, r, typeof d === "object" ? d : {});
+    return EXPORT_COLS.map(c => String(x[c] ?? ""));
+  });
+}
+function pendingCount() {
+  // khi đang lọc theo hãng, hồ sơ chưa tải xong bị ẩn nhưng vẫn có thể khớp -> đếm trên toàn bộ
+  return fltTerm() ? pendingRows().length
+    : visible().filter(r => r["Tên sản phẩm (TBYT)"] && typeof details.get(r["Link chi tiết"]) !== "object").length;
+}
+function fileTag() { return strip(state.q + (fltTerm() ? " " + fltTerm() : "")).replace(/[^a-z0-9]+/g, "_"); }
+
+$("#csv").addEventListener("click", () => {
+  const lines = [EXPORT_COLS].concat(exportRows()).map(a => a.map(v => '"' + v.replace(/"/g, '""') + '"').join(","));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "vimda_" + fileTag() + ".csv"; a.click();
+});
+
+// ---- Google Sheets ----
+const GS_KEY = "vimda_apps_script_url";
+function gsMsg(text, cls) { $("#gsMsg").textContent = text; $("#gsMsg").className = "msg " + (cls || ""); }
+function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+
+$("#gs").addEventListener("click", () => {
+  const n = visible().length, p = pendingCount();
+  $("#dlgInfo").textContent = `${n} hồ sơ cho từ khóa “${state.q}”.` + (p ? ` Lưu ý: còn ${p} hồ sơ chưa tải xong hãng sản xuất — đợi thêm chút nếu cần đủ cột này.` : "");
+  $("#gsUrl").value = lsGet(GS_KEY); gsMsg("");
+  $("#dlg").showModal();
+});
+$("#dlgClose").addEventListener("click", () => $("#dlg").close());
+
+$("#gsCopy").addEventListener("click", async () => {
+  // Dạng TSV: Google Sheets tự tách cột khi dán
+  const tsv = [EXPORT_COLS].concat(exportRows()).map(a => a.map(v => v.replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+  try {
+    await navigator.clipboard.writeText(tsv);
+    window.open("https://sheets.new", "_blank", "noopener");
+    gsMsg(`Đã sao chép ${exportRows().length} dòng. Trong Google Sheet mới: bấm ô A1 rồi Cmd+V.`, "ok");
+  } catch (e) { gsMsg("Không sao chép được vào bộ nhớ tạm: " + e.message, "err"); }
+});
+
+$("#gsSend").addEventListener("click", async () => {
+  const url = $("#gsUrl").value.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
+    return gsMsg("URL phải có dạng https://script.google.com/macros/s/…/exec (xem phần Cài đặt lần đầu).", "err");
+  }
+  lsSet(GS_KEY, url);
+  const rows = exportRows();
+  $("#gsSend").disabled = true; gsMsg(`Đang gửi ${rows.length} dòng…`);
+  try {
+    const r = await fetch("/api/sheets", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, payload: { header: EXPORT_COLS, rows } }) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || "Lỗi không rõ");
+    $("#gsMsg").className = "msg ok";
+    $("#gsMsg").innerHTML = `Đã thêm ${j.added} dòng` + (j.skipped ? `, bỏ qua ${j.skipped} dòng đã có` : "") +
+      `. <a class="lnk" target="_blank" rel="noopener" href="${esc(j.url)}">Mở Google Sheet</a>`;
+  } catch (e) { gsMsg(e.message, "err"); }
+  finally { $("#gsSend").disabled = false; }
+});
+
+$("#gsCode").addEventListener("click", async () => {
+  try {
+    const code = await (await fetch("/apps-script.gs")).text();
+    await navigator.clipboard.writeText(code);
+    gsMsg("Đã sao chép code Apps Script — dán vào trình soạn thảo Apps Script.", "ok");
+  } catch (e) { gsMsg("Không sao chép được: " + e.message, "err"); }
+});
+
+// Về trang mặc định: dừng mọi việc đang tải, xoá kết quả và ô tìm kiếm (không cần tải lại trang)
+const HOME_STATUS = "Nhập từ khóa để bắt đầu. Gõ không dấu cũng được.";
+function goHome(e) {
+  if (e) e.preventDefault();
+  state.token++;                                   // bỏ qua các kết quả tìm kiếm đang về
+  queue.splice(0).forEach(l => details.delete(l)); // huỷ hàng đợi tải hãng sản xuất
+  Object.assign(state, { q: "", mode: "tat_ca", page: 1, rows: [], total: 0, more: false, loadingAll: false });
+  $("#q").value = ""; $("#flt").value = "";
+  document.querySelector('input[name=m][value="tat_ca"]').checked = true; showIdxNote();
+  $("#status").classList.remove("err");
+  $("#status").textContent = HOME_STATUS;
+  $("#go").disabled = $("#more").disabled = false;
+  if ($("#dlg").open) $("#dlg").close();
+  history.replaceState(null, "", location.pathname);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  $("#q").focus();
+  showLatest();
+}
+function showLatest() { state.q = ""; state.mode = "latest"; load(1); }
+document.querySelectorAll(".go-home").forEach(a => a.addEventListener("click", goHome));
+
+// Thông tin kho dựng sẵn: chỉ chế độ hãng / chủ sở hữu phụ thuộc kho.
+let idx = { count: 0, built: null };
+function showIdxNote() {
+  const on = document.querySelector("input[name=m]:checked").value === "hang";
+  $("#idxNote").hidden = !on;
+  if (!on) return;
+  $("#idxNote").textContent = idx.count
+    ? `Tìm trong kho dữ liệu dựng sẵn: ${idx.count.toLocaleString("vi-VN")} hồ sơ có sản phẩm` +
+      (idx.complete_from ? `, đầy đủ cho hồ sơ công bố từ ${idx.complete_from} đến nay. Hồ sơ cũ hơn đang được bổ sung dần (kho tải từ mới đến cũ), nên kết quả của hãng có hồ sơ cũ có thể còn thiếu.`
+                         : `, cập nhật lúc ${idx.built}.`)
+    : "Kho dữ liệu hãng sản xuất đang được xây dựng (mất vài ngày) — chế độ này chưa có dữ liệu. Tạm thời: tìm theo sản phẩm/công ty rồi dùng ô “Lọc kết quả”.";
+}
+fetch("/api/info").then(r => r.json()).then(j => { idx = j; showIdxNote(); render(); }).catch(() => {});
+
+// Cập nhật kho dữ liệu hãng theo lệnh; danh sách hồ sơ tra trực tiếp VIMDA.
+async function waitUpdate() {
+  const b = $("#secLive");
+  b.disabled = true; b.textContent = "Đang cập nhật kho…";
+  for (;;) {
+    await new Promise(r => setTimeout(r, 4000));
+    try { idx = await (await fetch("/api/info", { cache: "no-store" })).json(); } catch (e) { continue; }
+    if (!idx.updating) break;
+  }
+  b.disabled = false;
+  b.textContent = idx.update_error ? "Lỗi – thử lại" : "Cập nhật ngay";
+}
+$("#secLive").addEventListener("click", async () => {
+  try {
+    const r = await fetch("/api/update", { method: "POST" });
+    if (!r.ok) throw new Error("Không bắt đầu được cập nhật kho.");
+    waitUpdate();
+  } catch (e) { $("#status").textContent = e.message; }
+});
+$("#modes").addEventListener("change", showIdxNote);
+
+const init = new URL(location).searchParams;
+if (init.get("q")) {
+  $("#q").value = init.get("q");
+  const m = document.querySelector(`input[name=m][value="${init.get("mode")}"]`); if (m) m.checked = true;
+  $("#f").requestSubmit();
+} else {
+  showLatest();
+}
+</script>
+</body>
+</html>

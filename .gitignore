@@ -1,0 +1,35 @@
+# dữ liệu / bộ nhớ đệm cục bộ — không đưa lên máy chủ
+*.log
+*.tmp
+.DS_Store
+.claude/
+__pycache__/
+app_cache.json
+app_cache.jsonl
+index/
+public/
+!modules/css/public/
+!modules/css/public/**
+modules/css/node_modules/
+modules/css/.env
+modules/css/.data/
+modules/css/dist/
+modules/css/dist-server/
+vimda_*.csv
+vimda_*.xlsx
+vimda_cache.json
+~$*
+
+# Local secrets and machine-specific authentication state
+.git-previous/
+.env
+.env.*
+!.env.example
+.local_auth.json
+.local_config.json
+data/crm.json
+data/cong_viec_ban_hang.json
+data/phieu_ho_tro.json
+data/hop_dong.db
+data/hop_dong_test.db
+thong_bao_da_gui.json

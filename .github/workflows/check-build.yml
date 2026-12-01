@@ -1,0 +1,27 @@
+name: Kiểm tra bản dựng public
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build public (Vercel)
+        run: sh vercel_build.sh
+
+      - name: Kiểm tra file đầu ra và nguồn được đóng gói
+        run: python build_check.py
+
+      - name: Contract + module + store + cache tests
+        run: python -m unittest discover -s tests -v

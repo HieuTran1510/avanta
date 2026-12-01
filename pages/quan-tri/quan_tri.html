@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị tài khoản – AVANTA</title>
+<meta name="theme-color" content="#0b5cad">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f3f6fa; --surface: #fff; --text: #14213d; --muted: #5b6b82; --line: #e2e8f0; --line-2: #eef2f7; --brand: #0b5cad; --brand-2: #0e9f9a; --accent-soft: #e6f0fb; --ok: #15803d; --ok-bg: #e8f7ee; --bad: #c2410c; --bad-bg: #fdeee6; --warn: #b45309; --warn-bg: #fdf3e2; --shadow: 0 1px 2px rgba(16,35,70,.06), 0 6px 20px rgba(16,35,70,.06);
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Be Vietnam Pro", system-ui, sans-serif; }
+.hero { background: linear-gradient(120deg, var(--brand) 0%, #0a4a8c 45%, var(--brand-2) 100%); color: #fff; padding: 24px 16px 72px; }
+.hero-in { max-width: 1100px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hero h1 { margin: 0; font-size: 22px; }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav a { color: #fff; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 500; background: rgba(255,255,255,.14); }
+.wrap { max-width: 1100px; margin: -52px auto 32px; padding: 0 16px; }
+.card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 17px; }
+.cap { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.role { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.role b { display: block; font-size: 14px; margin-bottom: 4px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); }
+td { padding: 10px 8px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+td .sub { color: var(--muted); font-size: 12.5px; }
+select, input { font: inherit; font-size: 13.5px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+button.pri { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border: 0; }
+button.del { color: var(--bad); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.tag.cho_duyet { background: var(--warn-bg); color: var(--warn); }
+.tag.hoat_dong { background: var(--ok-bg); color: var(--ok); }
+.tag.khoa { background: var(--bad-bg); color: var(--bad); }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 6px; margin-top: 8px; max-width: 100%; }
+.tabs label { display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 13px; padding: 7px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface); cursor: pointer; user-select: none; }
+.tabs label:has(input:checked) { background: var(--accent-soft); border-color: var(--brand); }
+.tabs input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+.tabs.off { opacity: .55; pointer-events: none; }
+.kq { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.kq select { margin-left: 4px; max-width: 230px; }
+tr.dirty td { background: var(--warn-bg); }
+.up .btn { display: inline-block; font-size: 13px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.btn.pri { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; }
+.up .btn:not(.pri) { border: 1px solid var(--line); background: var(--surface); }
+.msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--surface);
+  padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 60; }
+.utools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.utools input[type=search] { flex: 1; min-width: 220px; }
+.pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.modal { position: fixed; inset: 0; z-index: 80; background: rgba(16,35,70,.42); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.sheet2 { width: min(860px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.sheet2 .top { padding-bottom: 8px; }
+.sheet2[data-create="true"] { width:min(980px,100%); }
+.sheet2[data-create="true"] #uTabs { display:none; }
+.sheet2[data-create="true"] .dpanel[data-p="quyen"] .fgrid { grid-template-columns:1fr 1fr; }
+.sheet2[data-create="true"] .dpanel[data-p="quyen"] .fgrid > .wide { grid-column:1/-1; }
+.dtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; border-bottom: 1px solid var(--line); }
+.dtabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); }
+.dtabs button.on { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
+.dpanel { display: none; }
+.dpanel.on { display: block; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.fgrid label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.fgrid input, .fgrid select { width: 100%; }
+.fgrid .wide { grid-column: 1 / -1; }
+.fgrid [data-g] { max-width: 100%; }
+.fgrid > div:has(> [data-g]) { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafd; }
+.module-grid { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:8px; }
+.module-row { display:flex!important; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:6px 12px!important; margin:0!important; border-bottom:1px solid var(--line-2); background:#fff; }
+.module-row:nth-child(odd) { border-right:1px solid var(--line-2); }
+.module-row span { font-size:13px; color:var(--text); }
+.module-row select { width:155px; background:#fff; }
+@media (max-width: 700px) { .fgrid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  thead { display: none; } tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
+  td { display: flex; justify-content: space-between; gap: 10px; border: 0; padding: 5px 0; }
+  .bgp thead { display: table-header-group; } .bgp tr { display: table-row; padding: 0; } .bgp td { display: table-cell; padding: 6px 8px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+  td::before { content: attr(data-l); color: var(--muted); font-size: 12.5px; }
+}
+
+.app-sidebar{position:fixed;inset:0 auto 0 0;z-index:10000;width:256px;display:flex;flex-direction:column;padding:22px 14px 14px;background:#fff;color:#151922;border-right:1px solid #e7eaf0;box-shadow:6px 0 28px rgba(22,34,54,.045);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.app-brand{display:flex;align-items:center;gap:11px;padding:2px 10px 24px;color:#151922;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:-.02em}
+.app-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#155ca8;color:#fff;font-size:26px;font-weight:500;line-height:1}
+.app-brand small{display:block;margin-top:3px;color:#8a93a2;font-size:9px;font-weight:600;letter-spacing:.13em}
+.app-nav{display:grid;gap:5px;overflow-x:hidden;overflow-y:auto}
+.app-nav a{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 11px;border-radius:9px;color:#4c5564;text-decoration:none;font-size:13px;font-weight:500;transition:background .16s,color .16s,transform .16s}
+.app-nav a:hover{background:#f2f6fb;color:#155ca8;transform:translateX(2px)}
+.app-nav a.is-active{background:#eaf2fb;color:#155ca8;font-weight:650}
+.app-nav a.is-active::before{position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#155ca8;content:""}
+.app-icon{display:grid;place-items:center;width:20px;flex:0 0 20px;color:#758093;line-height:1}.app-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app-nav a.is-active .app-icon{color:#155ca8}
+.app-sidebar-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid #edf0f4;color:#9199a6;font-size:9px;font-weight:600;letter-spacing:.1em}
+.app-sidebar-foot span{padding:0 4px;color:#155ca8}
+.app-menu-toggle,.app-backdrop{display:none}
+@media(min-width:761px){body{padding-left:256px!important}.hero{display:none!important}.wrap{margin:0 auto!important;padding-top:24px!important}.layout{margin-top:0!important}.app-sidebar{padding-top:25px}}
+@media(max-width:760px){.app-sidebar{width:min(290px,84vw);transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(15,23,42,.14)}body.app-menu-open .app-sidebar{transform:translateX(0)}.app-menu-toggle{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:10001;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e7eaf0;border-radius:12px;background:#fff;color:#172033;font-size:19px;box-shadow:0 4px 14px rgba(15,23,42,.12)}.app-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.34)}body.app-menu-open .app-backdrop{display:block}.hero{padding-left:62px!important}}
+</style>
+<style id="an-sidebar">
+html body{padding-left:0!important}
+html body .app-sidebar,html body .app-menu-toggle,html body .app-backdrop{display:none!important}
+html body .hero{padding-left:0!important}
+.odoo-topbar{position:sticky;top:0;z-index:9900;display:flex;align-items:center;min-height:46px;padding:0 12px;background:transparent;border:0;box-shadow:none}
+.odoo-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid transparent;border-radius:5px;color:#17233b;text-decoration:none;font:700 13px "Be Vietnam Pro",system-ui,sans-serif}
+.odoo-switch:hover{background:#f0ebfb;border-color:#e6dcf8;color:#6547b8}
+.odoo-switch svg{width:17px;height:17px;fill:#155ca8}
+</style>
+</head>
+<body>
+<div class="odoo-topbar"><a class="odoo-switch" href="/" aria-label="Về trang chủ"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx=".7"/><rect x="7" y="0" width="4" height="4" rx=".7"/><rect x="14" y="0" width="4" height="4" rx=".7"/><rect x="0" y="7" width="4" height="4" rx=".7"/><rect x="7" y="7" width="4" height="4" rx=".7"/><rect x="14" y="7" width="4" height="4" rx=".7"/><rect x="0" y="14" width="4" height="4" rx=".7"/><rect x="7" y="14" width="4" height="4" rx=".7"/><rect x="14" y="14" width="4" height="4" rx=".7"/></svg><span class="odoo-switch-label"></span></a></div><script>(function(){var t={'/goi-thau':'Gói thầu','/bao-gia':'Báo giá','/co-so-y-te':'Cơ sở y tế','/trung-thau':'Kết quả Test','/duong-huyet':'Kết quả Đường huyết','/so-sanh':'So sánh','/tong-quan':'Tổng quan','/index.html':'Tra cứu thiết bị y tế','/tra-cuu':'Tra cứu thiết bị y tế','/cong-viec':'Công việc','/ban-hang/cong-viec':'Công việc','/quan-tri':'Quản trị'};var e=document.querySelector('.odoo-switch-label');if(e)e.textContent=t[location.pathname.replace(/\/$/,'')]||'Phòng bán hàng';})();</script>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16.5" y="4" width="4" height="16" rx="1"/><path d="M4 9 9 5l4 2 6-4"/></symbol><symbol id="icon-tender" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 20V5a1.5 1.5 0 0 1 2-1.5Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></symbol><symbol id="icon-price" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M12 11.5c-1.2 0-2 .6-2 1.4s.8 1.2 2 1.5 2 .7 2 1.5-.8 1.4-2 1.4m0-6.2v6.2"/></symbol><symbol id="icon-hospital" viewBox="0 0 24 24"><path d="M4 21V5h16v16M8 5V3h8v2M9 9v3M7.5 10.5h3M16 9h.01M16 13h.01M9 17h6v4"/></symbol><symbol id="icon-award" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5"/><path d="m9 21 3-2 3 2v-4H9z"/></symbol><symbol id="icon-glucose" viewBox="0 0 24 24"><path d="M12 3c2.8 4.1 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3.2-6.9 6-11Z"/><path d="M9 15.5c.7 1.1 1.4 1.5 2.5 1.5"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 5 5M8.5 10.8h4.6M10.8 8.5v4.6"/></symbol><symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1.5 1.5L11 8m2 1h4m-10 6 1.5 1.5L11 14m2 1h4"/></symbol><symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.4 13.5 1.1.8-1.1 2-1.3-.4a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-2.3l-.4-1.3a7.8 7.8 0 0 1-1.7 0l-.5 1.3h-2.2l-.2-1.4a7.8 7.8 0 0 1-1.5-.9l-1.3.4-1.1-2 1.1-.8a7.4 7.4 0 0 1 0-1.8l-1.1-.8 1.1-2 1.3.4a7.8 7.8 0 0 1 1.5-.9l.2-1.4h2.3l.4 1.3a7.8 7.8 0 0 1 1.7 0l.5-1.3h2.2l.2 1.4a7.8 7.8 0 0 1 1.5.9l1.3-.4 1.1 2-1.1.8a7.4 7.4 0 0 1 0 1.8Z"/></symbol></defs></svg>
+<aside class="app-sidebar" aria-label="Điều hướng chính">
+  <a class="app-brand" href="/" aria-label="Trang chủ AVANTA"><span class="app-brand-mark">+</span><span>AVANTA<small>PHÒNG BÁN HÀNG</small></span></a>
+  <nav class="app-nav">
+    <a href="/tong-quan" data-route="/tong-quan"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Tổng quan</a>
+    <a href="/goi-thau" data-route="/goi-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tender"/></svg></span>Gói thầu</a>
+    <a href="/bao-gia" data-route="/bao-gia"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-price"/></svg></span>Báo giá</a>
+    <a href="/co-so-y-te" data-route="/co-so-y-te"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-hospital"/></svg></span>Cơ sở y tế</a>
+    <a href="/trung-thau" data-route="/trung-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-award"/></svg></span>Kết quả Test</a>
+    <a href="/duong-huyet" data-route="/duong-huyet"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-glucose"/></svg></span>KQ Đường huyết</a>
+    <a href="/index.html" data-route="/index.html"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-search"/></svg></span>Tra cứu thiết bị y tế</a>
+    <a href="/ban-hang/cong-viec" data-route="/ban-hang/cong-viec"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>Công việc</a>
+    <a href="/quan-tri" data-route="/quan-tri"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-settings"/></svg></span>Quản trị</a>
+  </nav>
+  <div class="app-sidebar-foot">AVANTA <span>•</span> WORKSPACE</div>
+</aside>
+<button class="app-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+<div class="app-backdrop"></div>
+<script>
+(() => {
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const normalizedPath = path === '/' ? '/trang-chu' : path;
+  const links = [...document.querySelectorAll('.app-nav a')];
+  const active = links.find(a => a.dataset.route === normalizedPath);
+  if (active) { active.classList.add('is-active'); active.setAttribute('aria-current', 'page'); }
+  const menu = document.querySelector('.app-menu-toggle');
+  const close = () => { document.body.classList.remove('app-menu-open'); menu.setAttribute('aria-expanded', 'false'); };
+  menu.addEventListener('click', () => {
+    const open = document.body.classList.toggle('app-menu-open');
+    menu.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelector('.app-backdrop').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
+<header class="hero"><div class="hero-in"><div class="top">
+  <h1>Quản trị tài khoản</h1>
+  <nav class="nav"><a href="/goi-thau">Gói thầu</a><a href="/bao-gia">Báo giá</a><a href="/co-so-y-te">Cơ sở y tế</a><a href="/trung-thau">Kết quả Test</a><a href="/duong-huyet">Kết quả Đường huyết</a><a href="/cong-viec">Công việc</a></nav>
+</div></div></header>
+<main class="wrap">
+  <section class="card"><h2>Phân quyền</h2><p class="cap">Tạo nhân viên mới, nhập thông tin đăng nhập và chọn quyền module. Quyền Quản trị cho phép vào trang quản trị tài khoản; vai trò Admin vẫn giữ quyền toàn hệ thống.</p><div class="roles" id="roles"></div></section>
+  <section class="card"><h2>Người dùng</h2><p class="cap" id="cap"></p>
+    <div class="utools"><input id="uQ" type="search" placeholder="Tìm tên, email, công ty…"><button type="button" class="pri" id="uNew">+ Tạo nhân viên</button>
+      <div class="pager"><span id="uPageInfo"></span><button type="button" id="uPrev">‹</button><button type="button" id="uNext">›</button></div></div>
+    <div class="scroll"><table>
+    <thead><tr><th></th><th>Tên</th><th>Đăng nhập</th><th>Ngôn ngữ</th><th>Chứng thực gần nhất</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="7">Đang tải…</td></tr></tbody></table></div></section>
+<div class="modal" id="uModal" hidden><div class="sheet2">
+  <div class="top"><h3 id="uTitle">Người dùng</h3><button type="button" id="uClose">✕</button></div>
+  <div class="dtabs" id="uTabs">
+    <button type="button" data-d="quyen" class="on">Quyền truy cập</button>
+    <button type="button" data-d="ca_nhan">Tùy chỉnh cá nhân</button>
+    <button type="button" data-d="bao_mat">Bảo mật tài khoản</button>
+    <button type="button" data-d="product">Product Access</button>
+  </div>
+  <div id="uPanels"></div>
+  <div class="acts" style="justify-content:flex-end;margin-top:14px"><button type="button" id="uCancel">Hủy</button><button type="button" class="pri" id="uSave">Lưu</button></div>
+</div></div>
+  <section class="card"><h2>Phân công cơ sở y tế (tab Công việc)</h2>
+    <p class="cap">Gói thầu mới của cơ sở y tế nào sẽ tự vào tab <b>Công việc</b> của nhân viên phụ trách cơ sở đó. Dán link Google Sheet phân công (cùng sheet gửi mail gói thầu, có tab <b>Nhân viên</b> và <b>Cơ sở y tế</b>), chia sẻ "Bất kỳ ai có đường liên kết – Người xem". Trang tự đọc lại mỗi 15 phút. Ở bảng Tài khoản, chọn "Công việc của" để gắn mỗi tài khoản với đúng tên nhân viên trong sheet.</p>
+    <div class="acts" style="align-items:center"><input id="pcLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1;min-width:240px">
+      <button type="button" class="pri" id="pcSave">Lưu link và đọc ngay</button></div>
+    <p class="cap" id="pcInfo" style="margin:8px 0 0"></p></section>
+  <section class="card"><h2>Bảng giá đại lý (kênh ETC)</h2>
+    <p class="cap">Dán link Google Sheet bảng giá đại lý, dùng để so với giá trúng thầu trên trang <b>Tổng quan</b>. Sheet chia sẻ "Bất kỳ ai có đường liên kết – Người xem"; nếu file có nhiều tab, mở đúng tab bảng giá rồi copy link (link có <b>#gid=</b>). Trang tự đọc lại mỗi 15 phút. Giá chỉ lưu trong cơ sở dữ liệu của trang, chỉ người có quyền KQ Test mới xem được.</p>
+    <div class="acts" style="align-items:center"><input id="bgLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…" style="flex:1;min-width:240px">
+      <button type="button" class="pri" id="bgSave">Lưu link và đọc ngay</button></div>
+    <p class="cap" id="bgInfo" style="margin:8px 0 0"></p><div class="scroll" id="bgPrev"></div></section>
+  <section class="card"><h2>Khách hàng theo nhân viên</h2>
+    <p class="cap">Dùng cho bộ lọc "Nhân viên" trên KQ Test và KQ Đường huyết: lọc các dòng mà nhà thầu trúng là khách của nhân viên đó. Dán link Google Sheet (Drive) có cột <b>Tên khách hàng</b> và cột <b>Nhân viên BH</b>; một khách nhiều nhân viên thì ghi cách nhau bằng dấu phẩy. Sheet phải chia sẻ "Bất kỳ ai có đường liên kết – Người xem". Trang tự đọc lại sheet mỗi 15 phút, sửa trên Drive là xong.</p>
+    <div class="acts" style="align-items:center"><input id="khLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1;min-width:240px">
+      <button type="button" class="pri" id="khSave">Lưu link và đọc ngay</button></div>
+    <p class="cap" id="khInfo" style="margin:8px 0 0"></p>
+    <div class="acts" style="margin-top:8px"><label class="up"><input type="file" id="khFile" accept=".xlsx,.xls,.csv" hidden><span class="btn">Hoặc tải lên file Excel</span></label>
+      <button type="button" id="khDown">Tải danh sách hiện tại</button></div>
+    <div class="roles" id="khSum" style="margin-top:12px"></div></section>
+</main>
+<div class="msg" id="msg"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TAB_NAME = { 'goi-thau': 'Gói thầu', 'bao-gia': 'Báo giá', 'co-so-y-te': 'Cơ sở y tế', 'trung-thau': 'Kết quả Test', 'duong-huyet': 'Kết quả Đường huyết', 'so-sanh': 'So sánh', 'crm': 'CRM' };
+const ST_NAME = { cho_duyet: 'Chờ duyệt', hoat_dong: 'Hoạt động', khoa: 'Đã khóa' };
+const when = s => s ? new Date(s).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '–';
+let ROLES = {}, ME = null;
+function toast(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', 3000); }
+async function post(action, data) {
+  const r = await fetch('/api/auth?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.loi || 'Lỗi'); return d;
+}
+let USERS = [], UQ = '', UPAGE = 1, UEDIT = null, DTAB = 'quyen';
+const PSIZE = 20;
+const LANG_NAME = { vi: 'Vietnamese / Tiếng Việt', en: 'English' };
+const isMe = u => String(u.id) === String(ME && ME.id);
+
+async function load() {
+  const [me, r] = await Promise.all([fetch('/api/auth?action=toi').then(x => x.json()), fetch('/api/auth?action=ds')]);
+  ME = me.tai_khoan; const d = await r.json();
+  if (!r.ok) { $('#rows').innerHTML = `<tr><td colspan="7">${esc(d.loi)}</td></tr>`; return; }
+  ROLES = d.vai_tro;
+  $('#roles').innerHTML = Object.entries(ROLES).map(([k, v]) => `<div class="role"><b>${esc(v.ten)}</b>${k === 'admin' ? 'Mọi tab, quản trị tài khoản' : 'Mẫu: ' + v.tabs.map(t => TAB_NAME[t]).join(', ')}</div>`).join('');
+  USERS = d.ds || [];
+  renderUsers();
+}
+function renderUsers() {
+  const q = UQ.toLowerCase().trim();
+  const list = USERS.filter(u => !q || [u.ten, u.email].join(' ').toLowerCase().includes(q));
+  const pages = Math.max(1, Math.ceil(list.length / PSIZE));
+  if (UPAGE > pages) UPAGE = pages;
+  $('#uPageInfo').textContent = `${UPAGE} / ${pages}`;
+  const cho = list.filter(u => u.trang_thai === 'cho_duyet').length;
+  $('#cap').textContent = `${list.length} tài khoản` + (cho ? `, ${cho} đang chờ duyệt` : '');
+  const part = list.slice((UPAGE - 1) * PSIZE, UPAGE * PSIZE);
+  $('#rows').innerHTML = part.map(u => `<tr data-id="${esc(u.id)}">
+    <td></td>
+    <td data-l="Tên"><b>${esc(u.ten)}</b>${isMe(u) ? ' (bạn)' : ''}<div class="sub">${esc(u.sdt || '')}</div></td>
+    <td data-l="Đăng nhập">${esc(u.email)}</td>
+    <td data-l="Ngôn ngữ">${esc(LANG_NAME[u.ngon_ngu] || u.ngon_ngu || 'vi')}</td>
+    <td data-l="Chứng thực gần nhất"><span class="sub">${when(u.dang_nhap_cuoi)}</span></td>
+    <td data-l="Trạng thái"><span class="tag ${u.trang_thai}">${ST_NAME[u.trang_thai] || u.trang_thai}</span></td>
+    <td data-l="Thao tác"><div class="acts">
+      <button data-a="sua">Sửa</button>
+      ${u.trang_thai === 'cho_duyet' ? '<button class="pri" data-a="duyet">Duyệt</button>' : ''}
+      ${u.trang_thai === 'hoat_dong' && !isMe(u) ? '<button data-a="khoa">Khóa</button>' : ''}
+      ${u.trang_thai === 'khoa' ? '<button data-a="mo">Mở khóa</button>' : ''}
+      <button data-a="gui">Gửi reset</button>
+      ${!isMe(u) ? '<button class="del" data-a="xoa">Xóa</button>' : ''}
+    </div></td></tr>`).join('') || `<tr><td colspan="7">Chưa có tài khoản.</td></tr>`;
+}
+function openUser(u) {
+  UEDIT = u ? { ...u } : { id: '', ten: '', email: '', sdt: '', ngon_ngu: 'vi',
+    vai_tro: 'nhan_vien', trang_thai: 'cho_duyet', tabs: ROLES.nhan_vien?.tabs || [], kq_nv: '', cv_nv: '', module_roles: Object.fromEntries((ROLES.nhan_vien?.tabs || []).map(t=>[t,'user'])) };
+  DTAB = 'quyen';
+  $('#uTitle').textContent = u ? 'Sửa nhân viên: ' + u.ten : 'Tạo nhân viên';
+  document.querySelector('#uModal .sheet2').dataset.create = 'true';
+  drawModal();
+  $('#uModal').hidden = false;
+}
+function drawModal() {
+  const u = UEDIT;
+  const nvs = [...new Set(KH.flatMap(k => nvList(k.nv)))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const curKq = nvList(u.kq_nv || '');
+  const kqScope = ['trung-thau','duong-huyet','so-sanh'].some(t => u.module_roles?.[t] === 'admin') ? 'all' : (u.kq_nv ? 'assigned' : 'all');
+  const fld = (label, key, value, type = 'text') => `<div><label>${label}</label><input data-f="${key}" type="${type}" value="${esc(value || '')}"></div>`;
+  const panels = {
+    quyen: `<div class="fgrid">
+      ${u.id ? `<div><label>Vai trò tài khoản</label><select data-f="vai_tro">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}"${k === u.vai_tro ? ' selected' : ''}>${esc(v.ten)}</option>`).join('')}</select></div>` : '<div class="wide"><b>Tạo tài khoản nhân viên</b><div class="sub">Điền thông tin cá nhân và mật khẩu, rồi chọn mức quyền cho từng module bên dưới.</div></div>'}
+      ${u.id ? fld('Công việc của (nhân viên)', 'cv_nv', u.cv_nv) : ''}
+      <div class="wide"><label>Quyền truy cập theo module</label><div class="module-grid">${Object.entries(TAB_NAME).map(([t, name]) => {
+        const level = Object.prototype.hasOwnProperty.call(u.module_roles || {}, t) ? u.module_roles[t] : ((u.tabs || []).includes(t) ? (u.vai_tro === 'admin' ? 'admin' : 'user') : 'none');
+        return `<label class="module-row"><span>${name}</span><select data-module="${t}" aria-label="Quyền ${name}"><option value="none"${level==='none'?' selected':''}>Không truy cập</option><option value="user"${level!=='none'?' selected':''}>Truy cập</option></select></label>`;
+      }).join('')}</div></div>
+      ${u.id ? `<div class="wide"><label>Giới hạn dữ liệu khách hàng <span class="sub">(để trống = xem tất cả)</span></label><div class="tabs" data-g="kq_nv">${[...new Set([...nvs, ...curKq])].map(n =>
+        `<label><input type="checkbox" value="${esc(n)}"${curKq.includes(n) ? ' checked' : ''}>${esc(n)}</label>`).join('')}</div></div>` : ''}
+    </div>`,
+    ca_nhan: `<div class="fgrid">
+      ${fld('Tên', 'ten', u.ten)}${fld('Email', 'email', u.email, 'email')}
+      ${fld('Điện thoại', 'sdt', u.sdt)}
+      <div><label>Ngôn ngữ</label><select data-f="ngon_ngu">${Object.entries(LANG_NAME).map(([k, v]) => `<option value="${k}"${k === (u.ngon_ngu || 'vi') ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+    </div>`,
+    bao_mat: `<div class="fgrid">
+      ${u.id ? fld('Mật khẩu mới (để trống thì giữ cũ)', 'mat_khau', '', 'password') : fld('Mật khẩu (tối thiểu 8 ký tự)', 'mat_khau', '', 'password')}
+      <div class="wide"><button type="button" id="uGuiReset" ${u.id ? '' : 'disabled'}>Gửi hướng dẫn đặt lại mật khẩu</button>
+      <div class="sub" id="uResetInfo" style="margin-top:8px"></div></div>
+    </div>`,
+    product: `<div class="fgrid"><div class="wide"><label>Product Access — các module người dùng truy cập</label>
+      <div class="roles">${Object.keys(TAB_NAME).map(t => `<div class="role">${TAB_NAME[t]}</div>`).join('')}</div></div></div>`
+  };
+  panels.quyen = `<div class="fgrid">
+    <div><label>Tên nhân viên</label><input data-f="ten" autocomplete="name" required value="${esc(u.ten||'')}" placeholder="Ví dụ: Nguyễn Văn A"></div>
+    <div><label>Email đăng nhập</label><input data-f="email" type="email" autocomplete="email" required value="${esc(u.email||'')}" placeholder="name@company.com"></div>
+    <div><label>${u.id?'Mật khẩu mới (để trống nếu giữ mật khẩu cũ)':'Mật khẩu (tối thiểu 8 ký tự)'}</label><input data-f="mat_khau" type="password" autocomplete="new-password" ${u.id?'':'required'}></div>
+    <div><label>Điện thoại</label><input data-f="sdt" type="tel" autocomplete="tel" value="${esc(u.sdt||'')}"></div>
+      ${u.id ? `<div><label>Vai trò tài khoản</label><select data-f="vai_tro"><option value="nhan_vien"${u.vai_tro!=='admin'?' selected':''}>Người dùng</option><option value="admin"${u.vai_tro==='admin'?' selected':''}>Admin</option></select></div>` : '<div><label>Vai trò tài khoản</label><input value="Người dùng" disabled></div>'}
+      <div class="wide"><label>Quyền truy cập theo module</label><div class="module-grid">${Object.entries(TAB_NAME).map(([t,name])=>{const level=Object.prototype.hasOwnProperty.call(u.module_roles||{},t)?u.module_roles[t]:((u.tabs||[]).includes(t)?(u.vai_tro==='admin'?'admin':'user'):'none');return `<label class="module-row"><span>${name}</span><select data-module="${t}" aria-label="Quyền ${name}"><option value="none"${level==='none'?' selected':''}>Không truy cập</option><option value="user"${level!=='none'?' selected':''}>Truy cập</option></select></label>`}).join('')}
+      <label class="module-row"><span>Quản trị</span><select data-module="quan-tri" aria-label="Quyền Quản trị"><option value="none"${u.quan_tri?'':' selected'}>Không truy cập</option><option value="user"${u.quan_tri?' selected':''}>Truy cập</option></select></label>
+       <label class="module-row kq-module"><span>Kết quả Test, đường huyết</span><select data-module="kq-khach-hang" aria-label="Phạm vi khách hàng"><option value="none"${kqScope==='none'?' selected':''}>Không truy cập</option><option value="user"${kqScope==='assigned'?' selected':''}>Khách hàng được phân công</option><option value="admin"${kqScope==='all'?' selected':''}>Tất cả khách hàng</option></select></label>
+    </div></div>
+  </div>`;
+  panels.ca_nhan = panels.bao_mat = panels.product = '';
+  $('#uPanels').innerHTML = Object.entries(panels).map(([k, html]) =>
+    `<div class="dpanel${k === DTAB ? ' on' : ''}" data-p="${k}">${html}</div>`).join('');
+  document.querySelectorAll('#uTabs button').forEach(b => b.classList.toggle('on', b.dataset.d === DTAB));
+  const gui = document.querySelector('#uGuiReset');
+  const scope = document.querySelector('[data-module="kq-khach-hang"]');
+  if (scope) scope.onchange = () => { const panel=document.querySelector('[data-p="quyen"] .wide:last-child'); if(panel&&panel.querySelector('[data-g="kq_nv"]')) panel.hidden=scope.value==='none'; const list=panel?.querySelector('[data-g="kq_nv"]'); if(list) list.hidden=scope.value!=='user'; };
+  if (gui) gui.onclick = async () => {
+    try { const r = await post('gui-mat-khau', { id: UEDIT.id });
+      document.querySelector('#uResetInfo').innerHTML = `Link đặt lại (gửi cho ${esc(r.email)}): <a href="${esc(r.link)}">${esc(r.link)}</a>`;
+      toast('Đã tạo link đặt lại 24 giờ'); } catch (err) { toast(err.message); }
+  };
+}
+async function saveUser() {
+  const val = k => { const e = document.querySelector(`[data-f="${k}"]`); return e ? String(e.value || '').trim() : ''; };
+  const checked = g => [...document.querySelectorAll(`[data-g="${g}"] input:checked`)].map(i => i.value);
+  try {
+    const ten=val('ten'),email=val('email'),pw=val('mat_khau');
+    if(!ten||!email){toast('Cần nhập tên và email');return;}
+    const controls=[...document.querySelectorAll('[data-module]')];
+    const kqRole=controls.find(e=>e.dataset.module==='kq-khach-hang')?.value||'none';
+    const quan_tri=controls.find(e=>e.dataset.module==='quan-tri')?.value==='user';
+    const module_roles=Object.fromEntries(controls.filter(e=>!['kq-khach-hang','quan-tri'].includes(e.dataset.module)).map(e=>[e.dataset.module,e.value]).filter(([,v])=>v!=='none'));
+    if(quan_tri) module_roles['quan-tri']='user';
+    if(kqRole!=='none') for(const tab of ['trung-thau','duong-huyet','so-sanh']) module_roles[tab]=kqRole;
+    if(!Object.keys(module_roles).length&&kqRole==='none'&&!quan_tri){toast('Chọn ít nhất một module');return;}
+    const tabs=Object.keys(module_roles);
+    if(!UEDIT.id){
+      if(pw.length<8){toast('Mật khẩu tối thiểu 8 ký tự');return;}
+      const result=await post('dang-ky',{ten,email,sdt:val('sdt'),mat_khau:pw,ngon_ngu:'vi',vai_tro:'nhan_vien',tabs:Object.keys(module_roles),module_roles,kq_nv:kqRole==='user'?checked('kq_nv'):[],quan_tri});
+      toast(result.thong_bao||'Đã tạo nhân viên');await load();openUser(null);return;
+    }
+    const kq_nv=kqRole==='admin'?'':kqRole==='user'?UEDIT.kq_nv||'':'';
+     await post('sua',{id:UEDIT.id,vai_tro:document.querySelector('[data-f="vai_tro"]')?.value||UEDIT.vai_tro,trang_thai:UEDIT.trang_thai,tabs,module_roles,quan_tri,
+      kq_nv,cv_nv:UEDIT.cv_nv,ten,email,sdt:val('sdt'),ngon_ngu:UEDIT.ngon_ngu||'vi'});
+    if(pw) await post('dat-mat-khau',{id:UEDIT.id,mat_khau:pw});
+    toast('Đã lưu người dùng');$('#uModal').hidden=true;load();
+  } catch (err) { toast(err.message); }
+}
+$('#uQ').oninput = e => { UQ = e.target.value; UPAGE = 1; renderUsers(); };
+$('#uNew').onclick = () => openUser(null);
+$('#uPrev').onclick = () => { if (UPAGE > 1) { UPAGE--; renderUsers(); } };
+$('#uNext').onclick = () => { UPAGE++; renderUsers(); };
+$('#uClose').onclick = $('#uCancel').onclick = () => { $('#uModal').hidden = true; };
+$('#uTabs').addEventListener('click', e => { const d = e.target.dataset.d; if (!d) return; DTAB = d; drawModal(); });
+$('#uSave').onclick = saveUser;
+$('#rows').addEventListener('click', async e => {
+  const a = e.target.dataset.a; if (!a) return;
+  const tr = e.target.closest('tr');
+  const u = USERS.find(x => String(x.id) === tr.dataset.id);
+  if (!u) return;
+  const name = u.ten;
+  try {
+    if (a === 'sua') { openUser(u); return; }
+    if (a === 'duyet') { await post('sua', { id: u.id, trang_thai: 'hoat_dong' }); toast(`Đã duyệt ${name}`); }
+    if (a === 'khoa') { if (!confirm(`Khóa tài khoản ${name}?`)) return; await post('sua', { id: u.id, trang_thai: 'khoa' }); toast('Đã khóa'); }
+    if (a === 'mo') { await post('sua', { id: u.id, trang_thai: 'hoat_dong' }); toast('Đã mở khóa'); }
+    if (a === 'xoa') { if (!confirm(`Xóa tài khoản ${name}?`)) return; await post('xoa', { id: u.id }); toast('Đã xóa'); }
+    if (a === 'gui') { const r = await post('gui-mat-khau', { id: u.id }); toast('Link reset: ' + r.link); }
+    load();
+  } catch (err) { toast(err.message); }
+});
+// chọn vai trò -> tick sẵn tab mẫu; admin thì khóa ô tick (luôn xem tất cả)
+$('#rows').addEventListener('change', e => {
+  const tr = e.target.closest('tr'); if (!tr) return; tr.classList.add('dirty');
+  const kqBox = e.target.closest('[data-k=kq_nv]');
+  if (kqBox) { const n = kqBox.querySelectorAll('input:checked').length; tr.querySelector('[data-kqtxt]').textContent = n ? `chỉ khách của ${n} nhân viên` : 'xem tất cả khách'; return; }
+  if (e.target.dataset.k !== 'vai_tro') return;
+  const r = ROLES[e.target.value], box = tr.querySelector('.tabs:not([data-k])');
+  box.classList.toggle('off', e.target.value === 'admin');
+  box.querySelectorAll('input').forEach(i => i.checked = r.tabs.includes(i.value));
+});
+// ---- khách hàng theo nhân viên ----
+let KH = [];
+const xlsxLib = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const nvList = v => String(v).split(/[,;\/]+/).map(x => x.trim()).filter(Boolean);
+function khSummary() {
+  const c = {}; KH.forEach(k => nvList(k.nv).forEach(n => c[n] = (c[n] || 0) + 1));
+  $('#khSum').innerHTML = KH.length ? Object.entries(c).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<div class="role"><b>${esc(n)}</b>${k} khách</div>`).join('')
+    : '<div class="role">Chưa có danh sách.</div>';
+}
+async function khLoad() {
+  const r = await fetch('/api/auth?action=khach-nv'); if (!r.ok) return;
+  const d = await r.json(); KH = d.ds; khSummary();
+  if (d.link !== undefined && document.activeElement !== $('#khLink')) $('#khLink').value = d.link || '';
+  $('#khInfo').textContent = (d.link ? 'Đang đồng bộ theo link Drive. ' : 'Chưa gắn link Drive. ') +
+    (d.luc ? 'Cập nhật lần cuối: ' + when(d.luc) + '. ' : '') + (d.loi ? 'Lỗi lần đọc gần nhất: ' + d.loi : '');
+}
+$('#khSave').onclick = async () => {
+  const b = $('#khSave'); b.disabled = true;
+  try { const d = await post('link-khach-nv', { link: $('#khLink').value }); toast(d.so ? `Đã đọc ${d.so} khách hàng từ Drive` : 'Đã bỏ link'); khLoad(); }
+  catch (err) { toast(err.message); } finally { b.disabled = false; }
+};
+$('#khFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  try {
+    await xlsxLib();
+    const wb = XLSX.read(await f.arrayBuffer()), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    const low = v => String(v).toLowerCase();
+    const h = rows.findIndex(r => r.some(c => /tên khách|khách hàng/.test(low(c))) && r.some(c => /nhân viên|nvbh/.test(low(c))));
+    if (h < 0) return toast('Không thấy dòng tiêu đề có cột "Tên khách hàng" và "Nhân viên".');
+    const ci = rows[h].findIndex(c => /tên khách|khách hàng/.test(low(c))), ni = rows[h].findIndex(c => /nhân viên|nvbh/.test(low(c)));
+    const ds = rows.slice(h + 1).map(r => ({ ten: String(r[ci]).trim(), nv: String(r[ni]).trim() }))
+      .filter(x => x.ten && x.nv && !/^tổng/i.test(x.ten));
+    if (!confirm(`File có ${ds.length} khách hàng. Thay toàn bộ danh sách cũ (${KH.length} khách)?`)) return;
+    const d = await post('luu-khach-nv', { ds }); toast(`Đã lưu ${d.so} khách hàng`); khLoad();
+  } catch (err) { toast(err.message || 'Không đọc được file'); }
+});
+$('#khDown').onclick = async () => {
+  await xlsxLib(); const ws = XLSX.utils.aoa_to_sheet([['Tên khách hàng', 'Nhân viên BH'], ...KH.map(k => [k.ten, k.nv])]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Khach hang'); XLSX.writeFile(wb, 'khach-hang-theo-nhan-vien.xlsx');
+};
+// ---- sheet phân công cơ sở y tế (tab Công việc) ----
+let PC_NV = [];
+async function pcLoad() {
+  const r = await fetch('/api/auth?action=cong-viec'); if (!r.ok) return;
+  const d = await r.json(), p = d.phan_cong || {}; PC_NV = d.nv || [];
+  if (document.activeElement !== $('#pcLink')) $('#pcLink').value = p.link || '';
+  $('#pcInfo').textContent = (p.co_link ? `Đang dùng sheet phân công: ${p.so_co_so || 0} cơ sở y tế, ${PC_NV.length} nhân viên. ` : 'Chưa gắn sheet phân công nên tab Công việc chưa tự nhận gói thầu. ') +
+    (p.luc ? 'Đọc lần cuối: ' + when(p.luc) + '. ' : '') + (p.loi ? 'Lỗi lần đọc gần nhất: ' + p.loi : '');
+}
+$('#pcSave').onclick = async () => {
+  const b = $('#pcSave'); b.disabled = true;
+  try { const d = await post('link-phan-cong', { link: $('#pcLink').value }); toast(d.so ? `Đã đọc ${d.so} cơ sở y tế có nhân viên phụ trách` : 'Đã bỏ link'); await pcLoad(); load(); }
+  catch (err) { toast(err.message); } finally { b.disabled = false; }
+};
+// ---- bảng giá đại lý ETC ----
+async function bgLoad() {
+  const r = await fetch('/api/auth?action=bang-gia'); if (!r.ok) return;
+  const d = await r.json();
+  if (document.activeElement !== $('#bgLink')) $('#bgLink').value = d.link || '';
+  $('#bgInfo').textContent = (d.co_link ? `Đang dùng bảng giá: ${d.rows.length} dòng` + (d.cot_gia.length ? `, cột giá: ${d.cot_gia.map(i => d.cot[i]).join(', ')}. ` : '. Chưa thấy cột nào có chữ "giá". ') : 'Chưa gắn bảng giá. ') +
+    (d.luc ? 'Đọc lần cuối: ' + when(d.luc) + '. ' : '') + (d.loi ? 'Lỗi lần đọc gần nhất: ' + d.loi : '');
+  $('#bgPrev').innerHTML = d.rows.length ? `<table class="bgp" style="margin-top:8px"><thead><tr>${d.cot.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+    d.rows.slice(0, 5).map(r => `<tr>${d.cot.map((_, i) => `<td>${esc(r[i] || '')}</td>`).join('')}</tr>`).join('') + `</tbody></table><p class="cap" style="margin:6px 0 0">5 dòng đầu để kiểm tra đã đọc đúng cột.</p>` : '';
+}
+$('#bgSave').onclick = async () => {
+  const b = $('#bgSave'); b.disabled = true;
+  try { const d = await post('link-bang-gia', { link: $('#bgLink').value }); toast(d.so ? `Đã đọc ${d.so} dòng bảng giá` : 'Đã bỏ link'); await bgLoad(); }
+  catch (err) { toast(err.message); } finally { b.disabled = false; }
+};
+Promise.all([khLoad(), pcLoad(), bgLoad()]).then(load);
+</script>
+<script src="/tai-khoan.js" defer></script>
+</body>
+</html>

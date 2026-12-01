@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trang ch&#7911; &#8211; AVANTA</title>
+<meta name="theme-color" content="#0b5cad">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg1: #e9eef8; --bg2: #e6e3f3; --tile: #fff; --text: #1f2a44; --muted: #5b6b82; --surface: #fff; --line: #e2e8f0; --line-2: #eef2f7; --shadow: 0 1px 2px rgba(16,35,70,.08), 0 4px 14px rgba(16,35,70,.08); }
+/* Top bar kiá»ƒu Odoo */
+.odoo-topbar{position:sticky;top:0;z-index:10001;display:flex;align-items:center;gap:14px;height:40px;padding:0 14px 0 0;background:transparent;color:#4c5564;font-size:13px}
+body.app-launcher .odoo-topbar{position:relative}
+.odoo-topbar .ob-right{margin-left:auto;display:flex;align-items:center;gap:2px;height:100%}
+.odoo-icobtn{position:relative;height:40px;min-width:40px;display:grid;place-items:center;border:0;background:transparent;color:#4c5564;cursor:pointer;border-radius:4px;padding:0 8px}
+.odoo-icobtn:hover{background:rgba(31,42,68,.07)}
+.odoo-icobtn svg{width:16px;height:16px;fill:currentColor}
+.odoo-icobtn b{position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:#e11d48;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:700}
+.odoo-user{display:flex;align-items:center;gap:8px;height:40px;padding:0;border:0;background:transparent;border-radius:0;cursor:pointer}
+.odoo-user:hover{background:transparent}
+.odoo-avatar{width:26px;height:26px;border-radius:50%;background:#fff;color:#0b5cad;display:grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden}
+.odoo-avatar img{width:100%;height:100%;object-fit:cover}
+.odoo-user .odoo-uname{font-size:12px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.odoo-user .odoo-udev{font-size:10px;opacity:.75;display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odoo-menu{position:absolute;top:40px;right:0;min-width:190px;background:#fff;color:#1f2a44;border:1px solid #e2e8f0;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:5px 0;display:none}
+.odoo-menu.open{display:block}
+.odoo-menu a,.odoo-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 13px;border:0;background:transparent;color:#1f2a44;text-decoration:none;font-size:13px;text-align:left;cursor:pointer}
+.odoo-menu a:hover,.odoo-menu button:hover{background:#eaf2fb}
+.odoo-menu hr{border:0;border-top:1px solid #eef2f7;margin:5px 0}
+@media(max-width:760px){.odoo-user .odoo-uname,.odoo-user .odoo-udev{display:none}}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; color: var(--text); font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%) fixed; }
+.hero { padding: 14px 20px; }
+.hero .top { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.brand i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #0b5cad, #0e9f9a); display: grid; place-items: center; }
+
+.hero .acct > button { background: var(--tile); color: var(--text); border-color: var(--line); box-shadow: var(--shadow); }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+.departments { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+.department { display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; padding:0 12px 12px; color:var(--text); text-align:center; text-decoration:none; }
+.department[hidden]{display:none!important}
+.department-head { display: contents; }
+.department-mark { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 19px; color: #fff; background: linear-gradient(145deg,var(--dept),color-mix(in srgb,var(--dept) 68%,#182b50)); box-shadow: 0 8px 22px color-mix(in srgb,var(--dept) 23%,transparent); transition:transform .16s,box-shadow .16s; }
+.department-mark svg { width: 48px; height: 48px; }
+.department-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+.department:hover .department-mark,.department:focus-visible .department-mark{transform:translateY(-3px);box-shadow:0 14px 28px color-mix(in srgb,var(--dept) 27%,transparent)}.department:focus-visible{outline:3px solid color-mix(in srgb,var(--dept) 45%,white);outline-offset:4px;border-radius:16px}
+
+
+
+
+
+.app { display: flex; flex-direction: column; align-items: center; gap: 12px; text-decoration: none; color: var(--text); width: 132px; }
+.app .ico { width: 96px; height: 96px; border-radius: 18px; background: var(--tile); box-shadow: var(--shadow); display: grid; place-items: center;
+  transition: transform .15s ease, box-shadow .15s ease; }
+.app .ico svg { width: 60px; height: 60px; }
+.app:hover .ico, .app:focus-visible .ico { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16,35,70,.08), 0 12px 26px rgba(16,35,70,.14); }
+.app:focus-visible { outline: none; }
+.app:focus-visible span { text-decoration: underline; }
+.app span { font-size: 15px; text-align: center; line-height: 1.3; }
+.app small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.app .badge { position: relative; }
+.app .badge b { position: absolute; top: -6px; right: -6px; background: #e11d48; color: #fff; border-radius: 999px; font-size: 12px; padding: 2px 7px; box-shadow: 0 0 0 3px var(--bg1); }
+@media (max-width: 520px) {
+  main { padding: 20px 14px 36px; }
+  .departments { grid-template-columns:1fr;gap:16px;max-width:360px;margin:0 auto; }
+  .department { flex-direction:row;justify-content:flex-start;text-align:left;gap:16px;padding:12px 16px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.62);box-shadow:var(--shadow); }
+  .department-mark { width:68px;height:68px;flex:none;border-radius:16px; } .department-mark svg { width:36px;height:36px; }
+  .department-title { font-size:15px; }
+}
+
+.apps-view{display:none;max-width:1040px;margin:0 auto}.apps-view[hidden]{display:none!important}body.department-launcher .apps-view{display:block}body.department-launcher .departments{display:none}.back-departments{display:none}.department-back{position:absolute;left:12px;top:3px;display:inline-flex;align-items:center;gap:7px;height:30px;margin:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:#25364d;font-size:13px;font-weight:700;text-decoration:none}.department-back:hover{background:#e9edf5}.department-back svg{display:block;width:18px;height:18px;flex:none;fill:#155ca8}.odoo-topbar:has(.department-back){position:relative;height:40px;min-height:40px}.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));justify-items:center;gap:28px 18px}.app{min-height:128px;padding:8px 4px;border-radius:14px}.app .ico{width:72px;height:72px}.app .ico svg{width:48px;height:48px}.app span{font-size:13px}@media(max-width:520px){.app-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px}.app{width:100%;min-height:116px}.app .ico{width:64px;height:64px}.app .ico svg{width:42px;height:42px}.app span{font-size:12px}}
+.app-sidebar{position:fixed;inset:0 auto 0 0;z-index:10000;width:256px;display:flex;flex-direction:column;padding:22px 14px 14px;background:#fff;color:#151922;border-right:1px solid #e7eaf0;box-shadow:6px 0 28px rgba(22,34,54,.045);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.app-brand{display:flex;align-items:center;gap:11px;padding:2px 10px 24px;color:#151922;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:-.02em}
+.app-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#155ca8;color:#fff;font-size:26px;font-weight:500;line-height:1}
+.app-brand small{display:block;margin-top:3px;color:#8a93a2;font-size:9px;font-weight:600;letter-spacing:.13em}
+.app-nav{display:grid;gap:5px;overflow-x:hidden;overflow-y:auto}
+.app-nav a{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 11px;border-radius:9px;color:#4c5564;text-decoration:none;font-size:13px;font-weight:500;transition:background .16s,color .16s,transform .16s}
+.app-nav a:hover{background:#f2f6fb;color:#155ca8;transform:translateX(2px)}
+.app-nav a.is-active{background:#eaf2fb;color:#155ca8;font-weight:650}
+.app-nav a.is-active::before{position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#155ca8;content:""}
+.app-icon{display:grid;place-items:center;width:20px;flex:0 0 20px;color:#758093;line-height:1}.app-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app-nav a.is-active .app-icon{color:#155ca8}
+.app-sidebar-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid #edf0f4;color:#9199a6;font-size:9px;font-weight:600;letter-spacing:.1em}
+.app-sidebar-foot span{padding:0 4px;color:#155ca8}
+.app-menu-toggle,.app-backdrop{display:none}
+@media(min-width:761px){body{padding-left:256px!important}.hero{display:none!important}.wrap{margin:0 auto!important;padding-top:24px!important}.layout{margin-top:0!important}.app-sidebar{padding-top:25px}}
+.app-launcher{padding-left:0!important}
+.app-launcher .app-sidebar,.app-launcher .app-menu-toggle,.app-launcher .app-backdrop{display:none!important}
+@media(max-width:760px){.app-launcher .hero{padding-left:14px!important}}
+@media(max-width:760px){.app-sidebar{width:min(290px,84vw);transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(15,23,42,.14)}body.app-menu-open .app-sidebar{transform:translateX(0)}.app-menu-toggle{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:10001;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e7eaf0;border-radius:12px;background:#fff;color:#172033;font-size:19px;box-shadow:0 4px 14px rgba(15,23,42,.12)}.app-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.34)}body.app-menu-open .app-backdrop{display:block}.hero{padding-left:62px!important}}
+</style>
+<style id="an-sidebar">
+html body{padding-left:0!important}
+html body .app-sidebar,html body .app-menu-toggle,html body .app-backdrop{display:none!important}
+html body .hero{padding-left:0!important}
+body.app-launcher .odoo-topbar{padding-left:12px;background:transparent;border:0;box-shadow:none}
+</style>
+</head>
+<body class="app-launcher">
+<header class="odoo-topbar">
+  <div class="ob-right">
+    <button class="odoo-icobtn" type="button" aria-label="ThÃ´ng bÃ¡o" title="ThÃ´ng bÃ¡o"><svg viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm7-5.5-1.6-1.7V10a5.4 5.4 0 0 0-4.1-5.2V4a1.3 1.3 0 0 0-2.6 0v.8A5.4 5.4 0 0 0 6.6 10v4.8L5 16.5V18h14z"/></svg><b id="odoo-badge" hidden>3</b></button>
+    <button class="odoo-icobtn" type="button" aria-label="Trá»£ giÃºp" title="Trá»£ giÃºp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.2-1.2 2.3H11v-.5c0-.9.4-1.4 1.1-2.1l1.3-1.3c.4-.4.6-.9.6-1.5a2.5 2.5 0 0 0-5 0H8a4 4 0 0 1 8 0c0 1-.4 1.9-1.1 2.6z"/></svg></button>
+    <div style="position:relative">
+      <button class="odoo-user" id="odoo-user-btn" type="button" aria-haspopup="true" aria-expanded="false">
+        <span class="odoo-avatar" id="odoo-avatar">A</span>
+        <span><span class="odoo-uname" id="odoo-uname">Local</span><span class="odoo-udev" id="odoo-udev">AVANTA</span></span>
+      </button>
+      <div class="odoo-menu" id="odoo-menu">
+        <a href="/thong-tin-ca-nhan"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>Há»“ sÆ¡ cÃ¡ nhÃ¢n</a>
+        <a href="/quan-tri"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 4h-4l-.3 2.1a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1L11 20h4l.3-2.1a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>CÃ i Ä‘áº·t</a>
+        <hr>
+        <button type="button" id="odoo-logout"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><path d="M10 17l5-5-5-5v3H2v4h8zM19 3h-8v2h8v14h-8v2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>ÄÄƒng xuáº¥t</button>
+      </div>
+    </div>
+  </div>
+</header>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16.5" y="4" width="4" height="16" rx="1"/><path d="M4 9 9 5l4 2 6-4"/></symbol><symbol id="icon-tender" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 20V5a1.5 1.5 0 0 1 2-1.5Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></symbol><symbol id="icon-price" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M12 11.5c-1.2 0-2 .6-2 1.4s.8 1.2 2 1.5 2 .7 2 1.5-.8 1.4-2 1.4m0-6.2v6.2"/></symbol><symbol id="icon-hospital" viewBox="0 0 24 24"><path d="M4 21V5h16v16M8 5V3h8v2M9 9v3M7.5 10.5h3M16 9h.01M16 13h.01M9 17h6v4"/></symbol><symbol id="icon-award" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5"/><path d="m9 21 3-2 3 2v-4H9z"/></symbol><symbol id="icon-glucose" viewBox="0 0 24 24"><path d="M12 3c2.8 4.1 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3.2-6.9 6-11Z"/><path d="M9 15.5c.7 1.1 1.4 1.5 2.5 1.5"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 5 5M8.5 10.8h4.6M10.8 8.5v4.6"/></symbol><symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1.5 1.5L11 8m2 1h4m-10 6 1.5 1.5L11 14m2 1h4"/></symbol><symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.4 13.5 1.1.8-1.1 2-1.3-.4a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-2.3l-.4-1.3a7.8 7.8 0 0 1-1.7 0l-.5 1.3h-2.2l-.2-1.4a7.8 7.8 0 0 1-1.5-.9l-1.3.4-1.1-2 1.1-.8a7.4 7.4 0 0 1 0-1.8l-1.1-.8 1.1-2 1.3.4a7.8 7.8 0 0 1 1.5-.9l.2-1.4h2.3l.4 1.3a7.8 7.8 0 0 1 1.7 0l.5-1.3h2.2l.2 1.4a7.8 7.8 0 0 1 1.5.9l1.3-.4 1.1 2-1.1.8a7.4 7.4 0 0 1 0 1.8Z"/></symbol></defs></svg>
+<aside class="app-sidebar" aria-label="Äiá»u hÆ°á»›ng chÃ­nh">
+  <a class="app-brand" href="/" aria-label="Trang chá»§ AVANTA"><span class="app-brand-mark">+</span><span>AVANTA<small>PHÃ’NG BÃN HÃ€NG</small></span></a>
+  <nav class="app-nav">
+    <a href="/" data-route="/trang-chu"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Ph\u00f2ng ban</a>
+    <a href="/tong-quan" data-route="/tong-quan"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Tá»•ng quan</a>
+    <a href="/goi-thau" data-route="/goi-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tender"/></svg></span>GÃ³i tháº§u</a>
+    <a href="/bao-gia" data-route="/bao-gia"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-price"/></svg></span>BÃ¡o giÃ¡</a>
+    <a href="/co-so-y-te" data-route="/co-so-y-te"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-hospital"/></svg></span>CÆ¡ sá»Ÿ y táº¿</a>
+    <a href="/trung-thau" data-route="/trung-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-award"/></svg></span>Káº¿t quáº£ Test</a>
+    <a href="/duong-huyet" data-route="/duong-huyet"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-glucose"/></svg></span>Káº¿t quáº£ ÄÆ°á»ng huyáº¿t</a>
+    <a href="/index.html" data-route="/index.html"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-search"/></svg></span>Tra cá»©u thiáº¿t bá»‹ y táº¿</a>
+    <a href="/ban-hang/cong-viec" data-route="/ban-hang/cong-viec"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>CÃ´ng viá»‡c</a>
+    <a href="/crm" data-route="/crm"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>CRM</a>
+    <a href="/quan-tri" data-route="/quan-tri"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-settings"/></svg></span>Quáº£n trá»‹</a>
+  </nav>
+  <div class="app-sidebar-foot">AVANTA <span>â€¢</span> WORKSPACE</div>
+</aside>
+<button class="app-menu-toggle" type="button" aria-label="Má»Ÿ menu" aria-expanded="false">â˜°</button>
+<div class="app-backdrop"></div>
+<script>
+(() => {
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const normalizedPath = path === '/' ? '/trang-chu' : path;
+  const links = [...document.querySelectorAll('.app-nav a')];
+  const active = links.find(a => a.dataset.route === normalizedPath);
+  if (active) { active.classList.add('is-active'); active.setAttribute('aria-current', 'page'); }
+  const menu = document.querySelector('.app-menu-toggle');
+  const close = () => { document.body.classList.remove('app-menu-open'); menu.setAttribute('aria-expanded', 'false'); };
+  menu.addEventListener('click', () => {
+    const open = document.body.classList.toggle('app-menu-open');
+    menu.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelector('.app-backdrop').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
+<header class="hero"><div class="top">
+  <div class="brand"><i><svg width="18" height="18" viewBox="0 0 32 32"><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/></svg></i>AVANTA</div>
+</div></header>
+<main>
+  <div class="departments" id="departments"></div>
+  <section class="apps-view" aria-label="CÃ¡c á»©ng dá»¥ng PhÃ²ng bÃ¡n hÃ ng">
+    <div class="app-grid" id="app-grid"></div>
+  </section>
+</main>
+<script>
+// Icon tá»± váº½: hÃ¬nh pháº³ng nhiá»u mÃ u chá»“ng lÃªn nhau (viewBox 64x64)
+const I = {
+  'tong-quan': `<rect x="6" y="8" width="52" height="48" rx="7" fill="#0b5cad"/><rect x="14" y="34" width="7" height="14" rx="2" fill="#8cc0f5"/><rect x="25" y="26" width="7" height="22" rx="2" fill="#fff"/><rect x="36" y="30" width="7" height="18" rx="2" fill="#8cc0f5"/><path d="M14 24l11-7 10 5 13-8" stroke="#f2b705" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="14" r="4" fill="#f2b705"/>`,
+  'goi-thau': `<rect x="14" y="8" width="32" height="42" rx="4" fill="#8b5cf6"/><path d="M22 14h22l8 8v34a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#f97316"/><path d="M44 14v8h8z" fill="#fdba74"/><rect x="25" y="32" width="20" height="4" rx="2" fill="#fff"/><rect x="25" y="41" width="14" height="4" rx="2" fill="#fff"/>`,
+  'bao-gia': `<path d="M8 30V12a4 4 0 0 1 4-4h18l26 26-22 22z" fill="#14b8a6"/><circle cx="20" cy="20" r="5" fill="#fff"/><circle cx="44" cy="44" r="13" fill="#b45309" fill-opacity=".92"/><path d="M44 37v14M40 40.5c0-1.6 1.8-2.5 4-2.5s4 .9 4 2.5-1.8 2.3-4 2.7-4 1.1-4 2.8 1.8 2.5 4 2.5 4-.9 4-2.5" stroke="#92400e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  'co-so-y-te': `<path d="M10 56V22l22-12 22 12v34z" fill="#0e7490"/><rect x="18" y="30" width="28" height="26" fill="#22d3ee" fill-opacity=".85"/><path d="M28 18h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#f43f5e"/><rect x="27" y="44" width="10" height="12" fill="#0e7490"/>`,
+  'trung-thau': `<path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="#b45309"/><path d="M18 12H8v4a10 10 0 0 0 10 10M46 12h10v4a10 10 0 0 1-10 10" stroke="#f59e0b" stroke-width="4" fill="none"/><rect x="28" y="34" width="8" height="10" fill="#f59e0b"/><rect x="16" y="44" width="32" height="12" rx="3" fill="#8b5cf6"/><path d="m32 14 2.4 4.8 5.3.8-3.9 3.7.9 5.3-4.7-2.5-4.7 2.5.9-5.3-3.9-3.7 5.3-.8z" fill="#fff"/>`,
+  'duong-huyet': `<path d="M30 6s18 18 18 31a18 18 0 0 1-36 0C12 24 30 6 30 6z" fill="#f43f5e"/><path d="M26 40h7l3-7 4 14 3-7h11" stroke="#14b8a6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="30" r="4" fill="#fff" fill-opacity=".55"/>`,
+  'so-sanh': `<rect x="8" y="22" width="20" height="34" rx="4" fill="#3b82f6"/><rect x="36" y="10" width="20" height="46" rx="4" fill="#f97316" fill-opacity=".9"/><path d="M14 40h8M42 30h8M42 40h8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 14h12m0 0-4-4m4 4-4 4" stroke="#8b5cf6" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+   'nhat-ky': `<rect x="10" y="6" width="42" height="52" rx="5" fill="#155ca8"/><path d="M20 20h22M20 31h22M20 42h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="47" r="10" fill="#14b8a6"/><path d="m42 47 3 3 5-6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  'cong-viec': `<rect x="12" y="10" width="36" height="46" rx="5" fill="#8b5cf6"/><rect x="22" y="6" width="16" height="9" rx="3" fill="#b45309"/><rect x="18" y="20" width="24" height="30" rx="2" fill="#ede9fe"/><path d="m26 37 8 8 18-20" stroke="#14b8a6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  'crm': `<rect x="6" y="10" width="52" height="44" rx="7" fill="#0b5cad"/><circle cx="22" cy="26" r="7" fill="#f2b705"/><path d="M10 46c1.5-8 6-11 12-11s10.5 3 12 11" fill="#8cc0f5"/><rect x="35" y="20" width="17" height="4" rx="2" fill="#fff"/><rect x="35" y="30" width="17" height="4" rx="2" fill="#fff"/><rect x="35" y="40" width="11" height="4" rx="2" fill="#fff"/>`,
+  'quan-tri': `<path d="M32 6 52 13v15c0 13-8.5 23-20 28-11.5-5-20-15-20-28V13z" fill="#0b5cad"/><circle cx="32" cy="27" r="7" fill="#b45309"/><path d="M19 46c2.5-6.5 7.3-10 13-10s10.5 3.5 13 10" fill="#22d3ee"/>`,
+  'tra-cuu': `<rect x="8" y="10" width="30" height="30" rx="5" fill="#f97316"/><rect x="14" y="18" width="18" height="4" rx="2" fill="#fff"/><rect x="14" y="26" width="12" height="4" rx="2" fill="#fff"/><circle cx="38" cy="38" r="13" fill="#3b82f6" fill-opacity=".9"/><circle cx="38" cy="38" r="7" fill="#fff"/><path d="m47.5 47.5 8 8" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>`,
+   'hop-dong': `<path d="M14 8h26l10 10v38H14z" fill="#14b8a6"/><path d="M40 8v10h10z" fill="#99f6e4"/><rect x="20" y="24" width="20" height="3.5" rx="1.7" fill="#fff"/><rect x="20" y="32" width="14" height="3.5" rx="1.7" fill="#fff"/><path d="M26 50c4-8 6 2 10-4s6 1 10-2" stroke="#8b5cf6" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="48" cy="46" r="8" fill="#f43f5e" fill-opacity=".9"/>`,
+  'css-sla': `<path d="M4 20V4M4 20h17" stroke="#7656c8" stroke-width="3"/><path d="M8 16v-5M13 16V7M18 16V9" stroke="#0b5cad" stroke-width="4" stroke-linecap="round"/>`,
+  'css-work': `<rect x="3.5" y="4" width="7" height="7" rx="1" fill="#1768ad"/><rect x="13.5" y="4" width="7" height="7" rx="1" fill="#7656c8"/><rect x="3.5" y="14" width="7" height="7" rx="1" fill="#0f8b83"/><rect x="13.5" y="14" width="7" height="7" rx="1" fill="#f0b84b"/>`,
+  'css-device': `<path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6z" fill="#7656c8"/><path d="m9 12 2 2 4-4" stroke="#fff" stroke-width="2" fill="none"/>`,
+  'css-ticket': `<circle cx="12" cy="12" r="9" fill="#0f8b83"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="2"/>`,
+  'css-sop': `<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z" fill="#7656c8"/><path d="M5 4.5v17M9 7h7M9 11h7" stroke="#fff" stroke-width="1.7"/>`,
+  'css-records': `<path d="M14.5 6.5a5 5 0 0 0-6.7 6.7L3 18l3 3 4.8-4.8a5 5 0 0 0 6.7-6.7l-3 3-3-3z" fill="#0b5cad"/>`,
+  'css-bulletin': `<path d="M4 20V4l16 3-4 4 4 4-16 3z" fill="#f0b84b"/>`,
+  'css-chatbot': `<rect x="4" y="7" width="16" height="13" rx="3" fill="#0f8b83"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6M2 12h2M20 12h2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`,
+  'css-learning': `<path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z" fill="#7656c8"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" fill="#f0b84b"/>`,
+  'css-staff': `<circle cx="10" cy="7" r="4" fill="#1768ad"/><path d="M4 21v-2a6 6 0 0 1 12 0v2z" fill="#0f8b83"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" fill="none" stroke="#7656c8" stroke-width="2"/>`,
+  'css-settings': `<path d="m19 13 2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h5v2l2 1 2-1 2 4-2 1z" fill="#7656c8"/><circle cx="12" cy="12" r="3" fill="#fff"/>`,
+  'css-files': `<path d="M5 3h10l4 4v14H5z" fill="#0b5cad"/><path d="M15 3v5h4M8 12h8M8 16h2M13 16h3" fill="none" stroke="#fff" stroke-width="1.7"/>`,
+  'tech-overview': `<rect x="4" y="4" width="7" height="7" rx="1" fill="#0f8b83"/><rect x="13" y="4" width="7" height="4" rx="1" fill="#1768ad"/><rect x="13" y="10" width="7" height="10" rx="1" fill="#7656c8"/><rect x="4" y="13" width="7" height="7" rx="1" fill="#f0b84b"/>`,
+};
+const DEPARTMENTS = [
+  { id: 'ban-hang', name: '\u0050h\u00f2ng b\u00e1n h\u00e0ng', desc: 'G\u00f3i th\u1ea7u \u00b7 b\u00e1o gi\u00e1 \u00b7 c\u01a1 s\u1edf y t\u1ebf \u00b7 k\u1ebft qu\u1ea3 tr\u00fang th\u1ea7u', color: '#1768ad', href: '/trang-chu?department=ban-hang', icon: '<path d="M3 3v18h18M7 14l4-4 3 3 6-7"/><path d="M16 6h4v4"/>' },
+  { id: 'css', name: '\u0050h\u00f2ng CSS', desc: 'Hỗ trợ khách hàng · dịch vụ · chất lượng', color: '#7656c8', href: '/trang-chu?department=css', icon: '<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m8.5 12 2.3 2.3 4.8-5"/>' },
+];
+const APPS = [
+  { id: 'tong-quan', tab: 'trung-thau', ten: '\u0054\u1ed5ng quan', href: '/tong-quan' },
+  { id: 'goi-thau', ten: '\u0047\u00f3i th\u1ea7u', href: '/goi-thau' },
+  { id: 'bao-gia', ten: '\u0042\u00e1o gi\u00e1', href: '/bao-gia' },
+  { id: 'co-so-y-te', ten: '\u0043\u01a1 s\u1edf y t\u1ebf', href: '/co-so-y-te' },
+  { id: 'trung-thau', ten: '\u004b\u1ebft qu\u1ea3 Test', href: '/trung-thau' },
+  { id: 'duong-huyet', ten: '\u004b\u1ebft qu\u1ea3 \u0110\u01b0\u1eddng huy\u1ebft', href: '/duong-huyet' },
+  { id: 'tra-cuu', ten: '\u0054ra c\u1ee9u thi\u1ebft b\u1ecb y t\u1ebf', href: '/tra-cuu' },
+  { id: 'so-sanh', ten: `So s\u00e1nh ${new Date().getFullYear() - 1}\u2013${new Date().getFullYear()}`, href: '/so-sanh' },
+  { id: 'cong-viec', ten: '\u0043\u00f4ng vi\u1ec7c', href: '/cong-viec', luon: true },
+  { id: 'nhat-ky', ten: '\u004e\u0068\u1eadt k\u00fd c\u00f4ng vi\u1ec7c', href: '/nhat-ky', luon: true },
+  { id: 'crm', ten: 'CRM', href: '/crm', luon: true },
+  { id: 'hop-dong', ten: 'Quản lý hợp đồng', href: '/hop-dong-app/', admin: true },
+  { id: 'quan-tri', ten: '\u0051u\u1ea3n tr\u1ecb', href: '/quan-tri', admin: true },
+  { id: 'css-sla', ten: '\u0042\u00e1o c\u00e1o SLA/KPI', href: '/css/bao-cao-sla-kpi', global: true },
+  { id: 'css-work', ten: '\u0044anh s\u00e1ch c\u00f4ng vi\u1ec7c', href: '/css/danh-sach-cong-viec', global: true },
+  { id: 'css-device', ten: '\u0048\u1ed3 s\u01a1 thi\u1ebft b\u1ecb', href: '/css/ho-so-thiet-bi', global: true },
+  { id: 'css-ticket', ten: '\u0054\u1ea1o phi\u1ebfu \u0111\u1ec1 ngh\u1ecb', href: '/css/tao-phieu-de-nghi', global: true },
+  { id: 'css-sop', ten: 'Kho SOP & AI', href: '/css/kho-sop-ai', global: true },
+  { id: 'css-records', ten: '\u0053\u1ed5 tay x\u1eed l\u00fd k\u1ef9 thu\u1eadt', href: '/css/so-tay-xu-ly-ky-thuat', global: true },
+  { id: 'css-bulletin', ten: '\u0042\u1ea3n tin ADC', href: '/css/ban-tin-adc', global: true },
+  { id: 'css-chatbot', ten: 'Chatbot AI NLP', href: '/css/chatbot-ai-nlp', global: true },
+  { id: 'css-learning', ten: '\u0048\u1ecdc t\u1eadp li\u00ean t\u1ee5c AI', href: '/css/hoc-tap-lien-tuc-ai', global: true },
+  { id: 'css-staff', ten: '\u0051u\u1ea3n tr\u1ecb nh\u00e2n s\u1ef1', href: '/css/quan-tri-nhan-su', global: true },
+  { id: 'css-settings', ten: '\u0043\u00e0i \u0111\u1eb7t h\u1ec7 th\u1ed1ng', href: '/css/cai-dat-he-thong', global: true },
+  { id: 'css-files', ten: '\u004e\u1eadp/Xu\u1ea5t file', href: '/css/nhap-xuat-file', global: true },
+  { id: 'tech-overview', ten: '\u0054\u1ed5ng quan k\u1ef9 thu\u1eadt', href: '/phong-ky-thuat-ung-dung', global: true },
+];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const smallIcons = new Set(['css-sla','css-work','css-device','css-ticket','css-sop','css-records','css-bulletin','css-chatbot','css-learning','css-staff','css-settings','css-files','tech-overview']);
+const tile = (a, badge) => `<a class="app" href="${a.href}"${a.ngoai ? ' target="_blank" rel="noopener"' : ''}>
+  <div class="ico${badge ? ' badge' : ''}"><svg viewBox="${smallIcons.has(a.id) ? '0 0 24 24' : '0 0 64 64'}" aria-hidden="true">${I[a.id]}</svg>${badge ? `<b>${badge}</b>` : ''}</div>
+  <span>${esc(a.ten)}</span></a>`;
+const departmentCard = d => `<a class="department" data-department="${d.id}" style="--dept:${d.color}" href="${d.href}" aria-label="Má»Ÿ ${esc(d.name)}">
+  <span class="department-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.icon}</svg></span>
+  <span class="department-title">${esc(d.name)}</span></a>`;
+const $ = s => document.querySelector(s);
+$('#departments').innerHTML = DEPARTMENTS.map(departmentCard).join('');
+const params = new URLSearchParams(location.search);
+const department = params.get('department');
+if (!department && (!location.search || params.get('view') === 'modules')) {
+  document.body.classList.remove('app-launcher');
+  document.body.classList.add('module-launcher');
+}
+  if (department) document.body.classList.add('department-launcher');
+function draw(u, cho) {
+  const tabs = u ? u.tabs : APPS.map(a => a.id), ql = !u || u.vai_tro === 'admin' || u.vai_tro === 'quan_ly';
+  const cssIds = new Set(['css-sla','css-work','css-device','css-ticket','css-sop','css-records','css-bulletin','css-chatbot','css-learning','css-staff','css-settings','css-files']);
+  const ds = APPS.filter(a => department === 'css' ? cssIds.has(a.id) : department === 'ban-hang' ? !cssIds.has(a.id) && a.id !== 'tech-overview' && (a.admin ? u && u.vai_tro === 'admin' : a.ql ? ql : a.luon || tabs.includes(a.tab || a.id)) : !department && (a.admin ? u && u.vai_tro === 'admin' : a.ql ? ql : a.luon || tabs.includes(a.tab || a.id)));
+  document.querySelectorAll('.department').forEach(a => a.hidden = a.dataset.department === 'ban-hang' && !APPS.some(x => x.luon || tabs.includes(x.tab || x.id)));
+   document.querySelector('#app-grid').innerHTML = ds.filter(a => !a.admin || (u && u.vai_tro === 'admin')).map(a => tile(a, 0)).join('');
+  const back = document.querySelector('.back-departments');
+  if ((department || params.get('view') === 'modules') && !document.querySelector('.department-back')) document.querySelector('.odoo-topbar').insertAdjacentHTML('afterbegin', '<a class="odoo-switch department-back" href="/" aria-label="Quay lại danh sách phòng ban"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx=".7"/><rect x="7" y="0" width="4" height="4" rx=".7"/><rect x="14" y="0" width="4" height="4" rx=".7"/><rect x="0" y="7" width="4" height="4" rx=".7"/><rect x="7" y="7" width="4" height="4" rx=".7"/><rect x="14" y="7" width="4" height="4" rx=".7"/><rect x="0" y="14" width="4" height="4" rx=".7"/><rect x="7" y="14" width="4" height="4" rx=".7"/><rect x="14" y="14" width="4" height="4" rx=".7"/></svg><span>' + (department === 'css' ? 'Phòng CSS' : 'Phòng bán hàng') + '</span></a>');
+}
+  draw(null, 0);
+fetch('/api/auth?action=toi', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  const ten = d.tai_khoan.ten || 'Local';
+  $('#odoo-uname').textContent = ten;
+  $('#odoo-udev').textContent = d.tai_khoan.vai_tro === 'admin' ? '\u0051u\u1ea3n tr\u1ecb vi\u00ean' : (d.tai_khoan.vai_tro || '\u004e\u0068\u00e2n vi\u00ean');
+  $('#odoo-avatar').textContent = (ten.trim()[0] || 'A').toUpperCase();
+  draw(d.tai_khoan, d.cho_duyet);
+}).catch(() => {});
+// Menu ngÆ°á»i dÃ¹ng kiá»ƒu Odoo
+(() => {
+  const btn = document.getElementById('odoo-user-btn'), menu = document.getElementById('odoo-menu');
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.classList.remove('open'); });
+  const out = document.getElementById('odoo-logout');
+  if (out) out.addEventListener('click', () => {
+    fetch('/api/auth?action=dang-xuat', { method: 'POST' }).catch(() => {}).finally(() => { location.href = '/dang-nhap'; });
+  });
+})();
+</script>
+<script src="/tai-khoan.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "sh vercel_build.sh",
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "redirects": [],
+  "rewrites": [
+    { "source": "/api/search", "destination": "/api/vimda-proxy?route=%2Fapi%2Fsearch" },
+    { "source": "/api/latest", "destination": "/api/vimda-proxy?route=%2Fapi%2Flatest" },
+    { "source": "/api/detail", "destination": "/api/vimda-proxy?route=%2Fapi%2Fdetail" },
+    { "source": "/api/info", "destination": "/api/vimda-proxy?route=%2Fapi%2Finfo" },
+    { "source": "/api/update", "destination": "/api/vimda-proxy?route=%2Fapi%2Fupdate" },
+    { "source": "/api/sheets", "destination": "/api/vimda-proxy?route=%2Fapi%2Fsheets" },
+    { "source": "/apps-script.gs", "destination": "/api/vimda-proxy?route=%2Fapps-script.gs" },
+    {
+      "source": "/api/goi-thau",
+      "destination": "/goi_thau.json"
+    },
+    {
+      "source": "/api/bao-gia",
+      "destination": "/bao_gia.json"
+    },
+    {
+      "source": "/api/co-so-y-te",
+      "destination": "/co_so_y_te.json"
+    },
+    {
+      "source": "/api/trung-thau",
+      "destination": "/trung_thau.json"
+    },
+    {
+      "source": "/api/duong-huyet",
+      "destination": "/duong_huyet.json"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(goi_thau.json|bao_gia.json|co_so_y_te.json|trung_thau.json|duong_huyet.json|trung_thau_2025.json|duong_huyet_2025.json|bao-gia-dang-nhan.csv|gia-da-bao.csv)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    },
+    {
+      "source": "/(bao-gia-dang-nhan|gia-da-bao).csv",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/csv; charset=utf-8"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/auth.js": {
+      "maxDuration": 60
+    },
+    "api/vimda-proxy.js": {
+      "maxDuration": 60
+    }
+  }
+}
