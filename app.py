@@ -43,8 +43,7 @@ def main():
     css_service.start_css_backend()
     threading.Thread(target=updater, daemon=True).start()
     url = (f"http://localhost:{settings.PORT}/dang-nhap"
-           if settings.LOCAL_ADMIN and settings.HOST == "127.0.0.1"
-           else f"http://localhost:{settings.PORT}/")
+           if settings.LOCAL_ADMIN else f"http://localhost:{settings.PORT}/")
     print(f"Mở trình duyệt: {url}  (Ctrl+C để dừng)", file=sys.stderr, flush=True)
     import os
     if os.environ.get("OPEN_BROWSER", "1") == "1":

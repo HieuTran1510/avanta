@@ -158,7 +158,7 @@ html body .hero{padding-left:0!important}
 <main class="wrap">
   <section class="card"><h2>Phân quyền</h2><p class="cap">Tạo nhân viên mới, nhập thông tin đăng nhập và chọn quyền module. Quyền Quản trị cho phép vào trang quản trị tài khoản; vai trò Admin vẫn giữ quyền toàn hệ thống.</p><div class="roles" id="roles"></div></section>
   <section class="card"><h2>Người dùng</h2><p class="cap" id="cap"></p>
-    <div class="utools"><input id="uQ" type="search" placeholder="Tìm tên, email, công ty…"><button type="button" class="pri" id="uNew">+ Tạo nhân viên</button>
+    <div class="utools"><input id="uQ" type="search" placeholder="Tìm tên, email…"><button type="button" class="pri" id="uNew">+ Tạo nhân viên</button>
       <div class="pager"><span id="uPageInfo"></span><button type="button" id="uPrev">‹</button><button type="button" id="uNext">›</button></div></div>
     <div class="scroll"><table>
     <thead><tr><th></th><th>Tên</th><th>Đăng nhập</th><th>Ngôn ngữ</th><th>Chứng thực gần nhất</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
@@ -212,8 +212,11 @@ const LANG_NAME = { vi: 'Vietnamese / Tiếng Việt', en: 'English' };
 const isMe = u => String(u.id) === String(ME && ME.id);
 
 async function load() {
-  const [me, r] = await Promise.all([fetch('/api/auth?action=toi').then(x => x.json()), fetch('/api/auth?action=ds')]);
-  ME = me.tai_khoan; const d = await r.json();
+  const [meRes, r] = await Promise.all([fetch('/api/auth?action=toi'), fetch('/api/auth?action=ds')]);
+  if (meRes.status === 401 || r.status === 401) {
+    location.replace('/dang-nhap?tiep=' + encodeURIComponent(location.pathname + location.search)); return;
+  }
+  const me = await meRes.json(); ME = me.tai_khoan; const d = await r.json();
   if (!r.ok) { $('#rows').innerHTML = `<tr><td colspan="7">${esc(d.loi)}</td></tr>`; return; }
   ROLES = d.vai_tro;
   $('#roles').innerHTML = Object.entries(ROLES).map(([k, v]) => `<div class="role"><b>${esc(v.ten)}</b>${k === 'admin' ? 'Mọi tab, quản trị tài khoản' : 'Mẫu: ' + v.tabs.map(t => TAB_NAME[t]).join(', ')}</div>`).join('');

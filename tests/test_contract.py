@@ -146,6 +146,15 @@ class BothSidesUseContract(unittest.TestCase):
         self.assertIn('id="rs"', login)
         self.assertIn("dat-lai-mat-khau", login)
 
+    def test_local_pages_require_login(self):
+        s = src("http_app.py")
+        self.assertIn("PUBLIC_PREFIXES", s)
+        self.assertIn("not _signed_in(self.headers)", s)
+        self.assertIn('"/dang-nhap?tiep="', s)
+        self.assertIn("if u.path == \"/api/auth\" and LOCAL_ADMIN:", s)
+        self.assertNotIn('u.path == "/api/auth" and LOCAL_ADMIN and HOST == "127.0.0.1"', s)
+        self.assertIn("if settings.LOCAL_ADMIN else", src("app.py"))
+
     def test_local_phieu_uses_shared_session_gate(self):
         s = src("http_app.py")
         i = s.index('if action == "phieu-ho-tro" and self.command == "GET"')

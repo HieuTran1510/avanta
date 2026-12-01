@@ -31,6 +31,23 @@ def _save_local_users(ds):
     local_store.save(d)
 
 
+PUBLIC_PREFIXES = ("/dang-nhap", "/api/auth", "/api/css-context", "/static/",
+                   "/tai-khoan.js", "/tro-ly.js", "/manifest.webmanifest", "/sw.js",
+                   "/favicon.ico", "/apps-script.gs")
+
+
+def _signed_in(headers):
+    """Cookie local là token tiến trình (admin) hoặc id người dùng đã được duyệt."""
+    cookie = SimpleCookie(headers.get("Cookie", "")).get("mc_local")
+    if not cookie:
+        return False
+    value = cookie.value
+    if hmac.compare_digest(value, LOCAL_SESSION):
+        return True
+    return any(str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"
+               for x in _local_users())
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json; charset=utf-8"):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
@@ -635,18 +652,24 @@ class Handler(BaseHTTPRequestHandler):
         p = {k: x[0] for k, x in urllib.parse.parse_qs(u.query).items()}
         if u.path == "/dang-nhap":
             return self.send(200, open(PAGE_FILE["dang_nhap.html"], "rb").read(), "text/html; charset=utf-8")
-        if u.path == "/api/auth" and LOCAL_ADMIN and HOST == "127.0.0.1":
+        if u.path == "/api/auth" and LOCAL_ADMIN:
             return self.local_auth(u, p)
         if u.path == "/api/css-context":
             return self.css_context()
         if self.proxy_css_api():
+            return
+        if LOCAL_ADMIN and not _signed_in(self.headers) and not u.path.startswith(PUBLIC_PREFIXES):
+            self.send_response(302)
+            self.send_header("Location", "/dang-nhap?tiep=" + urllib.parse.quote(self.path))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
         try:
             if u.path in ("/", "/trang-chu"):
                 cookies = SimpleCookie(self.headers.get("Cookie", ""))
                 session = cookies.get("mc_local")
                 value = session.value if session else ""
-                user = ({**local_user(), "vai_tro": "admin"} if LOCAL_ADMIN and HOST == "127.0.0.1" and hmac.compare_digest(value, LOCAL_SESSION)
+                user = ({**local_user(), "vai_tro": "admin"} if LOCAL_ADMIN and hmac.compare_digest(value, LOCAL_SESSION)
                         else next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None))
                 if user and user.get("vai_tro") != "admin":
                     page = open(PAGE_FILE["tong_quan.html"], "rb").read()
@@ -752,11 +775,13 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path == "/hop-dong-app" or u.path.startswith("/hop-dong-app/"):
             return self.serve_contract_app(u)
-        if u.path == "/api/auth" and LOCAL_ADMIN and HOST == "127.0.0.1":
+        if u.path == "/api/auth" and LOCAL_ADMIN:
             p = {k: x[0] for k, x in urllib.parse.parse_qs(u.query).items()}
             return self.local_auth(u, p)
+        if LOCAL_ADMIN and not _signed_in(self.headers) and not u.path.startswith(PUBLIC_PREFIXES):
+            return self.send(401, {"loi": "Chưa đăng nhập."})
         if u.path == "/api/nhat-ky-ai":
-            if not (LOCAL_ADMIN and HOST == "127.0.0.1"):
+            if not LOCAL_ADMIN:
                 return self.send(503, {"error": "AI nhật ký hiện khả dụng trên môi trường deploy."})
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
