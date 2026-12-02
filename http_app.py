@@ -740,6 +740,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/trung-thau":
                 self.send(200, open(PAGE_FILE["trung_thau.html"], "rb").read(), "text/html; charset=utf-8")
+            elif u.path in ("/so-sanh", "/so-sanh-duong-huyet"):
+                self.send(200, open(PAGE_FILE["trung_thau.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/api/trung-thau":
                 path = os.path.join(HERE, "data", "trung_thau.json")
                 if not os.path.exists(path):
