@@ -6320,9 +6320,17 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def tep_tinh(self, ten):
-        goc = os.path.join(HERE, "public")
-        p = os.path.realpath(os.path.join(goc, ten))
-        if not p.startswith(goc + os.sep) or not os.path.isfile(p):
+        project_root = os.path.dirname(os.path.dirname(HERE))
+        roots = (os.path.join(HERE, "public", "static"),
+                 os.path.join(project_root, "hop-dong", "public", "static"))
+        safe_name = os.path.normpath(ten)
+        if os.path.isabs(safe_name) or safe_name.startswith(".."):
+            self.send_error(404)
+            return
+        p = next((os.path.realpath(os.path.join(root, safe_name)) for root in roots
+                  if os.path.isfile(os.path.join(root, safe_name))
+                  and os.path.realpath(os.path.join(root, safe_name)).startswith(os.path.realpath(root) + os.sep)), None)
+        if not p:
             self.send_error(404)
             return
         with open(p, "rb") as f:

@@ -99,6 +99,8 @@ INDEX_FILE = os.path.join(HERE, "data", "tbyt_index.json.gz")
 if not os.path.exists(INDEX_FILE):  # cho phép đặt file ngay thư mục gốc (khi tải lên GitHub bằng kéo thả)
     INDEX_FILE = os.path.join(HERE, "tbyt_index.json.gz")
 DETAIL_FIELDS = ("Tên thương mại", "Hãng / cơ sở sản xuất", "Nước sản xuất", "Chủ sở hữu")
+INDEX_COLS = ["Số công bố / số lưu hành", "Mã hồ sơ", "Thủ tục", "Ngày công bố", "Công ty công bố",
+              "Tên sản phẩm (TBYT)", *DETAIL_FIELDS[:2], "Chủ sở hữu", "Trạng thái", "File công bố", "Link chi tiết"]
 
 
 def norm(s):
@@ -150,6 +152,18 @@ def refresh_info(checked=None):
         index_info["checked"] = checked
 
 
+def save_index():
+    """Persist latest index atomically so startup updates survive restarts."""
+    os.makedirs(os.path.dirname(INDEX_FILE), exist_ok=True)
+    tmp = INDEX_FILE + ".tmp"
+    payload = {"cols": INDEX_COLS, "built": time.strftime("%d/%m/%Y %H:%M", time.gmtime(time.time() + VN_TZ)),
+               "complete_from": index_info.get("complete_from"),
+               "rows": [[r.get(col, "") for col in INDEX_COLS] for r in index_rows]}
+    with gzip.open(tmp, "wt", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, INDEX_FILE)
+
+
 def update_once():
     """Đọc các trang mới nhất của vimda, thêm hồ sơ có sản phẩm chưa có trong kho (kèm hãng / chủ sở hữu).
     Dừng khi gặp hồ sơ cũ hơn ngày mới nhất trong kho 3 ngày (phần cũ do build_index.py lo)."""
@@ -190,8 +204,9 @@ def update_once():
         rows = sorted(added + index_rows, key=lambda r: date_key(r["Ngày công bố"]), reverse=True)
         maker = [norm(r["Hãng / cơ sở sản xuất"] + " | " + r["Chủ sở hữu"]) for r in rows]
         index_rows, index_maker = rows, maker   # đổi cả khối một lần, người đang tìm không bị lỗi
+        save_index()
     refresh_info(time.strftime("%d/%m/%Y %H:%M", time.gmtime(time.time() + VN_TZ)))
-    print(f"Cập nhật vimda: +{len(added)} hồ sơ mới (kho {len(index_rows):,})", file=sys.stderr, flush=True)
+    print(f"Cập nhật vimda: +{len(added)} hồ sơ mới (kho {len(index_rows):,}; mới nhất {index_info.get('newest')})", file=sys.stderr, flush=True)
     return len(added)
 
 
