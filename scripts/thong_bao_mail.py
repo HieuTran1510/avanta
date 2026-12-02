@@ -18,7 +18,7 @@ from email.mime.text import MIMEText
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # gốc dự án
 STATE = os.path.join(HERE, "thong_bao_da_gui.json")
-SITE = "https://muasamcongadc.vercel.app"
+SITE = "https://avantadia.com"
 VN = timezone(timedelta(hours=7))
 
 
@@ -141,7 +141,7 @@ def phan_cong(sheet_id):
 def send(user, pw, to, subject, html_body, cc=()):
     cc = [c for c in cc if c not in to]
     msg = MIMEMultipart("alternative")
-    msg["Subject"], msg["From"], msg["To"] = subject, f"Muasamcong ADC <{user}>", ", ".join(to)
+    msg["Subject"], msg["From"], msg["To"] = subject, f"Ban quản trị ADC <{user}>", ", ".join(to)
     if cc:
         msg["Cc"] = ", ".join(cc)
     msg.attach(MIMEText(html_body, "html", "utf-8"))
