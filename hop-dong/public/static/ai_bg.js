@@ -1,5 +1,6 @@
 // Trợ lý AI báo giá: nút "Hỏi AI" nổi góc phải, hộp chat nhiều lượt; AI tra giá và soạn bản nháp, bấm Tạo báo giá để lưu.
 (function () {
+  function appPath(path) { return (window.APP_BASE_PATH || "") + path; }
   var goc = document.getElementById("ai-bg");
   if (!goc) return;
   var CSRF = goc.getAttribute("data-csrf");
@@ -92,7 +93,7 @@
   function goi(url, du_lieu) {
     var f = new URLSearchParams(); f.append("csrf", CSRF);
     Object.keys(du_lieu).forEach(function (k) { f.append(k, JSON.stringify(du_lieu[k])); });
-    return fetch(url, { method: "POST", body: f, credentials: "same-origin" }).then(function (r) {
+    return fetch(appPath(url), { method: "POST", body: f, credentials: "same-origin" }).then(function (r) {
       return r.text().then(function (t) {
         if (!r.ok) throw new Error(loiTu(r, t));
         try { return JSON.parse(t); } catch (e) { throw new Error("Phiên đăng nhập đã hết, hãy tải lại trang."); }

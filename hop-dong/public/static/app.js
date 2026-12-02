@@ -1,4 +1,5 @@
 // Hỏi lại trước khi xóa, và nút "Quay lại" ở trang báo lỗi (giữ nguyên dữ liệu đã nhập).
+function appPath(path) { return (window.APP_BASE_PATH || "") + path; }
 document.addEventListener("submit", function (ev) {
   var hoi = ev.target.getAttribute("data-xac-nhan");
   if (hoi && !window.confirm(hoi)) ev.preventDefault();
@@ -61,7 +62,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var mst = oMst.value.replace(/[\s.]/g, "");
     if (!mst) return;
     kqMst.textContent = "Đang tra…";
-    fetch("/tra-mst?mst=" + encodeURIComponent(mst), { credentials: "same-origin" }).then(function (r) { return r.json(); })
+    fetch(appPath("/tra-mst?mst=" + encodeURIComponent(mst)), { credentials: "same-origin" }).then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d.ok) { kqMst.textContent = d.loi; return; }
         var cu = d.khach || {}, thue = d.thue || {}, loi = [];

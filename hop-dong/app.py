@@ -6039,6 +6039,11 @@ class H(BaseHTTPRequestHandler):
 
     def xu_ly(self, method):
         u = urllib.parse.urlsplit(self.path)
+        base_path = "/hop-dong-app"
+        self._app_base_path = base_path if u.path == base_path or u.path.startswith(base_path + "/") else ""
+        if self._app_base_path:
+            stripped = u.path[len(self._app_base_path):] or "/"
+            u = u._replace(path=stripped)
         path = u.path.rstrip("/") or "/"
         if method == "GET" and path.startswith("/static/"):
             return self.tep_tinh(path[8:])
@@ -6060,9 +6065,13 @@ class H(BaseHTTPRequestHandler):
         self.gui(c, kq, ma)
 
     def gui(self, c, kq, ma):
+        base_path = getattr(self, "_app_base_path", "")
         if isinstance(kq, Chuyen):
             self.send_response(303)
-            self.send_header("Location", kq.url)
+            target = kq.url
+            if base_path and target.startswith("/") and not target.startswith(base_path + "/"):
+                target = base_path + target
+            self.send_header("Location", target)
             if kq.tb:
                 c.dat_cookie("hd_tb", urllib.parse.quote(kq.tb), 60)
             body = b""
@@ -6079,7 +6088,11 @@ class H(BaseHTTPRequestHandler):
                              + f"; filename=\"{ascii_ten}\"; filename*=UTF-8''"
                              + urllib.parse.quote(kq.ten))
         else:
-            body = kq.encode()
+            page = kq
+            if base_path:
+                page = page.replace("<head>", '<head><script>window.APP_BASE_PATH="' + base_path + '";</script>', 1)
+                page = re.sub(r'((?:href|src|action)=["\'])/(?!/)', r'\1' + base_path + r'/', page)
+            body = page.encode()
             self.send_response(ma)
             self.send_header("Content-Type", "text/html; charset=utf-8")
         for ck in (c.cookies if c else []):
