@@ -184,6 +184,18 @@ html body .hero{padding-left:0!important}
     <div class="acts" style="align-items:center"><input id="bgLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…" style="flex:1;min-width:240px">
       <button type="button" class="pri" id="bgSave">Lưu link và đọc ngay</button></div>
     <p class="cap" id="bgInfo" style="margin:8px 0 0"></p><div class="scroll" id="bgPrev"></div></section>
+  <section class="card"><h2>Sheet doanh số theo khách hàng</h2>
+    <p class="cap">Dán link Google Sheet doanh số công ty theo khách hàng, có cột <b>Khách hàng</b>, <b>Doanh số</b>, <b>Mục tiêu</b>.</p>
+    <div class="acts" style="align-items:center"><input id="dsLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…" style="flex:1;min-width:240px"><button type="button" class="pri" id="dsSave">Lưu link và đọc ngay</button></div>
+    <p class="cap" id="dsInfo" style="margin:8px 0 0"></p></section>
+  <section class="card"><h2>Sheet mục tiêu bán hàng</h2>
+    <p class="cap">Dán link Google Sheet mục tiêu theo mã hàng, có cột <b>Mã hàng</b>, <b>Mục tiêu</b>. Sheet cần quyền xem bằng đường liên kết.</p>
+    <div class="acts" style="align-items:center"><input id="mtLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…" style="flex:1;min-width:240px">
+      <button type="button" class="pri" id="mtSave">Lưu link và đọc ngay</button></div><p class="cap" id="mtInfo" style="margin:8px 0 0"></p></section>
+  <section class="card"><h2>Sheet doanh số theo thương hiệu</h2>
+    <p class="cap">Dán link Google Sheet doanh số <b>công ty</b>, có cột <b>Thương hiệu</b>, <b>Mã hàng</b>, <b>Giá trị</b>. Không dùng dữ liệu tổng từ Muasamcong.</p>
+    <div class="acts" style="align-items:center"><input id="brandSalesLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…" style="flex:1;min-width:240px">
+      <button type="button" class="pri" id="brandSalesSave">Lưu link và đọc ngay</button></div><p class="cap" id="brandSalesInfo" style="margin:8px 0 0"></p></section>
   <section class="card"><h2>Khách hàng theo nhân viên</h2>
     <p class="cap">Dùng cho bộ lọc "Nhân viên" trên KQ Test và KQ Đường huyết: lọc các dòng mà nhà thầu trúng là khách của nhân viên đó. Dán link Google Sheet (Drive) có cột <b>Tên khách hàng</b> và cột <b>Nhân viên BH</b>; một khách nhiều nhân viên thì ghi cách nhau bằng dấu phẩy. Sheet phải chia sẻ "Bất kỳ ai có đường liên kết – Người xem". Trang tự đọc lại sheet mỗi 15 phút, sửa trên Drive là xong.</p>
     <div class="acts" style="align-items:center"><input id="khLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1;min-width:240px">
@@ -440,7 +452,34 @@ $('#bgSave').onclick = async () => {
   try { const d = await post('link-bang-gia', { link: $('#bgLink').value }); toast(d.so ? `Đã đọc ${d.so} dòng bảng giá` : 'Đã bỏ link'); await bgLoad(); }
   catch (err) { toast(err.message); } finally { b.disabled = false; }
 };
-Promise.all([khLoad(), pcLoad(), bgLoad()]).then(load);
+// ---- nguồn dashboard: mục tiêu và doanh số thương hiệu ----
+async function dashboardSheetLoad(type) {
+  const prefix = type === 'muc-tieu' ? 'mt' : 'brandSales';
+  const r = await fetch(`/api/auth?action=dashboard-sheet&type=${type}`); if (!r.ok) return;
+  const d = await r.json();
+  if (document.activeElement !== $(`#${prefix}Link`)) $(`#${prefix}Link`).value = d.link || '';
+  $(`#${prefix}Info`).textContent = d.link ? `Đã tải ${d.so || 0} dòng${d.luc ? `. Đồng bộ: ${when(d.luc)}` : ''}.` : 'Chưa gắn Google Sheet.';
+  if (d.loi) $(`#${prefix}Info`).textContent += ` Lỗi: ${d.loi}`;
+}
+function dashboardSheetSave(type) {
+  const prefix = type === 'muc-tieu' ? 'mt' : 'brandSales', button = $(`#${prefix}Save`);
+  button.onclick = async () => { button.disabled = true;
+    try { const d = await post('dashboard-sheet-link', {type, link: $(`#${prefix}Link`).value}); toast(`Đã đọc ${d.so || 0} dòng`); await dashboardSheetLoad(type); }
+    catch (err) { toast(err.message); } finally { button.disabled = false; }
+  };
+}
+dashboardSheetSave('muc-tieu'); dashboardSheetSave('doanh-so-thuong-hieu');
+async function customerSalesLoad() {
+  const r = await fetch('/api/auth?action=doanh-so-sheet'); if (!r.ok) return;
+  const d = await r.json(); if (document.activeElement !== $('#dsLink')) $('#dsLink').value = d.link || '';
+  $('#dsInfo').textContent = d.link ? `Đã tải ${d.so || 0} dòng${d.luc ? `. Đồng bộ: ${when(d.luc)}` : ''}.` : 'Chưa gắn Google Sheet.';
+  if (d.loi) $('#dsInfo').textContent += ` Lỗi: ${d.loi}`;
+}
+$('#dsSave').onclick = async () => { const b = $('#dsSave'); b.disabled = true;
+  try { const d = await post('link-doanh-so', {link: $('#dsLink').value}); toast(`Đã đọc ${d.so || 0} dòng`); await customerSalesLoad(); }
+  catch (err) { toast(err.message); } finally { b.disabled = false; }
+};
+Promise.all([khLoad(), pcLoad(), bgLoad(), customerSalesLoad(), dashboardSheetLoad('muc-tieu'), dashboardSheetLoad('doanh-so-thuong-hieu')]).then(load);
 </script>
 <script src="/tai-khoan.js" defer></script>
 </body>

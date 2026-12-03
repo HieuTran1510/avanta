@@ -348,6 +348,67 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"ok": True, "tai_khoan": found}, ensure_ascii=True).encode()); return
         if action == "dang-xuat" and self.command == "POST":
             self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Set-Cookie", "mc_local=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"); self.end_headers(); self.wfile.write(b'{"ok":true}'); return
+        if action in ("link-doanh-so", "link-phan-cong", "link-khach-nv", "link-bang-gia", "dashboard-sheet-link") and self.command == "POST":
+            if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
+            if current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin mới được thao tác."})
+            if action not in ("link-doanh-so", "dashboard-sheet-link"):
+                return self.local_auth(u, p)
+            try: body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
+            except (ValueError, TypeError): body = {}
+            link = str(body.get("link", "")).strip()
+            if link and not re.match(r"^https://docs\.google\.com/spreadsheets/d/[A-Za-z0-9_-]+", link):
+                return self.send(400, {"loi": "Link phải là Google Sheets URL hợp lệ."})
+            cfg = {}
+            try:
+                with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
+            except (OSError, ValueError): pass
+            if action == "dashboard-sheet-link":
+                kind = str(body.get("type", "")); key = {"muc-tieu": "dashboard_muc_tieu", "doanh-so-thuong-hieu": "dashboard_doanh_so_thuong_hieu"}.get(kind)
+                if not key: return self.send(400, {"loi": "Loại Sheet không hợp lệ."})
+                try:
+                    parsed = []
+                    if link:
+                        sid = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)", link).group(1); gid = re.search(r"[?#&]gid=(\d+)", link)
+                        source = read_google_tab(sid, "", gid.group(1) if gid else "")
+                        fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
+                        brand = kind == "doanh-so-thuong-hieu"
+                        header = next(i for i, row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thuong hieu" in fold(c) or "brand" in fold(c) for c in row) and any("gia tri" in fold(c) or "doanh so" in fold(c) or "thanh tien" in fold(c) for c in row)))
+                        heads = source[header]; col = lambda tests: next(i for i,c in enumerate(heads) if any(t in fold(c) for t in tests)); num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
+                        if brand:
+                            a,b,c=col(("thuong hieu","brand")),col(("ma hang","ma sp","sku")),col(("gia tri","doanh so","thanh tien")); parsed=[{"thuong_hieu":str(r[a] if a<len(r) else "").strip(),"ma_hang":str(r[b] if b<len(r) else "").strip(),"gia_tri":num(r[c] if c<len(r) else "")} for r in source[header+1:]]
+                            parsed=[x for x in parsed if x["thuong_hieu"] and x["ma_hang"]]
+                        else:
+                            a,b=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); parsed=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[b] if b<len(r) else "")} for r in source[header+1:]]
+                            parsed=[x for x in parsed if x["ma"]]
+                        if not parsed: raise ValueError("Sheet chưa có dòng dữ liệu hợp lệ.")
+                    cfg.update({f"{key}_link":link,f"{key}_rows":parsed,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S") if link else ""})
+                    for suffix in ("loi",): cfg.pop(f"{key}_{suffix}",None)
+                except Exception as e: return self.send(400,{"loi":str(e)})
+                tmp=LOCAL_CONFIG+".tmp"
+                with open(tmp,"w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False)
+                os.replace(tmp,LOCAL_CONFIG)
+                return self.send(200,{"ok":True,"so":len(parsed)})
+            if not link:
+                cfg.update(doanh_so_link="", doanh_so_rows=[], doanh_so_luc=""); cfg.pop("doanh_so_loi", None)
+            else:
+                try:
+                    sid = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)", link).group(1)
+                    gid = re.search(r"[?#&]gid=(\d+)", link)
+                    source = read_google_tab(sid, "", gid.group(1) if gid else "")
+                    fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
+                    h = next(i for i, row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
+                    heads = source[h]; col = lambda terms: next(i for i, c in enumerate(heads) if any(t in fold(c) for t in terms))
+                    a, d, m = col(("khach hang", "ten khach")), col(("doanh so", "gia tri")), col(("muc tieu",))
+                    num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
+                    rows = [{"khach": str(r[a] if a < len(r) else "").strip(), "doanh_so": num(r[d] if d < len(r) else ""), "muc_tieu": num(r[m] if m < len(r) else "")} for r in source[h+1:]]
+                    rows = [r for r in rows if r["khach"] and not fold(r["khach"]).startswith("tong")]
+                    if not rows: raise ValueError("Sheet chưa có dòng doanh số hợp lệ.")
+                    cfg.update(doanh_so_link=link, doanh_so_rows=rows, doanh_so_luc=time.strftime("%Y-%m-%dT%H:%M:%S")); cfg.pop("doanh_so_loi", None)
+                except Exception as e: return self.send(400, {"loi": "Không đọc được Sheet doanh số: " + str(e)})
+            tmp = LOCAL_CONFIG + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f: json.dump(cfg, f, ensure_ascii=False)
+            os.replace(tmp, LOCAL_CONFIG)
+            return self.send(200, {"ok": True, "so": len(cfg.get("doanh_so_rows", []))})
         if action == contract.ND_ACTIONS["dat_lai_mat_khau"] and self.command == "POST":
             try: b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
             except (ValueError, TypeError): b = {}
@@ -361,7 +422,7 @@ class Handler(BaseHTTPRequestHandler):
             _save_local_users(users)
             return self.send(200, {"ok": True})
         if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
-        if current.get("vai_tro") != "admin" and not current.get("quan_tri") and action in ("ds", "sua", "xoa", "dat-mat-khau", "gui-mat-khau", "khach-nv", "luu-khach-nv", "link-phan-cong"):
+        if current.get("vai_tro") != "admin" and not current.get("quan_tri") and action in ("ds", "sua", "xoa", "dat-mat-khau", "gui-mat-khau", "khach-nv", "luu-khach-nv", "link-phan-cong", "doanh-so-sheet", "link-doanh-so", "dashboard-sheet", "dashboard-sheet-link"):
             return self.send(403, {"loi": "Chỉ admin mới được truy cập quản trị."})
         if action == "toi":
             current = {**current, "ten_vai_tro": {"admin":"Admin", "quan_ly":"Quản lý", "nhan_vien":"Nhân viên"}.get(current.get("vai_tro"), "Nhân viên"),
@@ -403,6 +464,101 @@ class Handler(BaseHTTPRequestHandler):
             with sales_work_lock:
                 saved = sales_work_store.load()
                 return self.send(200, build_local_sales_work(config, local_store.load(), saved))
+        if action == "doanh-so" and self.command == "GET":
+            if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
+            cfg = {}
+            try:
+                with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
+            except (OSError, ValueError): pass
+            rows = cfg.get("doanh_so_rows", [])
+            try: stale = not cfg.get("doanh_so_luc") or time.time() - time.mktime(time.strptime(cfg["doanh_so_luc"], "%Y-%m-%dT%H:%M:%S")) > 900
+            except (KeyError, ValueError, OverflowError): stale = True
+            if cfg.get("doanh_so_link") and stale:
+                try:
+                    sid = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)", cfg["doanh_so_link"]).group(1)
+                    gid = re.search(r"[?#&]gid=(\d+)", cfg["doanh_so_link"])
+                    source = read_google_tab(sid, "", gid.group(1) if gid else "")
+                    fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
+                    h = next(i for i, row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
+                    heads = source[h]
+                    col = lambda tests: next(i for i, c in enumerate(heads) if any(t in fold(c) for t in tests))
+                    a, d, m = col(("khach hang", "ten khach")), col(("doanh so", "gia tri")), col(("muc tieu",))
+                    num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
+                    rows = [{"khach": str(r[a] if a < len(r) else "").strip(), "doanh_so": num(r[d] if d < len(r) else ""), "muc_tieu": num(r[m] if m < len(r) else "")} for r in source[h+1:]]
+                    rows = [r for r in rows if r["khach"] and not fold(r["khach"]).startswith("tong")]
+                    cfg.update(doanh_so_rows=rows, doanh_so_luc=time.strftime("%Y-%m-%dT%H:%M:%S")); cfg.pop("doanh_so_loi", None)
+                    tmp = LOCAL_CONFIG + ".tmp"
+                    with open(tmp, "w", encoding="utf-8") as f: json.dump(cfg, f, ensure_ascii=False)
+                    os.replace(tmp, LOCAL_CONFIG)
+                except Exception as e:
+                    cfg["doanh_so_loi"] = str(e)
+            return self.send(200, {"rows": rows, "loi": cfg.get("doanh_so_loi", "")})
+        if action in ("doanh-so-sheet", "doanh-so", "dashboard-sheet") and self.command == "GET":
+            if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
+            if action == "doanh-so-sheet" and current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin được xem cấu hình Sheet doanh số."})
+            cfg = {}
+            try:
+                with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
+            except (OSError, ValueError): pass
+            if action == "doanh-so-sheet":
+                if current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin được xem cấu hình Sheet doanh số."})
+                return self.send(200, {"link": cfg.get("doanh_so_link", ""), "so": len(cfg.get("doanh_so_rows", [])), "luc": cfg.get("doanh_so_luc", ""), "loi": cfg.get("doanh_so_loi", "")})
+            if action == "dashboard-sheet":
+                if current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin được xem cấu hình Sheet dashboard."})
+                kind = urllib.parse.parse_qs(u.query).get("type", [""])[0]; key = {"muc-tieu": "dashboard_muc_tieu", "doanh-so-thuong-hieu": "dashboard_doanh_so_thuong_hieu"}.get(kind)
+                if not key: return self.send(400, {"loi": "Loại Sheet không hợp lệ."})
+                values = cfg.get(f"{key}_rows", [])
+                return self.send(200, {"link": cfg.get(f"{key}_link", ""), "so": len(values), "luc": cfg.get(f"{key}_luc", ""), "loi": cfg.get(f"{key}_loi", "")})
+        if action == "dashboard-data" and self.command == "GET":
+            cfg = {}
+            try:
+                with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
+            except (OSError, ValueError): pass
+            goals, sales = cfg.get("dashboard_muc_tieu_rows", []), cfg.get("dashboard_doanh_so_thuong_hieu_rows", [])
+            try: stale = time.time() - os.path.getmtime(LOCAL_CONFIG) > 900
+            except OSError: stale = True
+            if stale:
+                for kind, key in (("muc-tieu", "dashboard_muc_tieu"), ("doanh-so-thuong-hieu", "dashboard_doanh_so_thuong_hieu")):
+                    link = cfg.get(f"{key}_link", "")
+                    if not link: continue
+                    try:
+                        sid=re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)",link).group(1); gid=re.search(r"[?#&]gid=(\d+)",link); source=read_google_tab(sid,"",gid.group(1) if gid else "")
+                        fold=lambda x:"".join(c for c in unicodedata.normalize("NFD",str(x).casefold().replace("đ","d")) if unicodedata.category(c)!="Mn").strip(); brand=kind=="doanh-so-thuong-hieu"
+                        h=next(i for i,row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thuong hieu" in fold(c) or "brand" in fold(c) for c in row) and any("gia tri" in fold(c) or "doanh so" in fold(c) or "thanh tien" in fold(c) for c in row)))
+                        heads=source[h]; col=lambda terms:next(i for i,c in enumerate(heads) if any(t in fold(c) for t in terms)); num=lambda x:re.sub(r"[^\d,.-]","",str(x or "")).strip()
+                        if brand:
+                            a,b,c=col(("thuong hieu","brand")),col(("ma hang","ma sp","sku")),col(("gia tri","doanh so","thanh tien")); rows=[{"thuong_hieu":str(r[a] if a<len(r) else "").strip(),"ma_hang":str(r[b] if b<len(r) else "").strip(),"gia_tri":num(r[c] if c<len(r) else "")} for r in source[h+1:]]; rows=[x for x in rows if x["thuong_hieu"] and x["ma_hang"]]
+                        else:
+                            a,b=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); rows=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[b] if b<len(r) else "")} for r in source[h+1:]]; rows=[x for x in rows if x["ma"]]
+                        cfg.update({f"{key}_rows":rows,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S")}); cfg.pop(f"{key}_loi",None)
+                    except Exception as e: cfg[f"{key}_loi"]=str(e)
+                with open(LOCAL_CONFIG+".tmp","w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False)
+                os.replace(LOCAL_CONFIG+".tmp",LOCAL_CONFIG)
+            return self.send(200, {"muc-tieu": cfg.get("dashboard_muc_tieu_rows", goals), "doanh-so-thuong-hieu": cfg.get("dashboard_doanh_so_thuong_hieu_rows", sales)})
+        if action == "doanh-so" and self.command == "GET":
+            if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
+            cfg = {}
+            try:
+                with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
+            except (OSError, ValueError): pass
+            try: stale = not cfg.get("doanh_so_luc") or time.time() - time.mktime(time.strptime(cfg["doanh_so_luc"], "%Y-%m-%dT%H:%M:%S")) > 900
+            except (KeyError, ValueError, OverflowError): stale = True
+            if cfg.get("doanh_so_link") and stale:
+                try:
+                    sid = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)", cfg["doanh_so_link"]).group(1)
+                    gid = re.search(r"[?#&]gid=(\d+)", cfg["doanh_so_link"])
+                    source = read_google_tab(sid, "", gid.group(1) if gid else "")
+                    fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
+                    h = next(i for i, row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
+                    heads = source[h]; col = lambda terms: next(i for i, c in enumerate(heads) if any(t in fold(c) for t in terms))
+                    a, d, m = col(("khach hang", "ten khach")), col(("doanh so", "gia tri")), col(("muc tieu",)); num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
+                    rows = [{"khach": str(r[a] if a < len(r) else "").strip(), "doanh_so": num(r[d] if d < len(r) else ""), "muc_tieu": num(r[m] if m < len(r) else "")} for r in source[h+1:]]
+                    rows = [r for r in rows if r["khach"] and not fold(r["khach"]).startswith("tong")]
+                    cfg.update(doanh_so_rows=rows, doanh_so_luc=time.strftime("%Y-%m-%dT%H:%M:%S")); cfg.pop("doanh_so_loi", None)
+                    with open(LOCAL_CONFIG + ".tmp", "w", encoding="utf-8") as f: json.dump(cfg, f, ensure_ascii=False)
+                    os.replace(LOCAL_CONFIG + ".tmp", LOCAL_CONFIG)
+                except Exception as e: cfg["doanh_so_loi"] = str(e)
+            return self.send(200, {"rows": cfg.get("doanh_so_rows", []), "loi": cfg.get("doanh_so_loi", "")})
         if action == "cong-viec-luu" and self.command == "POST":
             try: body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
             except (ValueError, TypeError): body = {}
@@ -607,16 +763,58 @@ class Handler(BaseHTTPRequestHandler):
             if not ds: return self.send(400, {"loi": "Danh sách trống hoặc sai định dạng."})
             store = local_store.load(); store["khach_nv"] = ds; local_store.save(store)
             return self.send(200, {"ok": True, "so": len(ds)})
-        if action in ("link-phan-cong", "link-khach-nv", "link-bang-gia") and self.command == "POST":
+        if action in ("link-phan-cong", "link-khach-nv", "link-bang-gia", "link-doanh-so", "dashboard-sheet-link") and self.command == "POST":
+            if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
+            if current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin mới được thao tác."})
             try: b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
             except (ValueError, TypeError): b = {}
             cfg = {}
             try:
                 with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
             except (OSError, ValueError): pass
-            key = {"link-phan-cong": "phan_cong_link", "link-khach-nv": "khach_nv_link", "link-bang-gia": "bang_gia_link"}[action]
+            if action == "dashboard-sheet-link":
+                kind = str(b.get("type", "")); key = {"muc-tieu": "dashboard_muc_tieu", "doanh-so-thuong-hieu": "dashboard_doanh_so_thuong_hieu"}.get(kind)
+                if not key: return self.send(400, {"loi": "Loại Sheet không hợp lệ."})
+                link = str(b.get("link", "")).strip(); parsed = []
+                if link and not re.match(r"^https://docs\.google\.com/spreadsheets/d/[A-Za-z0-9_-]+", link): return self.send(400, {"loi": "Link phải là Google Sheets URL hợp lệ."})
+                try:
+                    if link:
+                        sid=re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)",link).group(1); gid=re.search(r"[?#&]gid=(\d+)",link); src=read_google_tab(sid,"",gid.group(1) if gid else "")
+                        fold=lambda x:"".join(c for c in unicodedata.normalize("NFD",str(x).casefold().replace("đ","d")) if unicodedata.category(c)!="Mn").strip(); brand=kind=="doanh-so-thuong-hieu"
+                        h=next(i for i,row in enumerate(src[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thuong hieu" in fold(c) or "brand" in fold(c) for c in row) and any("gia tri" in fold(c) or "doanh so" in fold(c) or "thanh tien" in fold(c) for c in row)))
+                        heads=src[h]; col=lambda ts:next(i for i,c in enumerate(heads) if any(t in fold(c) for t in ts)); num=lambda x:re.sub(r"[^\d,.-]","",str(x or "")).strip()
+                        if brand:
+                            a,d,v=col(("thuong hieu","brand")),col(("ma hang","ma sp","sku")),col(("gia tri","doanh so","thanh tien")); parsed=[{"thuong_hieu":str(r[a] if a<len(r) else "").strip(),"ma_hang":str(r[d] if d<len(r) else "").strip(),"gia_tri":num(r[v] if v<len(r) else "")} for r in src[h+1:]]; parsed=[x for x in parsed if x["thuong_hieu"] and x["ma_hang"]]
+                        else:
+                            a,v=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); parsed=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[v] if v<len(r) else "")} for r in src[h+1:]]; parsed=[x for x in parsed if x["ma"]]
+                        if not parsed: raise ValueError("Sheet chưa có dòng dữ liệu hợp lệ.")
+                except Exception as e: return self.send(400,{"loi":str(e)})
+                cfg.update({f"{key}_link":link,f"{key}_rows":parsed,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S") if link else ""}); cfg.pop(f"{key}_loi",None)
+                with open(LOCAL_CONFIG+".tmp","w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False)
+                os.replace(LOCAL_CONFIG+".tmp",LOCAL_CONFIG)
+                return self.send(200,{"ok":True,"so":len(parsed)})
+            key = {"link-phan-cong": "phan_cong_link", "link-khach-nv": "khach_nv_link", "link-bang-gia": "bang_gia_link", "link-doanh-so": "doanh_so_link"}[action]
             link = str(b.get("link", "")).strip()
             if link and not re.match(r"^https://docs\.google\.com/spreadsheets/d/[A-Za-z0-9_-]+", link): return self.send(400, {"loi": "Link phải là Google Sheets URL hợp lệ."})
+            if action == "link-doanh-so" and link:
+                try:
+                    sid = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)", link).group(1)
+                    gid = re.search(r"[?#&]gid=(\d+)", link)
+                    rows = read_google_tab(sid, "", gid.group(1) if gid else "")
+                    fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
+                    header = next((i for i, row in enumerate(rows[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row)), -1)
+                    if header < 0: raise ValueError('Không tìm thấy dòng tiêu đề gồm "Khách hàng", "Doanh số" và "Mục tiêu".')
+                    cols = rows[header]
+                    index = lambda tests: next(i for i, c in enumerate(cols) if any(t in fold(c) for t in tests))
+                    ci, vi, mi = index(("khach hang", "ten khach")), index(("doanh so", "gia tri")), index(("muc tieu",))
+                    clean_num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
+                    parsed = [{"khach": str(r[ci] if ci < len(r) else "").strip(), "doanh_so": clean_num(r[vi] if vi < len(r) else ""), "muc_tieu": clean_num(r[mi] if mi < len(r) else "")} for r in rows[header + 1:]]
+                    parsed = [r for r in parsed if r["khach"] and not fold(r["khach"]).startswith("tong")]
+                    if not parsed: raise ValueError("Sheet chưa có dòng doanh số hợp lệ.")
+                    cfg[key] = link; cfg["doanh_so_rows"] = parsed; cfg["doanh_so_luc"] = time.strftime("%Y-%m-%dT%H:%M:%S"); cfg.pop("doanh_so_loi", None); count = len(parsed)
+                except Exception as e: return self.send(400, {"loi": "Không đọc được Sheet doanh số: " + str(e)})
+            elif action == "link-doanh-so":
+                cfg[key] = ""; cfg["doanh_so_rows"] = []; cfg.pop("doanh_so_luc", None); count = 0
             if action == "link-phan-cong" and link:
                 try:
                     sid = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)", link).group(1)

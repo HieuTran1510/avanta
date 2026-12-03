@@ -85,9 +85,9 @@ export default async function middleware(req) {
   }
   if (path === "/tong-quan") return pass();
   if (path === "/quan-tri") return s.r === "admin" || s.q ? pass() : Response.redirect(new URL(home, url), 302);
-  if (path === "/api/auth" && ["ds", "sua", "xoa", "dat-mat-khau", "gui-mat-khau", "khach-nv", "luu-khach-nv", "link-phan-cong"].includes(url.searchParams.get("action")) && s.r !== "admin" && !s.q)
+  if (path === "/api/auth" && ["ds", "sua", "xoa", "dat-mat-khau", "gui-mat-khau", "khach-nv", "luu-khach-nv", "link-phan-cong", "doanh-so-sheet", "link-doanh-so", "dashboard-sheet", "dashboard-sheet-link"].includes(url.searchParams.get("action")) && s.r !== "admin" && !s.q)
     return new Response(JSON.stringify({ loi: "Chỉ tài khoản có quyền Quản trị mới được truy cập." }), { status: 403, headers: { "content-type": "application/json; charset=utf-8" } });
-  if (["ds", "sua", "xoa", "dat-mat-khau", "gui-mat-khau", "khach-nv", "luu-khach-nv", "link-phan-cong"].includes(url.searchParams.get("action")) && s.r !== "admin" && !s.q)
+  if (["ds", "sua", "xoa", "dat-mat-khau", "gui-mat-khau", "khach-nv", "luu-khach-nv", "link-phan-cong", "doanh-so-sheet", "link-doanh-so", "dashboard-sheet", "dashboard-sheet-link"].includes(url.searchParams.get("action")) && s.r !== "admin" && !s.q)
     return new Response(JSON.stringify({ loi: "Chỉ admin mới được truy cập quản trị." }), { status: 403, headers: { "content-type": "application/json; charset=utf-8" } });
   const action = url.searchParams.get("action") || "";
   const tab = path === "/api/auth" && action.startsWith("phieu-ho-tro") ? "phieu-ho-tro"

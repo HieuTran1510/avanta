@@ -165,6 +165,25 @@ const fixNv = nv => {
 };  // phút: tự đọc lại sheet khi danh sách cũ hơn mức này
 const cfg = async k => ((await sql("SELECT v FROM mc_cau_hinh WHERE k=$1", [k]))[0] || {}).v || "";
 const setCfg = (k, v) => sql("INSERT INTO mc_cau_hinh (k, v) VALUES ($1,$2) ON CONFLICT (k) DO UPDATE SET v=EXCLUDED.v", [k, v]);
+async function dashboardSheet(link, type) {
+  const id = (String(link).match(/\/d\/([a-zA-Z0-9_-]{20,})/) || [])[1], gid = (String(link).match(/[?#&]gid=(\d+)/) || [])[1];
+  if (!id) throw new Error("Link không phải Google Sheet hợp lệ.");
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? "&gid=" + gid : ""}`), text = await r.text();
+  if (!r.ok || /^\s*<(!doctype|html)/i.test(text)) throw new Error("Không đọc được Sheet. Bật quyền xem bằng đường liên kết.");
+  const rows = parseCsv(text), fold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+  const header = rows.slice(0, 30).findIndex(row => type === "muc-tieu"
+    ? row.some(x => /ma hang|ma sp|sku/.test(fold(x))) && row.some(x => /muc tieu|chi tieu/.test(fold(x)))
+    : type === "doanh-so-khach-hang" ? row.some(x => /khach hang|ten khach/.test(fold(x))) && row.some(x => /doanh so|gia tri|thanh tien/.test(fold(x))) && row.some(x => /muc tieu/.test(fold(x)))
+    : row.some(x => /thuong hieu|brand/.test(fold(x))) && row.some(x => /ma hang|ma sp|sku/.test(fold(x))) && row.some(x => /gia tri|doanh so|thanh tien/.test(fold(x))));
+  if (header < 0) throw new Error(type === "muc-tieu" ? 'Sheet cần cột "Mã hàng" và "Mục tiêu".' : type === "doanh-so-khach-hang" ? 'Sheet cần cột "Khách hàng", "Doanh số", "Mục tiêu".' : 'Sheet cần cột "Thương hiệu", "Mã hàng", "Giá trị".');
+  const heads = rows[header], col = re => heads.findIndex(x => re.test(fold(x))), clean = x => String(x || "").replace(/[^\d,.-]/g, "").trim();
+  const indexes = type === "muc-tieu" ? { ma: col(/ma hang|ma sp|sku/), muc_tieu: col(/muc tieu|chi tieu/) }
+    : type === "doanh-so-khach-hang" ? { khach: col(/khach hang|ten khach/), doanh_so: col(/doanh so|gia tri|thanh tien/), muc_tieu: col(/muc tieu/) }
+    : { thuong_hieu: col(/thuong hieu|brand/), ma_hang: col(/ma hang|ma sp|sku/), gia_tri: col(/gia tri|doanh so|thanh tien/) };
+  const data = rows.slice(header + 1).map(row => Object.fromEntries(Object.entries(indexes).map(([k, i]) => [k, k === "ma" || k === "ma_hang" || k === "thuong_hieu" ? String(row[i] || "").trim() : clean(row[i])]))).filter(x => Object.values(x).some(Boolean));
+  if (!data.length) throw new Error("Sheet chưa có dòng dữ liệu hợp lệ.");
+  return data;
+}
 function parseCsv(t) {
   const rows = []; let row = [], f = "", q = false;
   for (let i = 0; i < t.length; i++) {
@@ -362,6 +381,68 @@ module.exports = async (req, res) => {
       const ds = (await sql("SELECT ten, nv FROM mc_khach_nv ORDER BY ten")).map(x => ({ ten: x.ten, nv: fixNv(x.nv) }));
       return send(res, 200, { ds, link: me.vai_tro === "admin" ? link : undefined, luc: await cfg("khach_nv_luc"), loi: loi || undefined });
     }
+    if (action === "doanh-so-sheet" || action === "doanh-so") {
+      if (action === "doanh-so" && me.vai_tro === "admin") {
+        const link=await cfg("doanh_so_link"), luc=await cfg("doanh_so_luc");
+        if(link&&(!luc||Date.now()-Date.parse(luc)>SYNC_MIN*60000)) try { const rows=await dashboardSheet(link,"doanh-so-khach-hang"); await setCfg("doanh_so_rows",JSON.stringify(rows)); await setCfg("doanh_so_luc",new Date().toISOString()); await setCfg("doanh_so_loi",""); } catch(e) { await setCfg("doanh_so_loi",e.message); }
+        let rows=[]; try { rows=JSON.parse(await cfg("doanh_so_rows")||"[]"); } catch {}
+        return send(res,200,{rows,loi:await cfg("doanh_so_loi")||undefined});
+      }
+      if (me.vai_tro !== "admin") return send(res, 403, { loi: "Chỉ admin được xem cấu hình Sheet doanh số." });
+      const link = await cfg("doanh_so_link"), luc = await cfg("doanh_so_luc");
+      let loi = "";
+      let rows = []; try { rows = JSON.parse(await cfg("doanh_so_rows") || "[]"); } catch {}
+      return send(res, 200, { link, so: rows.length, luc: await cfg("doanh_so_luc"), loi: loi || await cfg("doanh_so_loi") || undefined });
+    }
+    if (action === "dashboard-sheet") {
+      if (me.vai_tro !== "admin") return send(res, 403, { loi: "Chỉ admin được xem cấu hình Sheet dashboard." });
+      const type = new URL(req.url, "http://x").searchParams.get("type"), key = type === "muc-tieu" ? "dashboard_muc_tieu" : type === "doanh-so-thuong-hieu" ? "dashboard_doanh_so_thuong_hieu" : "";
+      if (!key) return send(res, 400, { loi: "Loại Sheet không hợp lệ." });
+      let rows = []; try { rows = JSON.parse(await cfg(`${key}_rows`) || "[]"); } catch {}
+      return send(res, 200, { link: await cfg(`${key}_link`), so: rows.length, luc: await cfg(`${key}_luc`), loi: await cfg(`${key}_loi`) || undefined });
+    }
+    if (action === "dashboard-data") {
+      const result = {};
+      for (const [type, key] of [["muc-tieu", "dashboard_muc_tieu"], ["doanh-so-thuong-hieu", "dashboard_doanh_so_thuong_hieu"]]) {
+        let rows = []; try { rows = JSON.parse(await cfg(`${key}_rows`) || "[]"); } catch {}
+        const link = await cfg(`${key}_link`), luc = await cfg(`${key}_luc`);
+        if (link && (!luc || Date.now() - Date.parse(luc) > SYNC_MIN * 60000)) {
+          try { rows = await dashboardSheet(link, type); await setCfg(`${key}_rows`, JSON.stringify(rows)); await setCfg(`${key}_luc`, new Date().toISOString()); await setCfg(`${key}_loi`, ""); }
+          catch (e) { await setCfg(`${key}_loi`, e.message); }
+        }
+        result[type] = rows;
+      }
+      return send(res, 200, result);
+    }
+    if (action === "doanh-so") {
+      const link = await cfg("doanh_so_link"), luc = await cfg("doanh_so_luc");
+      if (link && (!luc || Date.now() - Date.parse(luc) > SYNC_MIN * 60000)) {
+        try { const rows = await dashboardSheet(link, "doanh-so-khach-hang"); await setCfg("doanh_so_rows", JSON.stringify(rows)); await setCfg("doanh_so_luc", new Date().toISOString()); await setCfg("doanh_so_loi", ""); }
+        catch (e) { await setCfg("doanh_so_loi", e.message); }
+      }
+      let rows=[]; try { rows=JSON.parse(await cfg("doanh_so_rows")||"[]"); } catch {}
+      return send(res,200,{rows,loi:await cfg("doanh_so_loi")||undefined});
+    }
+    if (action === "dashboard-sheet-link") return send(res, 403, { loi: "Chỉ admin được cấu hình Sheet dashboard." });
+    if (action === "doanh-so") {
+      const link = await cfg("doanh_so_link"), luc = await cfg("doanh_so_luc");
+      if (link && (!luc || Date.now() - Date.parse(luc) > SYNC_MIN * 60000)) {
+        try {
+          const id = (link.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || [])[1], gid = (link.match(/[?#&]gid=(\d+)/) || [])[1];
+          if (!id) throw new Error("Link không phải Google Sheet.");
+          const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? "&gid=" + gid : ""}`), text = await r.text();
+          if (!r.ok || /^\s*<(!doctype|html)/i.test(text)) throw new Error("Không đọc được Sheet doanh số.");
+          const rows = parseCsv(text), fold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+          const h = rows.slice(0, 30).findIndex(row => row.some(x => /khach hang|ten khach/.test(fold(x))) && row.some(x => /doanh so|gia tri/.test(fold(x))) && row.some(x => /muc tieu/.test(fold(x))));
+          if (h < 0) throw new Error('Sheet cần cột "Khách hàng", "Doanh số", "Mục tiêu".');
+          const heads = rows[h], col = re => heads.findIndex(x => re.test(fold(x))), ci = col(/khach hang|ten khach/), vi = col(/doanh so|gia tri/), mi = col(/muc tieu/), clean = x => String(x || "").replace(/[^\d,.-]/g, "").trim();
+          const data = rows.slice(h + 1).map(row => ({ khach: String(row[ci] || "").trim(), doanh_so: clean(row[vi]), muc_tieu: clean(row[mi]) })).filter(x => x.khach && !/^tong/i.test(x.khach));
+          await setCfg("doanh_so_rows", JSON.stringify(data)); await setCfg("doanh_so_luc", new Date().toISOString()); await setCfg("doanh_so_loi", "");
+        } catch (e) { await setCfg("doanh_so_loi", e.message); }
+      }
+      let rows = []; try { rows = JSON.parse(await cfg("doanh_so_rows") || "[]"); } catch {}
+      return send(res, 200, { rows, loi: await cfg("doanh_so_loi") || undefined });
+    }
 
     // dữ liệu KQ đã lọc theo khách của nhân viên (middleware chuyển yêu cầu file KQ về đây)
     // đọc 1 tệp KQ, lọc theo "chỉ khách của nhân viên" nếu tài khoản bị giới hạn
@@ -478,6 +559,44 @@ module.exports = async (req, res) => {
     }
 
     if (me.vai_tro !== "admin") return send(res, 403, { loi: "Chỉ admin được làm việc này." });
+
+    if (action === "link-doanh-so" && req.method === "POST") {
+      const link = String(b.link || "").trim();
+      // Force a fresh read, then return validation errors before reporting success.
+      const id = (link.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || [])[1], gid = (link.match(/[?#&]gid=(\d+)/) || [])[1];
+      try {
+        if (!id) throw new Error("Link không phải Google Sheet.");
+        const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? "&gid=" + gid : ""}`), text = await r.text();
+        if (!r.ok || /^\s*<(!doctype|html)/i.test(text)) throw new Error("Không đọc được Sheet. Bật quyền xem bằng đường liên kết.");
+        const rows = parseCsv(text), fold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+        const h = rows.slice(0, 30).findIndex(row => row.some(x => /khach hang|ten khach/.test(fold(x))) && row.some(x => /doanh so|gia tri/.test(fold(x))) && row.some(x => /muc tieu/.test(fold(x))));
+        if (h < 0) throw new Error('Sheet cần tiêu đề cột "Khách hàng", "Doanh số", "Mục tiêu".');
+        const heads = rows[h], col = re => heads.findIndex(x => re.test(fold(x))), ci = col(/khach hang|ten khach/), vi = col(/doanh so|gia tri/), mi = col(/muc tieu/), clean = x => String(x || "").replace(/[^\d,.-]/g, "").trim();
+        const data = rows.slice(h + 1).map(row => ({ khach: String(row[ci] || "").trim(), doanh_so: clean(row[vi]), muc_tieu: clean(row[mi]) })).filter(x => x.khach && !/^tong/i.test(x.khach));
+        if (!data.length) throw new Error("Sheet chưa có dòng doanh số hợp lệ.");
+        await setCfg("doanh_so_link", link); await setCfg("doanh_so_rows", JSON.stringify(data)); await setCfg("doanh_so_luc", new Date().toISOString()); await setCfg("doanh_so_loi", "");
+        return send(res, 200, { ok: true, so: data.length });
+      } catch (e) { return send(res, 400, { loi: e.message }); }
+    }
+    if (action === "dashboard-sheet-link" && req.method === "POST") {
+      const type = String(b.type || ""), key = type === "muc-tieu" ? "dashboard_muc_tieu" : type === "doanh-so-thuong-hieu" ? "dashboard_doanh_so_thuong_hieu" : "";
+      const link = String(b.link || "").trim();
+      if (!key) return send(res, 400, { loi: "Loại Sheet không hợp lệ." });
+      if (!link) { for (const suffix of ["link", "rows", "luc", "loi"]) await setCfg(`${key}_${suffix}`, suffix === "rows" ? "[]" : ""); return send(res, 200, { ok: true, so: 0 }); }
+      if (!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[a-zA-Z0-9_-]+/.test(link)) return send(res, 400, { loi: "Link phải là Google Sheets URL hợp lệ." });
+      try {
+        const rows = await dashboardSheet(link, type);
+        await setCfg(`${key}_link`, link); await setCfg(`${key}_rows`, JSON.stringify(rows)); await setCfg(`${key}_luc`, new Date().toISOString()); await setCfg(`${key}_loi`, "");
+        return send(res, 200, { ok: true, so: rows.length });
+      } catch (e) { return send(res, 400, { loi: e.message }); }
+    }
+    if (action === "link-doanh-so" && req.method === "POST") {
+      const link=String(b.link||"").trim();
+      if (!link) { for(const [k,v] of [["doanh_so_link",""],["doanh_so_rows","[]"],["doanh_so_luc",""],["doanh_so_loi",""]]) await setCfg(k,v); return send(res,200,{ok:true,so:0}); }
+      if (!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[a-zA-Z0-9_-]+/.test(link)) return send(res,400,{loi:"Link phải là Google Sheets URL hợp lệ."});
+      try { const rows=await dashboardSheet(link,"doanh-so-khach-hang"); await setCfg("doanh_so_link",link); await setCfg("doanh_so_rows",JSON.stringify(rows)); await setCfg("doanh_so_luc",new Date().toISOString()); await setCfg("doanh_so_loi",""); return send(res,200,{ok:true,so:rows.length}); }
+      catch(e) { return send(res,400,{loi:e.message}); }
+    }
 
     if (action === "luu-khach-nv" && req.method === "POST") {  // thay toàn bộ danh sách
       const ds = (Array.isArray(b.ds) ? b.ds : []).map(x => ({ ten: String(x.ten || "").trim(), nv: String(x.nv || "").trim() }))
