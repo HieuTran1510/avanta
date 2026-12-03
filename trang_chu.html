@@ -212,7 +212,8 @@ const APPS = [
   { id: 'cong-viec', ten: '\u0043\u00f4ng vi\u1ec7c', href: '/cong-viec', luon: true },
   { id: 'nhat-ky', ten: '\u004e\u0068\u1eadt k\u00fd c\u00f4ng vi\u1ec7c', href: '/nhat-ky', luon: true },
   { id: 'crm', ten: 'CRM', href: '/crm', luon: true },
-  { id: 'hop-dong', ten: 'Quản lý hợp đồng', href: '/hop-dong-app/', admin: true },
+   { id: 'dashboard-kinh-doanh', ten: 'Dashboard kinh doanh', href: '/dashboard-kinh-doanh', ql: true },
+   { id: 'hop-dong', ten: 'Quản lý hợp đồng', href: '/hop-dong-app/' },
   { id: 'quan-tri', ten: '\u0051u\u1ea3n tr\u1ecb', href: '/quan-tri', admin: true },
   { id: 'css-sla', ten: '\u0042\u00e1o c\u00e1o SLA/KPI', href: '/css/bao-cao-sla-kpi', global: true },
   { id: 'css-work', ten: '\u0044anh s\u00e1ch c\u00f4ng vi\u1ec7c', href: '/css/danh-sach-cong-viec', global: true },
@@ -250,7 +251,7 @@ function draw(u, cho) {
   const cssIds = new Set(['css-sla','css-work','css-device','css-ticket','css-sop','css-records','css-bulletin','css-chatbot','css-learning','css-staff','css-settings','css-files']);
   const ds = APPS.filter(a => department === 'css' ? cssIds.has(a.id) : department === 'ban-hang' ? !cssIds.has(a.id) && a.id !== 'tech-overview' && (a.admin ? u && u.vai_tro === 'admin' : a.ql ? ql : a.luon || tabs.includes(a.tab || a.id)) : !department && (a.admin ? u && u.vai_tro === 'admin' : a.ql ? ql : a.luon || tabs.includes(a.tab || a.id)));
   document.querySelectorAll('.department').forEach(a => a.hidden = a.dataset.department === 'ban-hang' && !APPS.some(x => x.luon || tabs.includes(x.tab || x.id)));
-   document.querySelector('#app-grid').innerHTML = ds.filter(a => !a.admin || (u && u.vai_tro === 'admin')).map(a => tile(a, 0)).join('');
+    document.querySelector('#app-grid').innerHTML = ds.filter(a => !a.admin || (u && u.vai_tro === 'admin')).filter(a => a.id !== 'hop-dong' || (u && (u.vai_tro === 'admin' || tabs.includes('hop-dong')))).map(a => tile(a, 0)).join('');
   const back = document.querySelector('.back-departments');
   if ((department || params.get('view') === 'modules') && !document.querySelector('.department-back')) document.querySelector('.odoo-topbar').insertAdjacentHTML('afterbegin', '<a class="odoo-switch department-back" href="/" aria-label="Quay lại danh sách phòng ban"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx=".7"/><rect x="7" y="0" width="4" height="4" rx=".7"/><rect x="14" y="0" width="4" height="4" rx=".7"/><rect x="0" y="7" width="4" height="4" rx=".7"/><rect x="7" y="7" width="4" height="4" rx=".7"/><rect x="14" y="7" width="4" height="4" rx=".7"/><rect x="0" y="14" width="4" height="4" rx=".7"/><rect x="7" y="14" width="4" height="4" rx=".7"/><rect x="14" y="14" width="4" height="4" rx=".7"/></svg><span>' + (department === 'css' ? 'Phòng CSS' : 'Phòng bán hàng') + '</span></a>');
 }

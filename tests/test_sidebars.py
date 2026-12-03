@@ -1,4 +1,4 @@
-"""Mọi module đều không có panel sidebar; nội dung chiếm toàn bộ chiều ngang."""
+"""Sidebar shared across sales pages where needed."""
 import os
 import unittest
 
@@ -14,6 +14,37 @@ def read(rel):
 
 
 class SidebarsHidden(unittest.TestCase):
+    def test_tender_pages_keep_shared_sidebar(self):
+        for name in ("goi_thau.html", "bao_gia.html", "co_so_y_te.html", "trung_thau.html"):
+            s = read(os.path.join("pages", "ban-hang", name))
+            self.assertIn('class="app-sidebar"', s, name)
+            self.assertIn('href="/dashboard-kinh-doanh"', s, name)
+            self.assertIn("app-sidebar{display:flex!important}", s, name)
+
+    def test_employee_login_redirects_to_business_dashboard(self):
+        s = read("http_app.py")
+        self.assertIn('if user and user.get("vai_tro") in ("nhan_vien", "quan_ly"):', s)
+        self.assertIn('self.send_header("Location", "/dashboard-kinh-doanh#overview")', s)
+
+    def test_dashboard_sidebar_uses_white_theme(self):
+        s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
+        self.assertIn(".side{background:#fff;color:#111827", s)
+
+    def test_dashboard_subpages_hide_duplicate_sidebar(self):
+        s = read("http_app.py")
+        self.assertIn("def hide_sales_sidebar(self, page):", s)
+        self.assertIn('self.hide_sales_sidebar(page)', s)
+        self.assertIn('page_path = urllib.parse.urlparse(self.path).path', s)
+        self.assertIn('markup = markup.replace(\'href="#overview"\', \'href="/dashboard-kinh-doanh#overview"\')', s)
+        self.assertIn('"/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet", "/quan-tri")', s)
+        self.assertIn('group = "customer" if page_path == "/dashboard-khach-hang"', s)
+        dashboard = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
+        for route in ("/goi-thau?from=dashboard", "/co-so-y-te?from=dashboard",
+                      "/bao-gia?from=dashboard", "/trung-thau?from=dashboard",
+                      "/duong-huyet?from=dashboard", "/so-sanh?from=dashboard"):
+            self.assertIn(route, dashboard)
+        self.assertIn('"/so-sanh", "/so-sanh-duong-huyet")', s)
+
     def test_static_pages_hide_their_sidebar(self):
         for name in ("goi_thau.html", "bao_gia.html", "co_so_y_te.html", "trung_thau.html",
                      "tong_quan.html", "index.html", "quan_tri.html", "cong_viec.html", "trang_chu.html",

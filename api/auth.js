@@ -236,7 +236,8 @@ module.exports = async (req, res) => {
       const first = !(await sql("SELECT 1 FROM mc_tai_khoan LIMIT 1")).length;
       const ngon = ND.gia_tri_hop_le.ngon_ngu.includes(String(b.ngon_ngu || "")) ? b.ngon_ngu : "vi";
       const vaiTro = first ? "admin" : (ROLES[b.vai_tro] && b.vai_tro !== "admin" ? b.vai_tro : "nhan_vien");
-      const me = await auth(req);
+      const session = readToken(req);
+      const [me] = session ? await sql("SELECT * FROM mc_tai_khoan WHERE id=$1", [session.i]) : [];
       if (!first && me?.vai_tro !== "admin") return send(res, 403, { loi: "Chỉ admin mới được tạo nhân viên trong trang quản trị." });
       const rolesIn = b.module_roles && typeof b.module_roles === "object" && !Array.isArray(b.module_roles)
         ? Object.fromEntries(ALL_TABS.filter(t => ["user", "admin"].includes(b.module_roles[t])).map(t => [t, b.module_roles[t]])) : null;

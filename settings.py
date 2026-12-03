@@ -49,7 +49,7 @@ HOST = os.environ.get("HOST", "127.0.0.1")
 PAGE_ROOT = os.path.join(HERE, "pages")
 PAGE_FILE = {}
 for _folder, _names in {
-    "ban-hang": ("goi_thau.html", "bao_gia.html", "co_so_y_te.html", "trung_thau.html",
+    "ban-hang": ("goi_thau.html", "bao_gia.html", "co_so_y_te.html", "trung_thau.html", "dashboard_kinh_doanh.html", "dashboard_khach_hang.html",
                  "tong_quan.html", "index.html", "cong_viec.html", "nhat_ky.html"),
     "quan-tri": ("quan_tri.html", "crm.html"),
     "css": ("phong_ban.html", "phieu_ho_tro.html"),

@@ -14,6 +14,7 @@ const TABS = {
   "duong-huyet": ["/duong-huyet", "/duong_huyet", "/api/duong-huyet"],
   "so-sanh": ["/so-sanh"],
   "crm": ["/crm", "/nhat-ky"],
+  "hop-dong": ["/hop-dong-app"],
   "phieu-ho-tro": ["/phieu-ho-tro", "/api/auth"],
 };
 const ROLES = {
@@ -74,7 +75,8 @@ export default async function middleware(req) {
   if (path === "/") return Response.redirect(new URL("/trang-chu", url), 302);  // admin vào launcher
   if (path === "/trang-chu" && s.r !== "admin") return Response.redirect(new URL("/tong-quan", url), 302);
   if (path === "/hop-dong-app" || path.startsWith("/hop-dong-app/")) {
-    return s.r === "admin" ? pass() : Response.redirect(new URL(home + "?khong-quyen=1", url), 302);
+    return s.r === "admin" || (Array.isArray(s.t) && s.t.includes("hop-dong"))
+      ? pass() : Response.redirect(new URL(home + "?khong-quyen=1", url), 302);
   }
   if (path === "/css" || path.startsWith("/css/")) {
     const tab = ({ "danh-sach-cong-viec": "phieu-ho-tro", "tao-phieu-de-nghi": "phieu-ho-tro", "bao-cao-sla-kpi": "trung-thau" })[path.split("/").pop()];

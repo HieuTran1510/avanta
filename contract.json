@@ -1,7 +1,7 @@
 {
   "version": 1,
   "ghi_chu": "Hợp đồng dữ liệu dùng chung giữa app.py (local/Render) và api/*.js (Vercel). Sửa field thì sửa ở đây trước, rồi cập nhật hai bên theo test.",
-  "tabs": ["goi-thau", "bao-gia", "co-so-y-te", "trung-thau", "duong-huyet", "so-sanh", "crm"],
+  "tabs": ["goi-thau", "bao-gia", "co-so-y-te", "trung-thau", "duong-huyet", "so-sanh", "crm", "hop-dong"],
   "middleware_them": ["phieu-ho-tro"],
   "crm": {
     "action": {

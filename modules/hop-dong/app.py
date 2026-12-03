@@ -25,7 +25,6 @@ HOST = os.environ.get("HOST", "127.0.0.1")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.environ.get("HD_DB", os.path.join(HERE, "du-lieu", "hop_dong.db"))
 BASE_PATH = os.environ.get("HD_BASE_PATH", "").rstrip("/")
-TRA_USER = {"id": 0, "ten_dang_nhap": "tra-admin", "ho_ten": "TRA Admin", "vai_tro": "quan_ly", "hoat_dong": 1}
 
 
 def app_url(path):
@@ -420,9 +419,22 @@ class Ctx:
         self.cookies = []
         self.db = mo_db()
         self.user, self.csrf = None, ""
-        if h.headers.get("X-TRA-Admin") == "1":
-            self.user = TRA_USER
-            self.csrf = "tra-admin-session"
+        try:
+            identity = json.loads(h.headers.get("X-AVANTA-Identity", "{}"))
+        except (TypeError, ValueError):
+            identity = {}
+        if identity.get("id") and identity.get("vai_tro") in ("quan_ly", "nhan_vien"):
+            login = identity.get("ten_dang_nhap", "")[:50]
+            row = self.db.execute("SELECT * FROM nguoi_dung WHERE ten_dang_nhap = ?", (login,)).fetchone()
+            if not row:
+                salt = secrets.token_hex(16)
+                uid = self.db.them("INSERT INTO nguoi_dung (ten_dang_nhap, ho_ten, mat_khau, muoi, vai_tro, hoat_dong, email, duoc_xoa) "
+                                   "VALUES (?, ?, ?, ?, ?, 1, ?, 0)",
+                                   (login, identity.get("ho_ten", "Người dùng AVANTA"), "", salt, identity.get("hop_dong_role", identity["vai_tro"]), identity.get("email", "")))
+                self.db.commit()
+                row = self.db.execute("SELECT * FROM nguoi_dung WHERE id = ?", (uid,)).fetchone()
+            self.user = row
+            self.csrf = "avanta-proxy-session"
         if self.ma_phien and not self.user:
             r = self.db.execute(
                 "SELECT u.*, p.csrf FROM phien p JOIN nguoi_dung u ON u.id = p.nguoi_dung_id "
@@ -653,6 +665,8 @@ def them_nguoi_dung(c, vai_tro):
 
 
 def thiet_lap(c):
+    if c.h.headers.get("X-AVANTA-Identity"):
+        return Chuyen("/")
     if c.db.execute("SELECT 1 FROM nguoi_dung").fetchone():
         return Chuyen("/")
     if c.method == "POST":
@@ -6231,7 +6245,7 @@ TUYEN = [
 
 
 def dieu_huong(c):
-    if c.path != "/thiet-lap" and not c.db.execute("SELECT 1 FROM nguoi_dung").fetchone():
+    if c.path != "/thiet-lap" and not c.h.headers.get("X-AVANTA-Identity") and not c.db.execute("SELECT 1 FROM nguoi_dung").fetchone():
         return Chuyen("/thiet-lap")
     for pp, mau, ham, quyen in TUYEN:
         m = re.fullmatch(mau, c.path)
@@ -6242,7 +6256,7 @@ def dieu_huong(c):
                 return Chuyen("/dang-nhap")
             if quyen == "ql" and not c.ql:
                 raise Loi(403, "Chỉ quản lý mới dùng được chức năng này.")
-            if c.method == "POST" and c.h.headers.get("X-TRA-Admin") != "1" and not hmac.compare_digest(c.form.get("csrf", ""), c.csrf):
+            if c.method == "POST" and not c.h.headers.get("X-AVANTA-Identity") and not hmac.compare_digest(c.form.get("csrf", ""), c.csrf):
                 raise Loi(403, "Phiên làm việc đã hết hạn. Hãy tải lại trang rồi thử lại.")
         return ham(c, *[int(x) if x.isdigit() else x for x in m.groups()])
     raise Loi(404, "Không tìm thấy trang.")

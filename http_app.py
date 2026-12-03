@@ -60,6 +60,35 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass  # trình duyệt đã đóng/tải lại trang
 
+    def hide_sales_sidebar(self, page):
+        page = page.replace(b"html body{padding-left:256px!important}", b"html body{padding-left:280px!important}")
+        page = page.replace(b"html body .app-sidebar{display:flex!important}", b"html body .app-sidebar{display:none!important}")
+        dashboard = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read().decode("utf-8")
+        sidebar = re.search(r'<aside class="side">.*?</aside>', dashboard, re.S)
+        if not sidebar:
+            return page
+        markup = sidebar.group(0).replace('class="side"', 'class="avanta-dashboard-sidebar"')
+        page_path = urllib.parse.urlparse(self.path).path
+        if page_path != "/dashboard-kinh-doanh":
+            markup = markup.replace('href="#overview"', 'href="/dashboard-kinh-doanh#overview"')
+        group = "customer" if page_path == "/dashboard-khach-hang" else "tender" if page_path in ("/goi-thau", "/bao-gia", "/co-so-y-te", "/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet", "/quan-tri") else ""
+        if group:
+            markup = markup.replace(f'id="{group}-subnav" hidden', f'id="{group}-subnav"')
+            markup = markup.replace(f'aria-controls="{group}-subnav">', f'aria-controls="{group}-subnav" aria-expanded="true">')
+        markup = markup.replace('href="/goi-thau?from=dashboard"', 'href="/goi-thau?from=dashboard"')
+        markup = markup.replace('href="/co-so-y-te?from=dashboard"', 'href="/co-so-y-te?from=dashboard"')
+        markup = markup.replace('href="/bao-gia?from=dashboard"', 'href="/bao-gia?from=dashboard"')
+        markup = markup.replace('href="/trung-thau?from=dashboard"', 'href="/trung-thau?from=dashboard"')
+        if page_path == "/dashboard-khach-hang":
+            markup = markup.replace('href="/dashboard-khach-hang#customer-info"', 'href="#customer-info"')
+            markup = markup.replace('href="/dashboard-khach-hang#targets"', 'href="#targets"')
+            markup = markup.replace('href="/dashboard-khach-hang#tenders"', 'href="#tenders"')
+            markup = markup.replace('href="/dashboard-khach-hang#worklog"', 'href="#worklog"')
+            markup = markup.replace('href="/dashboard-khach-hang#rating"', 'href="#rating"')
+        style = (b'<style>.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;color:#111827}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;text-align:left}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:36px;box-sizing:border-box;padding:8px 9px;color:#1f2937;text-decoration:none;font-size:12px}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}</style>')
+        page = page.replace(b"</body>", style + markup.encode("utf-8") + b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script></body>')
+        return page
+
     def serve_sales_dashboard(self):
         cookies = SimpleCookie(self.headers.get("Cookie", ""))
         session = cookies.get("mc_local")
@@ -115,17 +144,48 @@ class Handler(BaseHTTPRequestHandler):
     def _tra_contract_admin(self):
         cookies = SimpleCookie(self.headers.get("Cookie", ""))
         session = cookies.get("mc_local")
-        if not session:
-            return False
-        value = session.value
-        if LOCAL_ADMIN and HOST == "127.0.0.1" and hmac.compare_digest(value, LOCAL_SESSION):
+        if session and LOCAL_ADMIN and HOST == "127.0.0.1" and hmac.compare_digest(session.value, LOCAL_SESSION):
             return True
-        user = next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None)
-        return bool(user and user.get("vai_tro") == "admin")
+        return self._contract_identity() is not None
+
+    def _contract_identity(self):
+        """Map AVANTA login to contract module identity; never trust forwarded client headers."""
+        cookies = SimpleCookie(self.headers.get("Cookie", ""))
+        session = cookies.get("mc_local")
+        value = session.value if session else ""
+        if session and LOCAL_ADMIN and HOST == "127.0.0.1" and hmac.compare_digest(value, LOCAL_SESSION):
+            user = {**local_user(), "id": "local-admin", "ten": "Admin Local", "vai_tro": "admin"}
+        else:
+            user = next((x for x in _local_users() if session and str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None)
+            if user is None:
+                token = SimpleCookie(self.headers.get("Cookie", "")).get("mc_phien")
+                try:
+                    import base64
+                    raw = urllib.parse.unquote(token.value).split(".", 1)[0]
+                    raw += "=" * (-len(raw) % 4)
+                    data = json.loads(base64.urlsafe_b64decode(raw.encode()).decode())
+                    store = local_store.load()
+                    user = next((x for x in store.get("tai_khoan_ds", []) if str(x.get("id")) == str(data.get("i"))
+                                 and x.get("trang_thai") == "hoat_dong"), None)
+                except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+                    user = None
+        if not user or not (user.get("vai_tro") == "admin" or "hop-dong" in user.get("tabs", [])
+                            or user.get("module_roles", {}).get("hop-dong") in ("user", "admin")):
+            return None
+        return {"id": str(user.get("id", "")), "ten_dang_nhap": str(user.get("email", user.get("ten", "user"))),
+                "email": str(user.get("email", "")), "ho_ten": str(user.get("ten", "Người dùng AVANTA")),
+                "vai_tro": "quan_ly" if user.get("vai_tro") == "admin" else "nhan_vien",
+                "hop_dong_role": "quan_ly" if user.get("vai_tro") == "admin" or user.get("module_roles", {}).get("hop-dong") == "admin" else "nhan_vien",
+                "hoat_dong": 1}
 
     def serve_contract_app(self, request_url):
-        if not self._tra_contract_admin():
-            return self.send(403, {"loi": "Chỉ tài khoản admin TRA được truy cập Quản lý hợp đồng."})
+        identity = self._contract_identity()
+        if not identity:
+            return self.send(403, {"loi": "Tài khoản chưa được cấp quyền Quản lý hợp đồng trong Quản trị AVANTA."})
+        if request_url.path == "/hop-dong-app/dashboard-kinh-doanh" or request_url.path == "/hop-dong-app/dashboard-kinh-doanh/":
+            return self.send(200, open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read(), "text/html; charset=utf-8")
+        if request_url.path.startswith("/hop-dong-app/") and request_url.path.endswith("/"):
+            request_url = request_url._replace(path=request_url.path.rstrip("/"))
         root = os.path.join(HERE, "modules", "hop-dong")
         app_file = os.path.join(root, "app.py")
         if not os.path.isfile(app_file):
@@ -159,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
             class ForwardHandler:
                 def __init__(inner):
                     inner.headers = {key: value for key, value in self.headers.items()}
-                    inner.headers["X-TRA-Admin"] = "1"
+                    inner.headers["X-AVANTA-Identity"] = json.dumps(identity, ensure_ascii=False)
                     inner.rfile = io.BytesIO(raw)
                     inner.command = self.command
                     inner.path = local_path + (("?" + request_url.query) if request_url.query else "")
@@ -675,9 +735,11 @@ class Handler(BaseHTTPRequestHandler):
                 value = session.value if session else ""
                 user = ({**local_user(), "vai_tro": "admin"} if LOCAL_ADMIN and hmac.compare_digest(value, LOCAL_SESSION)
                         else next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None))
-                if user and user.get("vai_tro") != "admin":
-                    page = open(PAGE_FILE["tong_quan.html"], "rb").read()
-                    self.send(200, page, "text/html; charset=utf-8")
+                if user and user.get("vai_tro") in ("nhan_vien", "quan_ly"):
+                    self.send_response(302)
+                    self.send_header("Location", "/dashboard-kinh-doanh#overview")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
                     return
                 self.send(200, open(os.path.join(HERE, "trang_chu.html"), "rb").read(), "text/html; charset=utf-8")
 
@@ -694,9 +756,18 @@ class Handler(BaseHTTPRequestHandler):
                 mime = "text/javascript; charset=utf-8" if asset.endswith(".js") else "application/manifest+json; charset=utf-8"
                 self.send(200, open(asset_path, "rb").read(), mime)
             elif u.path == "/goi-thau":
-                self.send(200, open(PAGE_FILE["goi_thau.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["goi_thau.html"], "rb").read()
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/tong-quan":
                 return self.serve_sales_dashboard()
+            elif u.path == "/dashboard-kinh-doanh":
+                self.send(200, open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read(), "text/html; charset=utf-8")
+            elif u.path == "/dashboard-khach-hang":
+                page = open(PAGE_FILE["dashboard_khach_hang.html"], "rb").read()
+                page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/phong-css":
                 # Open the requested default CSS landing view directly.
                 self.send_response(302)
@@ -709,7 +780,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(PAGE_FILE["cong_viec.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/crm":
                 self.send(200, open(PAGE_FILE["crm.html"], "rb").read(), "text/html; charset=utf-8")
-            elif u.path == "/hop-dong-app" or u.path.startswith("/hop-dong-app/"):
+            elif u.path in ("/hop-dong-app", "/hop-dong-app/") or u.path.startswith("/hop-dong-app/"):
                 self.serve_contract_app(u)
             elif u.path == "/nhat-ky":
                 self.send(200, open(PAGE_FILE["nhat_ky.html"], "rb").read(), "text/html; charset=utf-8")
@@ -718,37 +789,55 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/css" or u.path.startswith("/css/"):
                 self.serve_css_frontend(u.path)
             elif u.path == "/quan-tri":
-                self.send(200, open(PAGE_FILE["quan_tri.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["quan_tri.html"], "rb").read()
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/goi-thau":
                 path = os.path.join(HERE, "data", "goi_thau.json")
                 if not os.path.exists(path):
                     return self.send(404, {"error": "Chưa có dữ liệu gói thầu"})
                 self.send(200, open(path, "rb").read())
             elif u.path == "/bao-gia":
-                self.send(200, open(PAGE_FILE["bao_gia.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["bao_gia.html"], "rb").read()
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/bao-gia":
                 path = os.path.join(HERE, "data", "bao_gia.json")
                 if not os.path.exists(path):
                     return self.send(404, {"error": "Chưa có dữ liệu báo giá"})
                 self.send(200, open(path, "rb").read())
             elif u.path == "/co-so-y-te":
-                self.send(200, open(PAGE_FILE["co_so_y_te.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["co_so_y_te.html"], "rb").read()
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/co-so-y-te":
                 path = os.path.join(HERE, "data", "co_so_y_te.json")
                 if not os.path.exists(path):
                     return self.send(404, {"error": "Chưa có dữ liệu cơ sở y tế"})
                 self.send(200, open(path, "rb").read())
             elif u.path == "/trung-thau":
-                self.send(200, open(PAGE_FILE["trung_thau.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["trung_thau.html"], "rb").read()
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path in ("/so-sanh", "/so-sanh-duong-huyet"):
-                self.send(200, open(PAGE_FILE["trung_thau.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["trung_thau.html"], "rb").read()
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/trung-thau":
                 path = os.path.join(HERE, "data", "trung_thau.json")
                 if not os.path.exists(path):
                     return self.send(404, {"error": "Chưa có dữ liệu trúng thầu"})
                 self.send(200, open(path, "rb").read())
             elif u.path == "/duong-huyet":
-                self.send(200, open(PAGE_FILE["trung_thau.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["trung_thau.html"], "rb").read()
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/duong-huyet":
                 path = os.path.join(HERE, "data", "duong_huyet.json")
                 if not os.path.exists(path):
@@ -779,7 +868,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if u.path == "/hop-dong-app" or u.path.startswith("/hop-dong-app/"):
+        if u.path in ("/hop-dong-app", "/hop-dong-app/") or u.path.startswith("/hop-dong-app/"):
             return self.serve_contract_app(u)
         if u.path == "/api/auth" and LOCAL_ADMIN:
             p = {k: x[0] for k, x in urllib.parse.parse_qs(u.query).items()}

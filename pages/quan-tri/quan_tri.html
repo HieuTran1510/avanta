@@ -197,7 +197,7 @@ html body .hero{padding-left:0!important}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TAB_NAME = { 'goi-thau': 'Gói thầu', 'bao-gia': 'Báo giá', 'co-so-y-te': 'Cơ sở y tế', 'trung-thau': 'Kết quả Test', 'duong-huyet': 'Kết quả Đường huyết', 'so-sanh': 'So sánh', 'crm': 'CRM' };
+const TAB_NAME = { 'goi-thau': 'Gói thầu', 'bao-gia': 'Báo giá', 'co-so-y-te': 'Cơ sở y tế', 'trung-thau': 'Kết quả Test', 'duong-huyet': 'Kết quả Đường huyết', 'so-sanh': 'So sánh', 'crm': 'CRM', 'hop-dong': 'Quản lý hợp đồng' };
 const ST_NAME = { cho_duyet: 'Chờ duyệt', hoat_dong: 'Hoạt động', khoa: 'Đã khóa' };
 const when = s => s ? new Date(s).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '–';
 let ROLES = {}, ME = null;
@@ -269,7 +269,7 @@ function drawModal() {
       ${u.id ? fld('Công việc của (nhân viên)', 'cv_nv', u.cv_nv) : ''}
       <div class="wide"><label>Quyền truy cập theo module</label><div class="module-grid">${Object.entries(TAB_NAME).map(([t, name]) => {
         const level = Object.prototype.hasOwnProperty.call(u.module_roles || {}, t) ? u.module_roles[t] : ((u.tabs || []).includes(t) ? (u.vai_tro === 'admin' ? 'admin' : 'user') : 'none');
-        return `<label class="module-row"><span>${name}</span><select data-module="${t}" aria-label="Quyền ${name}"><option value="none"${level==='none'?' selected':''}>Không truy cập</option><option value="user"${level!=='none'?' selected':''}>Truy cập</option></select></label>`;
+        return `<label class="module-row"><span>${name}</span><select data-module="${t}" aria-label="Quyền ${name}"><option value="none"${level==='none'?' selected':''}>Không truy cập</option><option value="user"${level!=='none'?' selected':''}>Truy cập</option>${t==='hop-dong'?`<option value="admin"${level==='admin'?' selected':''}>Quản lý</option>`:''}</select></label>`;
       }).join('')}</div></div>
       ${u.id ? `<div class="wide"><label>Giới hạn dữ liệu khách hàng <span class="sub">(để trống = xem tất cả)</span></label><div class="tabs" data-g="kq_nv">${[...new Set([...nvs, ...curKq])].map(n =>
         `<label><input type="checkbox" value="${esc(n)}"${curKq.includes(n) ? ' checked' : ''}>${esc(n)}</label>`).join('')}</div></div>` : ''}
@@ -293,7 +293,7 @@ function drawModal() {
     <div><label>${u.id?'Mật khẩu mới (để trống nếu giữ mật khẩu cũ)':'Mật khẩu (tối thiểu 8 ký tự)'}</label><input data-f="mat_khau" type="password" autocomplete="new-password" ${u.id?'':'required'}></div>
     <div><label>Điện thoại</label><input data-f="sdt" type="tel" autocomplete="tel" value="${esc(u.sdt||'')}"></div>
       ${u.id ? `<div><label>Vai trò tài khoản</label><select data-f="vai_tro"><option value="nhan_vien"${u.vai_tro!=='admin'?' selected':''}>Người dùng</option><option value="admin"${u.vai_tro==='admin'?' selected':''}>Admin</option></select></div>` : '<div><label>Vai trò tài khoản</label><input value="Người dùng" disabled></div>'}
-      <div class="wide"><label>Quyền truy cập theo module</label><div class="module-grid">${Object.entries(TAB_NAME).map(([t,name])=>{const level=Object.prototype.hasOwnProperty.call(u.module_roles||{},t)?u.module_roles[t]:((u.tabs||[]).includes(t)?(u.vai_tro==='admin'?'admin':'user'):'none');return `<label class="module-row"><span>${name}</span><select data-module="${t}" aria-label="Quyền ${name}"><option value="none"${level==='none'?' selected':''}>Không truy cập</option><option value="user"${level!=='none'?' selected':''}>Truy cập</option></select></label>`}).join('')}
+      <div class="wide"><label>Quyền truy cập theo module</label><div class="module-grid">${Object.entries(TAB_NAME).map(([t,name])=>{const level=Object.prototype.hasOwnProperty.call(u.module_roles||{},t)?u.module_roles[t]:((u.tabs||[]).includes(t)?(u.vai_tro==='admin'?'admin':'user'):'none');return `<label class="module-row"><span>${name}</span><select data-module="${t}" aria-label="Quyền ${name}"><option value="none"${level==='none'?' selected':''}>Không truy cập</option><option value="user"${level!=='none'?' selected':''}>Truy cập</option>${t==='hop-dong'?`<option value="admin"${level==='admin'?' selected':''}>Quản lý</option>`:''}</select></label>`}).join('')}
       <label class="module-row"><span>Quản trị</span><select data-module="quan-tri" aria-label="Quyền Quản trị"><option value="none"${u.quan_tri?'':' selected'}>Không truy cập</option><option value="user"${u.quan_tri?' selected':''}>Truy cập</option></select></label>
        <label class="module-row kq-module"><span>Kết quả Test, đường huyết</span><select data-module="kq-khach-hang" aria-label="Phạm vi khách hàng"><option value="none"${kqScope==='none'?' selected':''}>Không truy cập</option><option value="user"${kqScope==='assigned'?' selected':''}>Khách hàng được phân công</option><option value="admin"${kqScope==='all'?' selected':''}>Tất cả khách hàng</option></select></label>
     </div></div>

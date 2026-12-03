@@ -212,8 +212,8 @@ font[style] { background: none !important; box-shadow: none !important; }
 @media(max-width:760px){.app-sidebar{width:min(290px,84vw);transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(15,23,42,.14)}body.app-menu-open .app-sidebar{transform:translateX(0)}.app-menu-toggle{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:10001;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e7eaf0;border-radius:12px;background:#fff;color:#172033;font-size:19px;box-shadow:0 4px 14px rgba(15,23,42,.12)}.app-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.34)}body.app-menu-open .app-backdrop{display:block}.hero{padding-left:62px!important}}
 </style>
 <style id="an-sidebar">
-html body{padding-left:0!important}
-html body .app-sidebar,html body .app-menu-toggle,html body .app-backdrop{display:none!important}
+html body{padding-left:256px!important}
+html body .app-sidebar{display:flex!important} html body .app-menu-toggle{display:none!important} html body .app-backdrop{display:none!important}
 html body .hero{padding-left:0!important}
 .odoo-topbar{position:sticky;top:0;z-index:9900;display:flex;align-items:center;min-height:46px;padding:0 12px;background:transparent;border:0;box-shadow:none}
 .odoo-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid transparent;border-radius:5px;color:#17233b;text-decoration:none;font:700 13px "Be Vietnam Pro",system-ui,sans-serif}
@@ -227,6 +227,7 @@ html body .hero{padding-left:0!important}
 <aside class="app-sidebar" aria-label="Điều hướng chính">
   <a class="app-brand" href="/" aria-label="Trang chủ AVANTA"><span class="app-brand-mark">+</span><span>AVANTA<small>PHÒNG BÁN HÀNG</small></span></a>
   <nav class="app-nav">
+     <a href="/dashboard-kinh-doanh" data-route="/dashboard-kinh-doanh"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Dashboard kinh doanh</a>
     <a href="/tong-quan" data-route="/tong-quan"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Tổng quan</a>
     <a href="/goi-thau" data-route="/goi-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tender"/></svg></span>Gói thầu</a>
     <a href="/bao-gia" data-route="/bao-gia"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-price"/></svg></span>Báo giá</a>
