@@ -282,6 +282,7 @@ def file_data(file_id, file_name):
         paths = [p for p in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(p) and not os.path.basename(p).startswith("~$")]
     rows, text = [], []
     for p in paths:
+        print(f"Đọc hồ sơ Chương V: {p}", file=sys.stderr, flush=True)
         rows += read_table_file(p)
         text.append(read_text_file(p))
     data = {"rows": rows, "text": clean_lines("\n".join(text))}
