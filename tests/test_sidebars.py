@@ -23,12 +23,48 @@ class SidebarsHidden(unittest.TestCase):
 
     def test_employee_login_redirects_to_business_dashboard(self):
         s = read("http_app.py")
-        self.assertIn('if user and user.get("vai_tro") in ("nhan_vien", "quan_ly"):', s)
+        self.assertIn('if user and user.get("vai_tro") in ("admin", "nhan_vien", "quan_ly"):', s)
         self.assertIn('self.send_header("Location", "/dashboard-kinh-doanh#overview")', s)
+
+    def test_sales_dashboard_route_uses_dashboard_for_admin_and_staff(self):
+        s = read("http_app.py")
+        self.assertIn('page = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read()', s)
 
     def test_dashboard_sidebar_uses_white_theme(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
         self.assertIn(".side{background:#fff;color:#111827", s)
+
+    def test_dashboard_tender_menu_has_no_duplicate_items(self):
+        s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
+        start = s.index('id="tender-subnav"')
+        end = s.index("</div>", start)
+        menu = s[start:end]
+        for route in ("/trung-thau?from=dashboard", "/duong-huyet?from=dashboard", "/so-sanh?from=dashboard"):
+            self.assertEqual(menu.count(route), 1, route)
+        self.assertEqual(menu.count("/quan-tri?from=dashboard"), 0)
+
+    def test_admin_menu_is_separate_parent_group(self):
+        s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
+        self.assertIn('<a class="nav-parent" href="/quan-tri?from=dashboard">', s)
+        self.assertNotIn('admin-subnav', s)
+        self.assertEqual(s.count('href="/quan-tri?from=dashboard"'), 1)
+
+    def test_contract_apps_are_nested_under_contract_parent(self):
+        s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
+        start = s.index('id="contracts-subnav"')
+        end = s.index("</div>", start)
+        menu = s[start:end]
+        for route in ("/hop-dong-app/muc/hop-dong", "/hop-dong-app/muc/bao-gia",
+                      "/hop-dong-app/muc/ban-hang", "/hop-dong-app/muc/kho",
+                      "/hop-dong-app/muc/tai-lieu", "/hop-dong-app/tro-ly", "/hop-dong-app/nguoi-dung"):
+            self.assertIn(route, menu)
+
+    def test_quote_module_link_is_nested_under_quote_parent(self):
+        s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
+        start = s.index('id="quotes-subnav"')
+        end = s.index("</div>", start)
+        self.assertIn('/hop-dong-app/muc/bao-gia', s[start:end])
+        self.assertNotIn('<a href="#quotes">', s)
 
     def test_dashboard_subpages_hide_duplicate_sidebar(self):
         s = read("http_app.py")
@@ -36,7 +72,7 @@ class SidebarsHidden(unittest.TestCase):
         self.assertIn('self.hide_sales_sidebar(page)', s)
         self.assertIn('page_path = urllib.parse.urlparse(self.path).path', s)
         self.assertIn('markup = markup.replace(\'href="#overview"\', \'href="/dashboard-kinh-doanh#overview"\')', s)
-        self.assertIn('"/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet", "/quan-tri")', s)
+        self.assertIn('"/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet")', s)
         self.assertIn('group = "customer" if page_path == "/dashboard-khach-hang"', s)
         dashboard = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
         for route in ("/goi-thau?from=dashboard", "/co-so-y-te?from=dashboard",

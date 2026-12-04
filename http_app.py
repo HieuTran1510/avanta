@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         page_path = urllib.parse.urlparse(self.path).path
         if page_path != "/dashboard-kinh-doanh":
             markup = markup.replace('href="#overview"', 'href="/dashboard-kinh-doanh#overview"')
-        group = "customer" if page_path == "/dashboard-khach-hang" else "tender" if page_path in ("/goi-thau", "/bao-gia", "/co-so-y-te", "/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet", "/quan-tri") else ""
+        group = "customer" if page_path == "/dashboard-khach-hang" else "tender" if page_path in ("/goi-thau", "/bao-gia", "/co-so-y-te", "/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet") else ""
         if group:
             markup = markup.replace(f'id="{group}-subnav" hidden', f'id="{group}-subnav"')
             markup = markup.replace(f'aria-controls="{group}-subnav">', f'aria-controls="{group}-subnav" aria-expanded="true">')
@@ -105,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
-        page = open(PAGE_FILE["tong_quan.html"], "rb").read()
+        page = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read()
         self.send(200, page, "text/html; charset=utf-8")
 
     def serve_css_frontend(self, path):
@@ -933,7 +933,7 @@ class Handler(BaseHTTPRequestHandler):
                 value = session.value if session else ""
                 user = ({**local_user(), "vai_tro": "admin"} if LOCAL_ADMIN and hmac.compare_digest(value, LOCAL_SESSION)
                         else next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None))
-                if user and user.get("vai_tro") in ("nhan_vien", "quan_ly"):
+                if user and user.get("vai_tro") in ("admin", "nhan_vien", "quan_ly"):
                     self.send_response(302)
                     self.send_header("Location", "/dashboard-kinh-doanh#overview")
                     self.send_header("Content-Length", "0")
