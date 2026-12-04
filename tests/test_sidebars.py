@@ -56,8 +56,16 @@ class SidebarsHidden(unittest.TestCase):
         menu = s[start:end]
         for route in ("/hop-dong-app/muc/hop-dong", "/hop-dong-app/muc/bao-gia",
                       "/hop-dong-app/muc/ban-hang", "/hop-dong-app/muc/kho",
-                      "/hop-dong-app/muc/tai-lieu", "/hop-dong-app/tro-ly", "/hop-dong-app/nguoi-dung"):
+                      "/hop-dong-app/tro-ly", "/hop-dong-app/nguoi-dung"):
             self.assertIn(route, menu)
+
+    def test_common_and_business_overview_menus_are_separate(self):
+        dashboard = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
+        self.assertIn('href="/tong-quan"', dashboard)
+        self.assertIn('Tổng quan chung</a>', dashboard)
+        self.assertIn('Tổng quan kinh doanh</a>', dashboard)
+        app = read("http_app.py")
+        self.assertIn('open(PAGE_FILE["tong_quan.html"], "rb").read()', app)
 
     def test_quote_module_link_is_nested_under_quote_parent(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))

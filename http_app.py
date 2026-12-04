@@ -959,7 +959,7 @@ class Handler(BaseHTTPRequestHandler):
                     page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/tong-quan":
-                return self.serve_sales_dashboard()
+                self.send(200, open(PAGE_FILE["tong_quan.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/dashboard-kinh-doanh":
                 self.send(200, open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/dashboard-khach-hang":

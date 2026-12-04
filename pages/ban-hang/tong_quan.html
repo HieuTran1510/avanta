@@ -122,72 +122,38 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi .v { font-size: 19px; } .kpi .ic { display: none; }
   .donut-wrap { flex-direction: column; } .hero h1 { font-size: 20px; } .filters select { min-width: 0; width: 100%; } .filters label { flex: 1 1 45%; } }
 
-.app-sidebar{position:fixed;inset:0 auto 0 0;z-index:10000;width:256px;display:flex;flex-direction:column;padding:22px 14px 14px;background:#fff;color:#151922;border-right:1px solid #e7eaf0;box-shadow:6px 0 28px rgba(22,34,54,.045);font-family:"Be Vietnam Pro",system-ui,sans-serif}
-.app-brand{display:flex;align-items:center;gap:11px;padding:2px 10px 24px;color:#151922;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:-.02em}
-.app-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#155ca8;color:#fff;font-size:26px;font-weight:500;line-height:1}
-.app-brand small{display:block;margin-top:3px;color:#8a93a2;font-size:9px;font-weight:600;letter-spacing:.13em}
-.app-nav{display:grid;gap:5px;overflow-x:hidden;overflow-y:auto}
-.app-nav a{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 11px;border-radius:9px;color:#4c5564;text-decoration:none;font-size:13px;font-weight:500;transition:background .16s,color .16s,transform .16s}
-.app-nav a:hover{background:#f2f6fb;color:#155ca8;transform:translateX(2px)}
-.app-nav a.is-active{background:#eaf2fb;color:#155ca8;font-weight:650}
-.app-nav a.is-active::before{position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#155ca8;content:""}
-.app-icon{display:grid;place-items:center;width:20px;flex:0 0 20px;color:#758093;line-height:1}.app-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.app-nav a.is-active .app-icon{color:#155ca8}
-.app-sidebar-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid #edf0f4;color:#9199a6;font-size:9px;font-weight:600;letter-spacing:.1em}
-.app-sidebar-foot span{padding:0 4px;color:#155ca8}
-.app-menu-toggle,.app-backdrop{display:none}
-@media(min-width:761px){body{padding-left:256px!important}.hero{display:none!important}.wrap{margin:0 auto!important;padding-top:24px!important}.layout{margin-top:0!important}.app-sidebar{padding-top:25px}}
-@media(max-width:760px){.app-sidebar{width:min(290px,84vw);transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(15,23,42,.14)}body.app-menu-open .app-sidebar{transform:translateX(0)}.app-menu-toggle{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:10001;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e7eaf0;border-radius:12px;background:#fff;color:#172033;font-size:19px;box-shadow:0 4px 14px rgba(15,23,42,.12)}.app-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.34)}body.app-menu-open .app-backdrop{display:block}.hero{padding-left:62px!important}}
 </style>
-<style id="an-sidebar">
-html body{padding-left:256px!important;background:#f6f7f9}
-html body .app-sidebar{display:flex!important}
-html body .app-menu-toggle,html body .app-backdrop{display:none!important}
-html body .hero{padding-left:0!important}
-@media(max-width:760px){html body{padding-left:0!important}html body .app-sidebar{display:flex!important;transform:translateX(-105%)}html body.app-menu-open .app-sidebar{transform:translateX(0)}html body .app-menu-toggle{display:grid!important}html body .app-backdrop{display:block!important;opacity:0;pointer-events:none}html body.app-menu-open .app-backdrop{opacity:1;pointer-events:auto}}
-.odoo-topbar{position:sticky;top:0;z-index:9900;display:flex;align-items:center;min-height:46px;padding:0 12px;background:transparent;border:0;box-shadow:none}
-.odoo-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid transparent;border-radius:5px;color:#17233b;text-decoration:none;font:700 13px "Be Vietnam Pro",system-ui,sans-serif}
-.odoo-switch:hover{background:#f0ebfb;border-color:#e6dcf8;color:#6547b8}
-.odoo-switch svg{width:17px;height:17px;fill:#155ca8}
+<style>
+/* Dashboard sidebar */
+.dashboard-sidebar{position:fixed;inset:0 auto 0 0;z-index:10000;width:280px;height:100vh;overflow-y:auto;padding:24px 12px;background:#fff;color:#111827;border-right:1px solid #e5e7eb;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.dashboard-sidebar .brand{padding:0 12px 18px;font-size:22px;font-weight:700;letter-spacing:.02em}
+.dashboard-sidebar nav{display:grid;gap:3px}
+.dashboard-sidebar nav>a,.dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;width:100%;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.dashboard-sidebar nav>a.active,.dashboard-sidebar nav>a:hover,.dashboard-sidebar .nav-parent:hover,.dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#e5e7eb;color:#111827}
+.dashboard-sidebar nav>a>svg,.dashboard-sidebar .nav-parent>svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-sidebar .nav-parent .chevron{width:14px;height:14px;margin-left:auto}
+.dashboard-sidebar .nav-group{display:grid;min-width:0}
+.dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}
+.dashboard-sidebar .subnav[hidden]{display:none!important}
+.dashboard-sidebar .subnav a{display:flex;align-items:center;min-height:30px;padding:5px 9px;color:#1f2937;text-decoration:none;font-size:13px}
+.dashboard-sidebar .subnav a:hover{background:#f1f5f9}
+body{padding-left:280px!important}
+@media(max-width:760px){.dashboard-sidebar{display:none}body{padding-left:0!important}}
 </style>
 </head>
 <body>
-<div class="odoo-topbar"><a class="odoo-switch" href="/trang-chu?department=ban-hang" aria-label="Quay l?i danh s?ch module"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="0" y="0" width="4" height="4" rx=".7"/><rect x="7" y="0" width="4" height="4" rx=".7"/><rect x="14" y="0" width="4" height="4" rx=".7"/><rect x="0" y="7" width="4" height="4" rx=".7"/><rect x="7" y="7" width="4" height="4" rx=".7"/><rect x="14" y="7" width="4" height="4" rx=".7"/><rect x="0" y="14" width="4" height="4" rx=".7"/><rect x="7" y="14" width="4" height="4" rx=".7"/><rect x="14" y="14" width="4" height="4" rx=".7"/></svg><span class="odoo-switch-label"></span></a></div><script>document.querySelector(".odoo-switch-label").textContent="T\u1ed5ng quan";</script>
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16.5" y="4" width="4" height="16" rx="1"/><path d="M4 9 9 5l4 2 6-4"/></symbol><symbol id="icon-tender" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 20V5a1.5 1.5 0 0 1 2-1.5Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></symbol><symbol id="icon-price" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M12 11.5c-1.2 0-2 .6-2 1.4s.8 1.2 2 1.5 2 .7 2 1.5-.8 1.4-2 1.4m0-6.2v6.2"/></symbol><symbol id="icon-hospital" viewBox="0 0 24 24"><path d="M4 21V5h16v16M8 5V3h8v2M9 9v3M7.5 10.5h3M16 9h.01M16 13h.01M9 17h6v4"/></symbol><symbol id="icon-award" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5"/><path d="m9 21 3-2 3 2v-4H9z"/></symbol><symbol id="icon-glucose" viewBox="0 0 24 24"><path d="M12 3c2.8 4.1 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3.2-6.9 6-11Z"/><path d="M9 15.5c.7 1.1 1.4 1.5 2.5 1.5"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 5 5M8.5 10.8h4.6M10.8 8.5v4.6"/></symbol><symbol id="icon-tasks" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1.5 1.5L11 8m2 1h4m-10 6 1.5 1.5L11 14m2 1h4"/></symbol><symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.4 13.5 1.1.8-1.1 2-1.3-.4a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-2.3l-.4-1.3a7.8 7.8 0 0 1-1.7 0l-.5 1.3h-2.2l-.2-1.4a7.8 7.8 0 0 1-1.5-.9l-1.3.4-1.1-2 1.1-.8a7.4 7.4 0 0 1 0-1.8l-1.1-.8 1.1-2 1.3.4a7.8 7.8 0 0 1 1.5-.9l.2-1.4h2.3l.4 1.3a7.8 7.8 0 0 1 1.7 0l.5-1.3h2.2l.2 1.4a7.8 7.8 0 0 1 1.5.9l1.3-.4 1.1 2-1.1.8a7.4 7.4 0 0 1 0 1.8Z"/></symbol></defs></svg>
-<aside class="app-sidebar" aria-label="Điều hướng chính">
-  <a class="app-brand" href="/" aria-label="Trang chủ AVANTA"><span class="app-brand-mark">+</span><span>AVANTA<small>PHÒNG BÁN HÀNG</small></span></a>
-  <nav class="app-nav">
-    <a href="/tong-quan" data-route="/tong-quan"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-overview"/></svg></span>Tổng quan</a>
-    <a href="/goi-thau" data-route="/goi-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tender"/></svg></span>Gói thầu</a>
-    <a href="/bao-gia" data-route="/bao-gia"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-price"/></svg></span>Báo giá</a>
-    <a href="/co-so-y-te" data-route="/co-so-y-te"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-hospital"/></svg></span>Cơ sở y tế</a>
-    <a href="/trung-thau" data-route="/trung-thau"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-award"/></svg></span>Kết quả Test</a>
-    <a href="/duong-huyet" data-route="/duong-huyet"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-glucose"/></svg></span>KQ Đường huyết</a>
-    <a href="/index.html" data-route="/index.html"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-search"/></svg></span>Tra cứu thiết bị y tế</a>
-    <a href="/ban-hang/cong-viec" data-route="/ban-hang/cong-viec"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-tasks"/></svg></span>Công việc</a>
-    <a href="/quan-tri" data-route="/quan-tri"><span class="app-icon"><svg aria-hidden="true"><use href="#icon-settings"/></svg></span>Quản trị</a>
-  </nav>
-  <div class="app-sidebar-foot">AVANTA <span>•</span> WORKSPACE</div>
-</aside>
-<button class="app-menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
-<div class="app-backdrop"></div>
-<script>
-(() => {
-  const path = location.pathname.replace(/\/$/, '') || '/';
-  const normalizedPath = path;
-  const links = [...document.querySelectorAll('.app-nav a')];
-  const active = links.find(a => a.dataset.route === normalizedPath);
-  if (active) { active.classList.add('is-active'); active.setAttribute('aria-current', 'page'); }
-  const menu = document.querySelector('.app-menu-toggle');
-  const close = () => { document.body.classList.remove('app-menu-open'); menu.setAttribute('aria-expanded', 'false'); };
-  menu.addEventListener('click', () => {
-    const open = document.body.classList.toggle('app-menu-open');
-    menu.setAttribute('aria-expanded', String(open));
-  });
-  document.querySelector('.app-backdrop').addEventListener('click', close);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-})();
-</script>
+<aside class="dashboard-sidebar"><div class="brand">Dashboard</div><nav aria-label="Điều hướng Dashboard">
+<a href="/tong-quan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Tổng quan chung</a>
+<a class="active" href="/dashboard-kinh-doanh#overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Tổng quan kinh doanh</a>
+<div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="customer-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20zM17 5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3.5 4.8V20h-4"/></svg><span>Khách hàng</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="customer-subnav" hidden><a href="/dashboard-khach-hang#customer-info">Thông tin khách hàng</a><a href="/dashboard-khach-hang#targets">Mục tiêu – Thực hiện</a><a href="/dashboard-khach-hang#tenders">Hoạt động thầu</a><a href="/dashboard-khach-hang#worklog">Công việc</a><a href="/dashboard-khach-hang#rating">Đánh giá khách hàng</a></div></div>
+<div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="quotes-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Báo giá</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="quotes-subnav" hidden><a href="/hop-dong-app/muc/bao-gia">Báo giá</a></div></div>
+<div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="contracts-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h6"/></svg><span>Hợp đồng</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="contracts-subnav" hidden><a href="/hop-dong-app/muc/hop-dong">Hợp đồng</a><a href="/hop-dong-app/muc/bao-gia">Báo giá</a><a href="/hop-dong-app/muc/ban-hang">Bán hàng</a><a href="/hop-dong-app/muc/kho-mua-hang">Kho – Mua hàng</a><a href="/hop-dong-app/muc/tro-ly-ai">Trợ lý AI</a><a href="/hop-dong-app/muc/nguoi-dung">Người dùng</a></div></div>
+<a href="/ban-hang/cong-viec"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1.5 1.5L11 8m2 1h4m-10 6 1.5 1.5L11 14m2 1h4"/></svg>Công việc</a>
+<div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="tenders-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6M4 20l8-8M13 5l2-2 6 6-2 2M3 21l4-1-3-3zM8 8l8 8"/></svg><span>Hoạt động ủy quyền thầu</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="tenders-subnav" hidden><a href="/goi-thau">Gói thầu</a><a href="/co-so-y-te">Cơ sở y tế</a><a href="/bao-gia">Báo giá</a><a href="/trung-thau">Kết quả Test</a><a href="/duong-huyet">Kết quả đường huyết</a><a href="/so-sanh">So sánh</a></div></div>
+<a href="/quan-tri"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Quản trị</a>
+<div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="products-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg><span>Sản phẩm</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="products-subnav" hidden><a href="/index.html">Tài liệu</a></div></div>
+</nav></aside>
+<script>(()=>{document.querySelectorAll('.dashboard-sidebar .nav-parent').forEach(button=>button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!open));document.getElementById(button.getAttribute('aria-controls')).hidden=open;}));})();</script>
 <header class="hero"><div class="hero-in"><div class="top">
   <nav class="nav"><a href="/trang-chu">Trang chủ</a></nav>
 </div>
