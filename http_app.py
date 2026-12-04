@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
             markup = markup.replace('href="/dashboard-khach-hang#tenders"', 'href="#tenders"')
             markup = markup.replace('href="/dashboard-khach-hang#worklog"', 'href="#worklog"')
             markup = markup.replace('href="/dashboard-khach-hang#rating"', 'href="#rating"')
-        style = (b'<style>.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;color:#111827}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;text-align:left}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:36px;box-sizing:border-box;padding:8px 9px;color:#1f2937;text-decoration:none;font-size:12px}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}</style>')
+        style = (b'<style>.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;color:#111827}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;text-align:left}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:36px;box-sizing:border-box;padding:8px 9px;color:#1f2937;text-decoration:none;font-size:12px}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}.target-table{table-layout:fixed;width:100%}.target-table th:nth-child(1){width:6%}.target-table th:nth-child(2){width:16%}.target-table th:nth-child(3){width:22%}.target-table th:nth-child(4){width:18%}.target-table th:nth-child(5){width:19%}.target-table th:nth-child(6){width:19%}.target-table th:nth-child(5),.target-table th:nth-child(6){text-align:center!important;text-indent:0!important;padding-left:0!important;padding-right:0!important}.target-table td:nth-child(5),.target-table td:nth-child(6){text-align:center!important}.target-table td.center .actual-badge,.target-table td.center .expectation{display:flex;width:72px;min-width:72px;margin-inline:auto;justify-content:center;text-align:center}</style>')
         page = page.replace(b"</body>", style + markup.encode("utf-8") + b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script></body>')
         return page
 
@@ -362,8 +362,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
             except (OSError, ValueError): pass
-            if action == "dashboard-sheet-link":
-                kind = str(body.get("type", "")); key = {"muc-tieu": "dashboard_muc_tieu", "doanh-so-thuong-hieu": "dashboard_doanh_so_thuong_hieu"}.get(kind)
+            if action == "dashboard-sheet-link" and str(body.get("type", "")) in ("muc-tieu", "doanh-so-thuong-hieu"):
+                kind = str(body.get("type", "")); key = "dashboard_muc_tieu" if kind == "muc-tieu" else "doanh_so"
                 if not key: return self.send(400, {"loi": "Loại Sheet không hợp lệ."})
                 try:
                     parsed = []
@@ -372,16 +372,19 @@ class Handler(BaseHTTPRequestHandler):
                         source = read_google_tab(sid, "", gid.group(1) if gid else "")
                         fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
                         brand = kind == "doanh-so-thuong-hieu"
-                        header = next(i for i, row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thuong hieu" in fold(c) or "brand" in fold(c) for c in row) and any("gia tri" in fold(c) or "doanh so" in fold(c) or "thanh tien" in fold(c) for c in row)))
+                        header = next(i for i, row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thang" in fold(c) for c in row) and any("nam" in fold(c) for c in row) and any("so luong ban" in fold(c) or "so luong" in fold(c) for c in row)))
                         heads = source[header]; col = lambda tests: next(i for i,c in enumerate(heads) if any(t in fold(c) for t in tests)); num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
                         if brand:
-                            a,b,c=col(("thuong hieu","brand")),col(("ma hang","ma sp","sku")),col(("gia tri","doanh so","thanh tien")); parsed=[{"thuong_hieu":str(r[a] if a<len(r) else "").strip(),"ma_hang":str(r[b] if b<len(r) else "").strip(),"gia_tri":num(r[c] if c<len(r) else "")} for r in source[header+1:]]
-                            parsed=[x for x in parsed if x["thuong_hieu"] and x["ma_hang"]]
+                            a,b,c,d=col(("ma hang","ma sp","sku")),col(("thang",)),col(("nam",)),col(("so luong ban","so luong")); amount=next((i for i,v in enumerate(heads) if any(t in fold(v) for t in ("thanh tien","doanh so","gia tri"))),None); maker=next((i for i,v in enumerate(heads) if any(t in fold(v) for t in ("thuong hieu","brand"))),None); customer=next((i for i,v in enumerate(heads) if any(t in fold(v) for t in ("ten khach hang","khach hang"))),None); parsed=[{"ma_hang":str(r[a] if a<len(r) else "").strip(),"thang":num(r[b] if b<len(r) else ""),"nam":num(r[c] if c<len(r) else ""),"so_luong":num(r[d] if d<len(r) else ""),"gia_tri":num(r[amount] if amount is not None and amount<len(r) else ""),"thuong_hieu":str(r[maker] if maker is not None and maker<len(r) else "").strip(),"khach":str(r[customer] if customer is not None and customer<len(r) else "").strip()} for r in source[header+1:]]
+                            parsed=[x for x in parsed if x["ma_hang"] and x["nam"]]
                         else:
-                            a,b=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); parsed=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[b] if b<len(r) else "")} for r in source[header+1:]]
+                            a,b=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); brand_col=next((i for i,c in enumerate(heads) if any(t in fold(c) for t in ("hang san xuat","nha san xuat","thuong hieu","brand","manufacturer"))),None); parsed=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[b] if b<len(r) else ""),"hang_san_xuat":str(r[brand_col] if brand_col is not None and brand_col<len(r) else "").strip()} for r in source[header+1:]]
                             parsed=[x for x in parsed if x["ma"]]
                         if not parsed: raise ValueError("Sheet chưa có dòng dữ liệu hợp lệ.")
-                    cfg.update({f"{key}_link":link,f"{key}_rows":parsed,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S") if link else ""})
+                    if kind == "doanh-so-thuong-hieu":
+                        cfg.update(doanh_so_link=link,doanh_so_rows=parsed,doanh_so_luc=time.strftime("%Y-%m-%dT%H:%M:%S") if link else "")
+                    else:
+                        cfg.update({f"{key}_link":link,f"{key}_rows":parsed,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S") if link else ""})
                     for suffix in ("loi",): cfg.pop(f"{key}_{suffix}",None)
                 except Exception as e: return self.send(400,{"loi":str(e)})
                 tmp=LOCAL_CONFIG+".tmp"
@@ -396,13 +399,13 @@ class Handler(BaseHTTPRequestHandler):
                     gid = re.search(r"[?#&]gid=(\d+)", link)
                     source = read_google_tab(sid, "", gid.group(1) if gid else "")
                     fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
-                    h = next(i for i, row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
-                    heads = source[h]; col = lambda terms: next(i for i, c in enumerate(heads) if any(t in fold(c) for t in terms))
-                    a, d, m = col(("khach hang", "ten khach")), col(("doanh so", "gia tri")), col(("muc tieu",))
+                    h = next(i for i, row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and any("thang" in fold(c) for c in row) and any("nam" in fold(c) for c in row) and any("so luong ban" in fold(c) or "so luong" in fold(c) for c in row))
+                    heads = source[h]; col = lambda terms: next(i for i, c in enumerate(heads) if any(t in fold(c) for t in terms)); opt = lambda terms: next((i for i,c in enumerate(heads) if any(t in fold(c) for t in terms)), None)
+                    code, month, year, qty, customer = col(("ma hang", "ma sp", "sku")), col(("thang",)), col(("nam",)), col(("so luong ban", "so luong")), opt(("ten khach hang", "khach hang")); amount, brand = opt(("thanh tien", "doanh so", "gia tri")), opt(("thuong hieu", "brand"))
                     num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
-                    rows = [{"khach": str(r[a] if a < len(r) else "").strip(), "doanh_so": num(r[d] if d < len(r) else ""), "muc_tieu": num(r[m] if m < len(r) else "")} for r in source[h+1:]]
-                    rows = [r for r in rows if r["khach"] and not fold(r["khach"]).startswith("tong")]
-                    if not rows: raise ValueError("Sheet chưa có dòng doanh số hợp lệ.")
+                    rows = [{"ma_hang": str(r[code] if code < len(r) else "").strip(), "thang": num(r[month] if month < len(r) else ""), "nam": num(r[year] if year < len(r) else ""), "so_luong": num(r[qty] if qty < len(r) else ""), "gia_tri": num(r[amount] if amount is not None and amount < len(r) else ""), "thuong_hieu": str(r[brand] if brand is not None and brand < len(r) else "").strip(), "khach": str(r[customer] if customer is not None and customer < len(r) else "").strip()} for r in source[h+1:]]
+                    rows = [r for r in rows if r["ma_hang"] and r["nam"] and not fold(r["ma_hang"]).startswith("tong")]
+                    if not rows: raise ValueError('Sheet chưa có giao dịch hợp lệ gồm "Mã hàng", "Tháng", "Năm", "Số lượng bán".')
                     cfg.update(doanh_so_link=link, doanh_so_rows=rows, doanh_so_luc=time.strftime("%Y-%m-%dT%H:%M:%S")); cfg.pop("doanh_so_loi", None)
                 except Exception as e: return self.send(400, {"loi": "Không đọc được Sheet doanh số: " + str(e)})
             tmp = LOCAL_CONFIG + ".tmp"
@@ -479,7 +482,21 @@ class Handler(BaseHTTPRequestHandler):
                     gid = re.search(r"[?#&]gid=(\d+)", cfg["doanh_so_link"])
                     source = read_google_tab(sid, "", gid.group(1) if gid else "")
                     fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
-                    h = next(i for i, row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
+                    h = next((i for i,row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and any("thang" in fold(c) for c in row) and any("nam" in fold(c) for c in row) and any("so luong ban" in fold(c) or "so luong" in fold(c) for c in row)), -1)
+                    if h >= 0:
+                        heads=source[h]; col=lambda ts:next(i for i,c in enumerate(heads) if any(t in fold(c) for t in ts)); opt=lambda ts:next((i for i,c in enumerate(heads) if any(t in fold(c) for t in ts)),None); num=lambda x:re.sub(r"[^\d,.-]","",str(x or "")).strip()
+                        code,month,year,qty=col(("ma hang","ma sp","sku")),col(("thang",)),col(("nam",)),col(("so luong ban","so luong")); customer=opt(("ten khach hang","khach hang")); amount=opt(("thanh tien","doanh so","gia tri")); brand=opt(("thuong hieu","brand"))
+                        rows=[{"ma_hang":str(r[code] if code<len(r) else "").strip(),"thang":num(r[month] if month<len(r) else ""),"nam":num(r[year] if year<len(r) else ""),"so_luong":num(r[qty] if qty<len(r) else ""),"gia_tri":num(r[amount] if amount is not None and amount<len(r) else ""),"thuong_hieu":str(r[brand] if brand is not None and brand<len(r) else "").strip(),"khach":str(r[customer] if customer is not None and customer<len(r) else "").strip()} for r in source[h+1:]]
+                        rows=[r for r in rows if r["ma_hang"] and r["nam"] and not fold(r["ma_hang"]).startswith("tong")]
+                        if not rows: raise ValueError('Sheet chưa có giao dịch gồm "Mã hàng", "Tháng", "Năm", "Số lượng bán".')
+                        cfg.update(doanh_so_link=link,doanh_so_rows=rows,doanh_so_luc=time.strftime("%Y-%m-%dT%H:%M:%S")); cfg.pop("doanh_so_loi",None)
+                        tmp=LOCAL_CONFIG+".tmp"
+                        with open(tmp,"w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False)
+                        os.replace(tmp,LOCAL_CONFIG)
+                        return self.send(200,{"ok":True,"so":len(rows)})
+                    h = next(i for i,row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
+                    h = next(i for i,row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
+                    h = next(i for i,row in enumerate(source[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row))
                     heads = source[h]
                     col = lambda tests: next(i for i, c in enumerate(heads) if any(t in fold(c) for t in tests))
                     a, d, m = col(("khach hang", "ten khach")), col(("doanh so", "gia tri")), col(("muc tieu",))
@@ -505,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"link": cfg.get("doanh_so_link", ""), "so": len(cfg.get("doanh_so_rows", [])), "luc": cfg.get("doanh_so_luc", ""), "loi": cfg.get("doanh_so_loi", "")})
             if action == "dashboard-sheet":
                 if current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin được xem cấu hình Sheet dashboard."})
-                kind = urllib.parse.parse_qs(u.query).get("type", [""])[0]; key = {"muc-tieu": "dashboard_muc_tieu", "doanh-so-thuong-hieu": "dashboard_doanh_so_thuong_hieu"}.get(kind)
+                kind = urllib.parse.parse_qs(u.query).get("type", [""])[0]; key = {"muc-tieu": "dashboard_muc_tieu"}.get(kind)
                 if not key: return self.send(400, {"loi": "Loại Sheet không hợp lệ."})
                 values = cfg.get(f"{key}_rows", [])
                 return self.send(200, {"link": cfg.get(f"{key}_link", ""), "so": len(values), "luc": cfg.get(f"{key}_luc", ""), "loi": cfg.get(f"{key}_loi", "")})
@@ -514,27 +531,27 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
             except (OSError, ValueError): pass
-            goals, sales = cfg.get("dashboard_muc_tieu_rows", []), cfg.get("dashboard_doanh_so_thuong_hieu_rows", [])
+            goals, sales = cfg.get("dashboard_muc_tieu_rows", []), cfg.get("doanh_so_rows", [])
             try: stale = time.time() - os.path.getmtime(LOCAL_CONFIG) > 900
             except OSError: stale = True
             if stale:
-                for kind, key in (("muc-tieu", "dashboard_muc_tieu"), ("doanh-so-thuong-hieu", "dashboard_doanh_so_thuong_hieu")):
+                for kind, key in (("muc-tieu", "dashboard_muc_tieu"), ("doanh-so", "doanh_so")):
                     link = cfg.get(f"{key}_link", "")
                     if not link: continue
                     try:
                         sid=re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)",link).group(1); gid=re.search(r"[?#&]gid=(\d+)",link); source=read_google_tab(sid,"",gid.group(1) if gid else "")
-                        fold=lambda x:"".join(c for c in unicodedata.normalize("NFD",str(x).casefold().replace("đ","d")) if unicodedata.category(c)!="Mn").strip(); brand=kind=="doanh-so-thuong-hieu"
-                        h=next(i for i,row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thuong hieu" in fold(c) or "brand" in fold(c) for c in row) and any("gia tri" in fold(c) or "doanh so" in fold(c) or "thanh tien" in fold(c) for c in row)))
+                        fold=lambda x:"".join(c for c in unicodedata.normalize("NFD",str(x).casefold().replace("đ","d")) if unicodedata.category(c)!="Mn").strip(); brand=kind=="doanh-so"
+                        h=next(i for i,row in enumerate(source[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thang" in fold(c) for c in row) and any("nam" in fold(c) for c in row) and any("so luong ban" in fold(c) or "so luong" in fold(c) for c in row)))
                         heads=source[h]; col=lambda terms:next(i for i,c in enumerate(heads) if any(t in fold(c) for t in terms)); num=lambda x:re.sub(r"[^\d,.-]","",str(x or "")).strip()
                         if brand:
-                            a,b,c=col(("thuong hieu","brand")),col(("ma hang","ma sp","sku")),col(("gia tri","doanh so","thanh tien")); rows=[{"thuong_hieu":str(r[a] if a<len(r) else "").strip(),"ma_hang":str(r[b] if b<len(r) else "").strip(),"gia_tri":num(r[c] if c<len(r) else "")} for r in source[h+1:]]; rows=[x for x in rows if x["thuong_hieu"] and x["ma_hang"]]
+                            a,b,c,d=col(("ma hang","ma sp","sku")),col(("thang",)),col(("nam",)),col(("so luong ban","so luong")); amount=next((i for i,v in enumerate(heads) if any(t in fold(v) for t in ("thanh tien","doanh so","gia tri"))),None); maker=next((i for i,v in enumerate(heads) if any(t in fold(v) for t in ("thuong hieu","brand"))),None); customer=next((i for i,v in enumerate(heads) if any(t in fold(v) for t in ("ten khach hang","khach hang"))),None); rows=[{"ma_hang":str(r[a] if a<len(r) else "").strip(),"thang":num(r[b] if b<len(r) else ""),"nam":num(r[c] if c<len(r) else ""),"so_luong":num(r[d] if d<len(r) else ""),"gia_tri":num(r[amount] if amount is not None and amount<len(r) else ""),"thuong_hieu":str(r[maker] if maker is not None and maker<len(r) else "").strip(),"khach":str(r[customer] if customer is not None and customer<len(r) else "").strip()} for r in source[h+1:]]; rows=[x for x in rows if x["ma_hang"] and x["nam"]]
                         else:
-                            a,b=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); rows=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[b] if b<len(r) else "")} for r in source[h+1:]]; rows=[x for x in rows if x["ma"]]
+                            a,b=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); brand_col=next((i for i,c in enumerate(heads) if any(t in fold(c) for t in ("hang san xuat","nha san xuat","thuong hieu","brand","manufacturer"))),None); rows=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[b] if b<len(r) else ""),"hang_san_xuat":str(r[brand_col] if brand_col is not None and brand_col<len(r) else "").strip()} for r in source[h+1:]]; rows=[x for x in rows if x["ma"]]
                         cfg.update({f"{key}_rows":rows,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S")}); cfg.pop(f"{key}_loi",None)
                     except Exception as e: cfg[f"{key}_loi"]=str(e)
                 with open(LOCAL_CONFIG+".tmp","w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False)
                 os.replace(LOCAL_CONFIG+".tmp",LOCAL_CONFIG)
-            return self.send(200, {"muc-tieu": cfg.get("dashboard_muc_tieu_rows", goals), "doanh-so-thuong-hieu": cfg.get("dashboard_doanh_so_thuong_hieu_rows", sales)})
+            return self.send(200, {"muc-tieu": cfg.get("dashboard_muc_tieu_rows", goals), "doanh-so-thuong-hieu": sales})
         if action == "doanh-so" and self.command == "GET":
             if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
             cfg = {}
@@ -772,8 +789,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
             except (OSError, ValueError): pass
-            if action == "dashboard-sheet-link":
-                kind = str(b.get("type", "")); key = {"muc-tieu": "dashboard_muc_tieu", "doanh-so-thuong-hieu": "dashboard_doanh_so_thuong_hieu"}.get(kind)
+            if action == "dashboard-sheet-link" and str(b.get("type", "")) in ("muc-tieu", "doanh-so-thuong-hieu"):
+                kind = str(b.get("type", "")); key = "dashboard_muc_tieu" if kind == "muc-tieu" else "doanh_so" if kind == "doanh-so-thuong-hieu" else None
                 if not key: return self.send(400, {"loi": "Loại Sheet không hợp lệ."})
                 link = str(b.get("link", "")).strip(); parsed = []
                 if link and not re.match(r"^https://docs\.google\.com/spreadsheets/d/[A-Za-z0-9_-]+", link): return self.send(400, {"loi": "Link phải là Google Sheets URL hợp lệ."})
@@ -781,15 +798,18 @@ class Handler(BaseHTTPRequestHandler):
                     if link:
                         sid=re.search(r"/spreadsheets/d/([A-Za-z0-9_-]+)",link).group(1); gid=re.search(r"[?#&]gid=(\d+)",link); src=read_google_tab(sid,"",gid.group(1) if gid else "")
                         fold=lambda x:"".join(c for c in unicodedata.normalize("NFD",str(x).casefold().replace("đ","d")) if unicodedata.category(c)!="Mn").strip(); brand=kind=="doanh-so-thuong-hieu"
-                        h=next(i for i,row in enumerate(src[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thuong hieu" in fold(c) or "brand" in fold(c) for c in row) and any("gia tri" in fold(c) or "doanh so" in fold(c) or "thanh tien" in fold(c) for c in row)))
+                        h=next(i for i,row in enumerate(src[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and (any("muc tieu" in fold(c) or "chi tieu" in fold(c) for c in row) if not brand else any("thang" in fold(c) for c in row) and any("nam" in fold(c) for c in row) and any("so luong ban" in fold(c) or "so luong" in fold(c) for c in row)))
                         heads=src[h]; col=lambda ts:next(i for i,c in enumerate(heads) if any(t in fold(c) for t in ts)); num=lambda x:re.sub(r"[^\d,.-]","",str(x or "")).strip()
                         if brand:
-                            a,d,v=col(("thuong hieu","brand")),col(("ma hang","ma sp","sku")),col(("gia tri","doanh so","thanh tien")); parsed=[{"thuong_hieu":str(r[a] if a<len(r) else "").strip(),"ma_hang":str(r[d] if d<len(r) else "").strip(),"gia_tri":num(r[v] if v<len(r) else "")} for r in src[h+1:]]; parsed=[x for x in parsed if x["thuong_hieu"] and x["ma_hang"]]
+                            a,d,v,m,y,q=col(("ma hang","ma sp","sku")),next(i for i,c in enumerate(heads) if "thang" in fold(c)),next(i for i,c in enumerate(heads) if "nam" in fold(c)),col(("so luong ban","so luong")),next((i for i,c in enumerate(heads) if any(t in fold(c) for t in ("thanh tien","doanh so","gia tri"))),None),next((i for i,c in enumerate(heads) if any(t in fold(c) for t in ("thuong hieu","brand"))),None); customer=next((i for i,c in enumerate(heads) if any(t in fold(c) for t in ("ten khach hang","khach hang"))),None); parsed=[{"ma_hang":str(r[a] if a<len(r) else "").strip(),"thang":num(r[d] if d<len(r) else ""),"nam":num(r[v] if v<len(r) else ""),"so_luong":num(r[q] if q<len(r) else ""),"gia_tri":num(r[y] if y is not None and y<len(r) else ""),"thuong_hieu":str(r[m] if m is not None and m<len(r) else "").strip(),"khach":str(r[customer] if customer is not None and customer<len(r) else "").strip()} for r in src[h+1:]]; parsed=[x for x in parsed if x["ma_hang"] and x["nam"]]
                         else:
                             a,v=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); parsed=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[v] if v<len(r) else "")} for r in src[h+1:]]; parsed=[x for x in parsed if x["ma"]]
                         if not parsed: raise ValueError("Sheet chưa có dòng dữ liệu hợp lệ.")
                 except Exception as e: return self.send(400,{"loi":str(e)})
-                cfg.update({f"{key}_link":link,f"{key}_rows":parsed,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S") if link else ""}); cfg.pop(f"{key}_loi",None)
+                if kind == "doanh-so-thuong-hieu":
+                    cfg.update(doanh_so_link=link,doanh_so_rows=parsed,doanh_so_luc=time.strftime("%Y-%m-%dT%H:%M:%S") if link else ""); cfg.pop("doanh_so_loi",None)
+                else:
+                    cfg.update({f"{key}_link":link,f"{key}_rows":parsed,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S") if link else ""}); cfg.pop(f"{key}_loi",None)
                 with open(LOCAL_CONFIG+".tmp","w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False)
                 os.replace(LOCAL_CONFIG+".tmp",LOCAL_CONFIG)
                 return self.send(200,{"ok":True,"so":len(parsed)})
@@ -802,14 +822,13 @@ class Handler(BaseHTTPRequestHandler):
                     gid = re.search(r"[?#&]gid=(\d+)", link)
                     rows = read_google_tab(sid, "", gid.group(1) if gid else "")
                     fold = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x).casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").strip()
-                    header = next((i for i, row in enumerate(rows[:30]) if any("khach hang" in fold(c) or "ten khach" in fold(c) for c in row) and any("doanh so" in fold(c) or "gia tri" in fold(c) for c in row) and any("muc tieu" in fold(c) for c in row)), -1)
-                    if header < 0: raise ValueError('Không tìm thấy dòng tiêu đề gồm "Khách hàng", "Doanh số" và "Mục tiêu".')
+                    header = next((i for i,row in enumerate(rows[:30]) if any("ma hang" in fold(c) or "ma sp" in fold(c) or "sku" in fold(c) for c in row) and any("thang" in fold(c) for c in row) and any("nam" in fold(c) for c in row) and any("so luong ban" in fold(c) or "so luong" in fold(c) for c in row)), -1)
+                    if header < 0: raise ValueError('Không tìm thấy tiêu đề giao dịch gồm "Mã hàng", "Tháng", "Năm", "Số lượng bán".')
                     cols = rows[header]
-                    index = lambda tests: next(i for i, c in enumerate(cols) if any(t in fold(c) for t in tests))
-                    ci, vi, mi = index(("khach hang", "ten khach")), index(("doanh so", "gia tri")), index(("muc tieu",))
-                    clean_num = lambda x: re.sub(r"[^\d,.-]", "", str(x or "")).strip()
-                    parsed = [{"khach": str(r[ci] if ci < len(r) else "").strip(), "doanh_so": clean_num(r[vi] if vi < len(r) else ""), "muc_tieu": clean_num(r[mi] if mi < len(r) else "")} for r in rows[header + 1:]]
-                    parsed = [r for r in parsed if r["khach"] and not fold(r["khach"]).startswith("tong")]
+                    index=lambda ts:next(i for i,c in enumerate(cols) if any(t in fold(c) for t in ts)); opt=lambda ts:next((i for i,c in enumerate(cols) if any(t in fold(c) for t in ts)),None); clean_num=lambda x:re.sub(r"[^\d,.-]","",str(x or "")).strip()
+                    ci,mi,yi,qi=index(("ma hang","ma sp","sku")),index(("thang",)),index(("nam",)),index(("so luong ban","so luong")); customer=opt(("ten khach hang","khach hang")); amount=opt(("thanh tien","doanh so","gia tri")); brand=opt(("thuong hieu","brand"))
+                    parsed=[{"ma_hang":str(r[ci] if ci<len(r) else "").strip(),"thang":clean_num(r[mi] if mi<len(r) else ""),"nam":clean_num(r[yi] if yi<len(r) else ""),"so_luong":clean_num(r[qi] if qi<len(r) else ""),"gia_tri":clean_num(r[amount] if amount is not None and amount<len(r) else ""),"thuong_hieu":str(r[brand] if brand is not None and brand<len(r) else "").strip(),"khach":str(r[customer] if customer is not None and customer<len(r) else "").strip()} for r in rows[header+1:]]
+                    parsed=[r for r in parsed if r["ma_hang"] and r["nam"] and not fold(r["ma_hang"]).startswith("tong")]
                     if not parsed: raise ValueError("Sheet chưa có dòng doanh số hợp lệ.")
                     cfg[key] = link; cfg["doanh_so_rows"] = parsed; cfg["doanh_so_luc"] = time.strftime("%Y-%m-%dT%H:%M:%S"); cfg.pop("doanh_so_loi", None); count = len(parsed)
                 except Exception as e: return self.send(400, {"loi": "Không đọc được Sheet doanh số: " + str(e)})
