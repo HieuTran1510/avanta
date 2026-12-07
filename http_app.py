@@ -348,11 +348,9 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"ok": True, "tai_khoan": found}, ensure_ascii=True).encode()); return
         if action == "dang-xuat" and self.command == "POST":
             self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Set-Cookie", "mc_local=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"); self.end_headers(); self.wfile.write(b'{"ok":true}'); return
-        if action in ("link-doanh-so", "link-phan-cong", "link-khach-nv", "link-bang-gia", "dashboard-sheet-link") and self.command == "POST":
+        if action in ("link-doanh-so", "dashboard-sheet-link") and self.command == "POST":
             if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
             if current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin mới được thao tác."})
-            if action not in ("link-doanh-so", "dashboard-sheet-link"):
-                return self.local_auth(u, p)
             try: body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
             except (ValueError, TypeError): body = {}
             link = str(body.get("link", "")).strip()
@@ -532,6 +530,11 @@ class Handler(BaseHTTPRequestHandler):
                 with open(LOCAL_CONFIG, encoding="utf-8") as f: cfg = json.load(f)
             except (OSError, ValueError): pass
             goals, sales = cfg.get("dashboard_muc_tieu_rows", []), cfg.get("doanh_so_rows", [])
+            code_key = lambda value: re.sub(r"[^a-z0-9]", "", str(value or "").casefold())
+            goal_by_code = {code_key(x.get("ma")): str(x.get("hang_san_xuat", "")).strip() for x in goals if code_key(x.get("ma")) and x.get("hang_san_xuat")}
+            for sale in sales:
+                if not str(sale.get("thuong_hieu", "")).strip():
+                    sale["thuong_hieu"] = goal_by_code.get(code_key(sale.get("ma_hang")), "")
             try: stale = time.time() - os.path.getmtime(LOCAL_CONFIG) > 900
             except OSError: stale = True
             if stale:
@@ -548,10 +551,10 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             a,b=col(("ma hang","ma sp","sku")),col(("muc tieu","chi tieu")); brand_col=next((i for i,c in enumerate(heads) if any(t in fold(c) for t in ("hang san xuat","nha san xuat","thuong hieu","brand","manufacturer"))),None); rows=[{"ma":str(r[a] if a<len(r) else "").strip(),"muc_tieu":num(r[b] if b<len(r) else ""),"hang_san_xuat":str(r[brand_col] if brand_col is not None and brand_col<len(r) else "").strip()} for r in source[h+1:]]; rows=[x for x in rows if x["ma"]]
                         if brand:
-                            goal_by_code = {str(x.get("ma", "")).strip().casefold(): str(x.get("hang_san_xuat", "")).strip() for x in goals if x.get("ma") and x.get("hang_san_xuat")}
+                            goal_by_code = {code_key(x.get("ma")): str(x.get("hang_san_xuat", "")).strip() for x in goals if code_key(x.get("ma")) and x.get("hang_san_xuat")}
                             for sale in rows:
                                 if not sale["thuong_hieu"]:
-                                    sale["thuong_hieu"] = goal_by_code.get(sale["ma_hang"].casefold(), "")
+                                    sale["thuong_hieu"] = goal_by_code.get(code_key(sale["ma_hang"]), "")
                         cfg.update({f"{key}_rows":rows,f"{key}_luc":time.strftime("%Y-%m-%dT%H:%M:%S")}); cfg.pop(f"{key}_loi",None)
                     except Exception as e: cfg[f"{key}_loi"]=str(e)
                 with open(LOCAL_CONFIG+".tmp","w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False)
@@ -855,7 +858,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not gid: raise ValueError("URL cần chứa gid của tab Google Sheet.")
                     url = f"https://docs.google.com/spreadsheets/d/{sid}/export?format=csv&gid={gid.group(1)}"
                     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                    with urllib.request.urlopen(req, timeout=25, context=v.SSL_CTX) as r: text = r.read().decode("utf-8-sig")
+                    with urllib.request.urlopen(req, timeout=25) as r: text = r.read().decode("utf-8-sig")
                     if text.lstrip().startswith("<"): raise ValueError("Google trả trang HTML; kiểm tra quyền xem bằng link.")
                     rows = list(csv.reader(text.splitlines()))
                     def norm(s):
