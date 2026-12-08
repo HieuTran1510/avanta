@@ -14,37 +14,6 @@ from local_data import (read_google_tab, local_user, build_local_sales_work, crm
 from vimda_service import (fetch, detail, search, latest, run_update, index_info)
 
 
-def _fold_name(x):
-    """Chuẩn hoá tên để so khớp giữa các Sheet: bỏ dấu, hoa/thường, dấu câu."""
-    s = unicodedata.normalize("NFD", str(x or "").casefold().replace("đ", "d"))
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^a-z0-9]+", " ", s).strip()
-
-
-def _loc_doanh_so(rows, current, khach_nv):
-    """Lọc dòng doanh số theo khách hàng được phân công cho nhân viên đang đăng nhập.
-
-    Trả về (rows, scope) với scope: "all" (admin/quản lý), "mine" (đã lọc theo
-    phân công) hoặc "unassigned" (tài khoản chưa có trong bảng phân công).
-    """
-    role = str((current or {}).get("vai_tro") or "").lower()
-    if not current or role in ("admin", "quan_ly") or current.get("quan_tri"):
-        return rows, "all"
-    names = {_fold_name(current.get(k)) for k in ("ten", "ho_ten", "email", "department") if current.get(k)}
-    tokens = {t for n in names for t in n.split()}
-    allowed = set()
-    for item in khach_nv or []:
-        if not isinstance(item, dict): continue
-        nv = _fold_name(item.get("nv"))
-        if not nv: continue
-        if nv in names or set(nv.split()) <= tokens:
-            allowed.add(_fold_name(item.get("ten")))
-    allowed.discard("")
-    if not allowed:
-        return [], "unassigned"
-    return [r for r in rows if _fold_name(r.get("khach")) in allowed], "mine"
-
-
 def _local_users():
     """Bản local chỉ có danh sách người dùng trong .local_auth.json."""
     d = local_store.load()
@@ -99,54 +68,25 @@ class Handler(BaseHTTPRequestHandler):
         if not sidebar:
             return page
         markup = sidebar.group(0).replace('class="side"', 'class="avanta-dashboard-sidebar"')
-        markup = markup.replace("?from=dashboard", "")
         page_path = urllib.parse.urlparse(self.path).path
-        if page_path == "/dashboard-khach-hang":
-            page = re.sub(rb'<aside class="side">.*?</aside>', b"", page, flags=re.S)
-        markup = markup.replace('<a class="active" href="#overview">', '<a href="#overview">')
         if page_path != "/dashboard-kinh-doanh":
             markup = markup.replace('href="#overview"', 'href="/dashboard-kinh-doanh#overview"')
-        actives = {
-            "/tong-quan": '<a href="/tong-quan">',
-            "/goi-thau": '<a href="/goi-thau">',
-            "/co-so-y-te": '<a href="/co-so-y-te">',
-            "/bao-gia": '<a href="/bao-gia">',
-            "/trung-thau": '<a href="/trung-thau">',
-            "/duong-huyet": '<a href="/duong-huyet">',
-            "/so-sanh": '<a href="/so-sanh">',
-            "/so-sanh-duong-huyet": '<a href="/so-sanh">',
-            "/quan-tri": '<a class="nav-parent" href="/quan-tri">',
-        }
-        target = actives.get(page_path)
-        if target:
-            markup = markup.replace(target, target.replace("<a ", '<a class="active" ', 1), 1)
         group = "customer" if page_path == "/dashboard-khach-hang" else "tender" if page_path in ("/goi-thau", "/bao-gia", "/co-so-y-te", "/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet") else ""
         if group:
             markup = markup.replace(f'id="{group}-subnav" hidden', f'id="{group}-subnav"')
             markup = markup.replace(f'aria-controls="{group}-subnav">', f'aria-controls="{group}-subnav" aria-expanded="true">')
+        markup = markup.replace('href="/goi-thau?from=dashboard"', 'href="/goi-thau?from=dashboard"')
+        markup = markup.replace('href="/co-so-y-te?from=dashboard"', 'href="/co-so-y-te?from=dashboard"')
+        markup = markup.replace('href="/bao-gia?from=dashboard"', 'href="/bao-gia?from=dashboard"')
+        markup = markup.replace('href="/trung-thau?from=dashboard"', 'href="/trung-thau?from=dashboard"')
         if page_path == "/dashboard-khach-hang":
             markup = markup.replace('href="/dashboard-khach-hang#customer-info"', 'href="#customer-info"')
             markup = markup.replace('href="/dashboard-khach-hang#targets"', 'href="#targets"')
             markup = markup.replace('href="/dashboard-khach-hang#tenders"', 'href="#tenders"')
             markup = markup.replace('href="/dashboard-khach-hang#worklog"', 'href="#worklog"')
             markup = markup.replace('href="/dashboard-khach-hang#rating"', 'href="#rating"')
-        style = (b'<style>@view-transition{navigation:auto}html{scrollbar-gutter:stable}html body{padding-left:280px!important}.dashboard-sidebar{display:none!important}.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;letter-spacing:.02em;color:#111827}.avanta-dashboard-sidebar .brand img{display:block;width:86%;height:auto;margin:0 auto}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;font-size:14px;text-align:left}.avanta-dashboard-sidebar nav>a{height:42px;min-height:42px}.avanta-dashboard-sidebar .nav-parent{min-height:38px}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{width:14px;height:14px;margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:30px;min-height:30px;box-sizing:border-box;padding:5px 9px;color:#1f2937;text-decoration:none;font-size:13px}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827}@media(max-width:1100px){.avanta-dashboard-sidebar{padding-inline:9px}}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}.target-table{table-layout:fixed;width:100%}.target-table th:nth-child(1){width:6%}.target-table th:nth-child(2){width:16%}.target-table th:nth-child(3){width:22%}.target-table th:nth-child(4){width:18%}.target-table th:nth-child(5){width:19%}.target-table th:nth-child(6){width:19%}.target-table th:nth-child(5),.target-table th:nth-child(6){text-align:center!important;text-indent:0!important;padding-left:0!important;padding-right:0!important}.target-table td:nth-child(5),.target-table td:nth-child(6){text-align:center!important}.target-table td.center .actual-badge{display:flex;width:72px;min-width:72px;margin-inline:auto;justify-content:center;text-align:center}.target-table td.center .expectation{display:block;position:relative;width:176px;max-width:100%;height:23px;margin-inline:auto;overflow:hidden;border-radius:999px;background:#e8edf4;color:#16478f;font-size:10px;font-weight:600;line-height:23px;text-align:center;white-space:nowrap}.target-table td.center .expectation::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--progress,0%);border-radius:inherit;background:#fecaca}.target-table td.center .expectation.progress::before{background:#bfdbfe}.target-table td.center .expectation.complete::before{background:#a7f3d0}.target-table td.center .expectation span{position:relative;z-index:1}.target-toggle{display:block;margin-left:auto;padding:5px 11px;border:1px solid #ffffff88;border-radius:7px;background:#fff;color:#1268bd;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.target-toggle[hidden]{display:none}</style>')
-        if page_path == "/dashboard-khach-hang":
-            style = style.replace(b"<style>", b"<style>.app{grid-template-columns:minmax(0,1fr)!important}", 1)
-        # Nạp sẵn CSS + sidebar ngay khi bắt đầu parse để không bị nháy/giật khi chuyển trang.
-        hints = (
-            b'<link rel="preload" as="image" href="/static/avanta.png">'
-            b'<link rel="prefetch" href="/dashboard-kinh-doanh">'
-            b'<link rel="prefetch" href="/tong-quan">'
-            b'<script type="speculationrules">{"prerender":[{"source":"list","urls":["/tong-quan","/dashboard-kinh-doanh"],"eagerness":"moderate"}]}</script>'
-        )
-        head = style + hints
-        if b"</head>" in page:
-            page = page.replace(b"</head>", head + b"</head>", 1)
-        else:
-            page = head + page
-        page = re.sub(rb'(<body[^>]*>)', lambda m: m.group(1) + markup.encode("utf-8"), page, count=1)
-        page = page.replace(b"</body>", b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const g=b.closest(".nav-group"),m=g&&g.querySelector(".subnav"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));if(m)m.hidden=!o}));</script></body>')
+        style = (b'<style>.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;color:#111827}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;text-align:left}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:36px;box-sizing:border-box;padding:8px 9px;color:#1f2937;text-decoration:none;font-size:12px}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}.target-table{table-layout:fixed;width:100%}.target-table th:nth-child(1){width:6%}.target-table th:nth-child(2){width:16%}.target-table th:nth-child(3){width:22%}.target-table th:nth-child(4){width:18%}.target-table th:nth-child(5){width:19%}.target-table th:nth-child(6){width:19%}.target-table th:nth-child(5),.target-table th:nth-child(6){text-align:center!important;text-indent:0!important;padding-left:0!important;padding-right:0!important}.target-table td:nth-child(5),.target-table td:nth-child(6){text-align:center!important}.target-table td.center .actual-badge{display:flex;width:72px;min-width:72px;margin-inline:auto;justify-content:center;text-align:center}.target-table td.center .expectation{display:block;position:relative;width:176px;max-width:100%;height:23px;margin-inline:auto;overflow:hidden;border-radius:999px;background:#e8edf4;color:#16478f;font-size:10px;font-weight:600;line-height:23px;text-align:center;white-space:nowrap}.target-table td.center .expectation::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--progress,0%);border-radius:inherit;background:#fecaca}.target-table td.center .expectation.progress::before{background:#bfdbfe}.target-table td.center .expectation.complete::before{background:#a7f3d0}.target-table td.center .expectation span{position:relative;z-index:1}.target-toggle{display:block;margin-left:auto;padding:5px 11px;border:1px solid #ffffff88;border-radius:7px;background:#fff;color:#1268bd;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.target-toggle[hidden]{display:none}</style>')
+        page = page.replace(b"</body>", style + markup.encode("utf-8") + b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script></body>')
         return page
 
     def serve_sales_dashboard(self):
@@ -567,7 +507,42 @@ class Handler(BaseHTTPRequestHandler):
                     os.replace(tmp, LOCAL_CONFIG)
                 except Exception as e:
                     cfg["doanh_so_loi"] = str(e)
+            if current.get("vai_tro") not in ("admin", "quan_ly") and not current.get("quan_tri"):
+                norm_k = lambda s: " ".join("".join(c for c in unicodedata.normalize("NFD", str(s or "").casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").split())
+                me = norm_k(current.get("ten") or current.get("ho_ten") or "")
+                allowed = {norm_k(x.get("khach")) for x in local_store.load().get("khach_nv", []) if isinstance(x, dict) and me and me in [p.strip() for p in norm_k(x.get("nv")).split(",")]}
+                rows = [r for r in rows if norm_k(r.get("khach")) in allowed]
             return self.send(200, {"rows": rows, "loi": cfg.get("doanh_so_loi", "")})
+        if action == "cong-viec":
+            if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
+            store = local_store.load()
+            items = list(store.get("cong_viec", []))
+            if self.command == "GET":
+                norm_k = lambda s: " ".join("".join(c for c in unicodedata.normalize("NFD", str(s or "").casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").split())
+                me = norm_k(current.get("ten") or current.get("ho_ten") or "")
+                is_mgr = current.get("vai_tro") in ("admin", "quan_ly") or current.get("quan_tri")
+                khach_set = {str(x.get("khach", "")).strip() for x in store.get("khach_nv", []) if isinstance(x, dict) and str(x.get("khach", "")).strip() and (is_mgr or (me and me in [p.strip() for p in norm_k(x.get("nv")).split(",")]))}
+                if is_mgr and not khach_set:
+                    try:
+                        with open(LOCAL_CONFIG, encoding="utf-8") as f:
+                            khach_set = {str(r.get("khach", "")).strip() for r in json.load(f).get("doanh_so_rows", []) if isinstance(r, dict) and str(r.get("khach", "")).strip()}
+                    except (OSError, ValueError): pass
+                khach_list = sorted(khach_set)
+                return self.send(200, {"rows": items, "khach_list": khach_list})
+            b = self.read_json()
+            if self.command == "POST":
+                wid = str(b.get("id") or "").strip() or f"cv_{int(time.time()*1000)}"
+                rec = {"id": wid, "ngay": str(b.get("ngay") or time.strftime("%Y-%m-%d")), "khach_hang": str(b.get("khach_hang") or "").strip(), "nguoi_lien_he": str(b.get("nguoi_lien_he") or "").strip(), "chuc_vu": str(b.get("chuc_vu") or "").strip(), "hinh_thuc": str(b.get("hinh_thuc") or "Trực tiếp"), "nhom": str(b.get("nhom") or "Sản phẩm"), "loai_ma": str(b.get("loai_ma") or "XLHTK"), "ma_cv": str(b.get("ma_cv") or "").strip(), "noi_dung": str(b.get("noi_dung") or "").strip(), "trang_thai": str(b.get("trang_thai") or "Chưa thực hiện"), "ket_qua": str(b.get("ket_qua") or "Chờ xác nhận"), "ghi_chu": str(b.get("ghi_chu") or "").strip(), "tai_lieu": str(b.get("tai_lieu") or "").strip(), "nguoi_tao": current.get("ten") or current.get("email") or ""}
+                idx = next((i for i, x in enumerate(items) if x.get("id") == wid), -1)
+                if idx >= 0: items[idx] = rec
+                else: items.insert(0, rec)
+                store["cong_viec"] = items; local_store.save(store)
+                return self.send(200, {"ok": True, "row": rec})
+            if self.command == "DELETE":
+                wid = str(b.get("id") or "").strip()
+                store["cong_viec"] = [x for x in items if x.get("id") != wid]
+                local_store.save(store)
+                return self.send(200, {"ok": True})
         if action in ("doanh-so-sheet", "doanh-so", "dashboard-sheet") and self.command == "GET":
             if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})
             if action == "doanh-so-sheet" and current.get("vai_tro") != "admin" and not current.get("quan_tri"): return self.send(403, {"loi": "Chỉ admin được xem cấu hình Sheet doanh số."})
@@ -643,9 +618,7 @@ class Handler(BaseHTTPRequestHandler):
                     with open(LOCAL_CONFIG + ".tmp", "w", encoding="utf-8") as f: json.dump(cfg, f, ensure_ascii=False)
                     os.replace(LOCAL_CONFIG + ".tmp", LOCAL_CONFIG)
                 except Exception as e: cfg["doanh_so_loi"] = str(e)
-            rows = cfg.get("doanh_so_rows", [])
-            rows, scope = _loc_doanh_so(rows, current, local_store.load().get("khach_nv", []))
-            return self.send(200, {"rows": rows, "loi": cfg.get("doanh_so_loi", ""), "scope": scope})
+            return self.send(200, {"rows": cfg.get("doanh_so_rows", []), "loi": cfg.get("doanh_so_loi", "")})
         if action == "cong-viec-luu" and self.command == "POST":
             try: body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
             except (ValueError, TypeError): body = {}
@@ -1044,13 +1017,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(asset_path, "rb").read(), mime)
             elif u.path == "/goi-thau":
                 page = open(PAGE_FILE["goi_thau.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/tong-quan":
-                page = open(PAGE_FILE["tong_quan.html"], "rb").read()
-                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
+                self.send(200, open(PAGE_FILE["tong_quan.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/dashboard-kinh-doanh":
                 self.send(200, open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read(), "text/html; charset=utf-8")
+            elif u.path in ("/cong-viec", "/ban-hang/cong-viec"):
+                self.send(200, open(os.path.join(HERE, "pages", "ban-hang", "cong_viec.html"), "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/dashboard-khach-hang":
                 page = open(PAGE_FILE["dashboard_khach_hang.html"], "rb").read()
                 page = self.hide_sales_sidebar(page)
@@ -1077,7 +1052,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.serve_css_frontend(u.path)
             elif u.path == "/quan-tri":
                 page = open(PAGE_FILE["quan_tri.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/goi-thau":
                 path = os.path.join(HERE, "data", "goi_thau.json")
@@ -1086,7 +1062,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/bao-gia":
                 page = open(PAGE_FILE["bao_gia.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/bao-gia":
                 path = os.path.join(HERE, "data", "bao_gia.json")
@@ -1095,7 +1072,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/co-so-y-te":
                 page = open(PAGE_FILE["co_so_y_te.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/co-so-y-te":
                 path = os.path.join(HERE, "data", "co_so_y_te.json")
@@ -1104,11 +1082,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/trung-thau":
                 page = open(PAGE_FILE["trung_thau.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path in ("/so-sanh", "/so-sanh-duong-huyet"):
                 page = open(PAGE_FILE["trung_thau.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/trung-thau":
                 path = os.path.join(HERE, "data", "trung_thau.json")
@@ -1117,7 +1097,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/duong-huyet":
                 page = open(PAGE_FILE["trung_thau.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
+                if p.get("from") == "dashboard":
+                    page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/duong-huyet":
                 path = os.path.join(HERE, "data", "duong_huyet.json")
