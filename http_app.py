@@ -61,6 +61,8 @@ class Handler(BaseHTTPRequestHandler):
             pass  # trình duyệt đã đóng/tải lại trang
 
     def hide_sales_sidebar(self, page):
+        # Remove page-local/previously injected sidebars before adding shared navigation.
+        page = re.sub(rb'<aside\b(?=[^>]*class="[^"]*(?:dashboard-sidebar|avanta-dashboard-sidebar|\bside\b)[^"]*")[^>]*>.*?</aside>', b"", page, flags=re.S)
         page = page.replace(b"html body{padding-left:256px!important}", b"html body{padding-left:280px!important}")
         page = page.replace(b"html body .app-sidebar{display:flex!important}", b"html body .app-sidebar{display:none!important}")
         dashboard = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read().decode("utf-8")
@@ -71,6 +73,8 @@ class Handler(BaseHTTPRequestHandler):
         page_path = urllib.parse.urlparse(self.path).path
         if page_path != "/dashboard-kinh-doanh":
             markup = markup.replace('href="#overview"', 'href="/dashboard-kinh-doanh#overview"')
+        if page_path == "/tong-quan":
+            markup = markup.replace('href="/tong-quan"', 'class="active" href="/tong-quan"', 1)
         group = "customer" if page_path == "/dashboard-khach-hang" else "tender" if page_path in ("/goi-thau", "/bao-gia", "/co-so-y-te", "/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet") else ""
         if group:
             markup = markup.replace(f'id="{group}-subnav" hidden', f'id="{group}-subnav"')
@@ -86,7 +90,15 @@ class Handler(BaseHTTPRequestHandler):
             markup = markup.replace('href="/dashboard-khach-hang#worklog"', 'href="#worklog"')
             markup = markup.replace('href="/dashboard-khach-hang#rating"', 'href="#rating"')
         style = (b'<style>.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;color:#111827}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;text-align:left}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:36px;box-sizing:border-box;padding:8px 9px;color:#1f2937;text-decoration:none;font-size:12px}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}.target-table{table-layout:fixed;width:100%}.target-table th:nth-child(1){width:6%}.target-table th:nth-child(2){width:16%}.target-table th:nth-child(3){width:22%}.target-table th:nth-child(4){width:18%}.target-table th:nth-child(5){width:19%}.target-table th:nth-child(6){width:19%}.target-table th:nth-child(5),.target-table th:nth-child(6){text-align:center!important;text-indent:0!important;padding-left:0!important;padding-right:0!important}.target-table td:nth-child(5),.target-table td:nth-child(6){text-align:center!important}.target-table td.center .actual-badge{display:flex;width:72px;min-width:72px;margin-inline:auto;justify-content:center;text-align:center}.target-table td.center .expectation{display:block;position:relative;width:176px;max-width:100%;height:23px;margin-inline:auto;overflow:hidden;border-radius:999px;background:#e8edf4;color:#16478f;font-size:10px;font-weight:600;line-height:23px;text-align:center;white-space:nowrap}.target-table td.center .expectation::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--progress,0%);border-radius:inherit;background:#fecaca}.target-table td.center .expectation.progress::before{background:#bfdbfe}.target-table td.center .expectation.complete::before{background:#a7f3d0}.target-table td.center .expectation span{position:relative;z-index:1}.target-toggle{display:block;margin-left:auto;padding:5px 11px;border:1px solid #ffffff88;border-radius:7px;background:#fff;color:#1268bd;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.target-toggle[hidden]{display:none}</style>')
-        page = page.replace(b"</body>", style + markup.encode("utf-8") + b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script></body>')
+        if b"</head>" in page:
+            page = page.replace(b"</head>", style + b"</head>", 1)
+        else:
+            page = style + page
+        sidebar_script = b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script>'
+        if b"<body>" in page:
+            page = page.replace(b"<body>", b"<body>" + markup.encode("utf-8") + sidebar_script, 1)
+        else:
+            page = markup.encode("utf-8") + sidebar_script + page
         return page
 
     def serve_sales_dashboard(self):
@@ -1021,7 +1033,8 @@ class Handler(BaseHTTPRequestHandler):
                     page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/tong-quan":
-                self.send(200, open(PAGE_FILE["tong_quan.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["tong_quan.html"], "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/dashboard-kinh-doanh":
                 self.send(200, open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path in ("/cong-viec", "/ban-hang/cong-viec"):
