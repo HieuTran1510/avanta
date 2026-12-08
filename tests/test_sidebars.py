@@ -63,7 +63,7 @@ class SidebarsHidden(unittest.TestCase):
         dashboard = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
         self.assertIn('href="/tong-quan"', dashboard)
         self.assertIn('Tổng quan chung</a>', dashboard)
-        self.assertIn('Tổng quan kinh doanh</a>', dashboard)
+        self.assertIn('Tổng quan</a>', dashboard)
         app = read("http_app.py")
         self.assertIn('open(PAGE_FILE["tong_quan.html"], "rb").read()', app)
 
