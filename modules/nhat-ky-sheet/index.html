@@ -249,7 +249,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const api=(fn,...a)=>fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args:a})}).then(async r=>{const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Yêu cầu thất bại');return j.data});
 const msg=e=>String(e&&e.message||e).replace(/^Error:\s*/,'');
 
-let token=true,user=null,dm=null,khach=[],rows=[],editId=null,maTuDong=true,last=null;
+let token=null,user=null,dm=null,khach=[],rows=[],editId=null,maTuDong=true,last=null;
 
 const show=v=>{$('lg').hidden=v!=='login';$('app').hidden=v!=='app';$('loading').hidden=v!=='loading';$('who').hidden=v!=='app'};
 const fail=e=>{if(/phiên|đăng nhập/i.test(msg(e))){show('login');$('lerr').textContent=msg(e)}else toast('Lỗi: '+msg(e))};
@@ -261,7 +261,7 @@ const opts=(id,arr)=>{$(id).innerHTML='<option value="">-</option>'+arr.map(v=>`
 async function load(){
   show('loading');
   try{
-    const d=await api('taiDuLieu',token);
+    const d=await api('taiDuLieu');
     user=d.user;dm=d.dm;khach=d.khach;rows=d.rows;
     $('uten').textContent=user.ten;$('uql').innerHTML=user.ql?`<span class="tag-ql">${esc(user.vaiTro||'Quản lý')}</span>`:'';
     $('btitle').textContent=user.ql?'Sổ nhật ký toàn công ty':'Sổ nhật ký của tôi';
@@ -289,7 +289,7 @@ async function goiY(){
   const n=$('nhom').value;$('ma').placeholder=VD[n]||(n?'Gõ mã hoặc để trống':'Chọn nhóm công việc');
   if(!n){gyData=null;$('mac').innerHTML='';if(maTuDong)$('ma').value='';ruleText();return}
   const my=++gy;
-  try{const g=await api('goiYMa',token,n,$('kh').value,editId||0);if(my!==gy)return;gyData=g;
+  try{const g=await api('goiYMa',n,$('kh').value,editId||0);if(my!==gy)return;gyData=g;
     $('mac').innerHTML=g.cacMa.map(m=>`<option value="${esc(m)}">`).join('');
     if(maTuDong)$('ma').value=g.cungKhach[0]||g.tienTo||'';ruleText()}catch(e){fail(e)}
 }
@@ -326,7 +326,7 @@ $('fm').onsubmit=async e=>{e.preventDefault();
   if(thieu.length){toast('Chưa nhập: '+thieu.map(t=>t[1]).join(', '));const f=$(thieu[0][0]);if(f.disabled)$('nhom').focus();else f.focus();return}
   const d={stt:editId||0,ngay:$('ngay').value};F.forEach(k=>d[k]=$(k).value.trim());
   $('save').disabled=true;$('save').textContent='Đang lưu…';
-  try{const r=await api('luu',token,d);const i=rows.findIndex(x=>x.stt===r.stt);if(i>=0)rows[i]=r;else rows.push(r);
+  try{const r=await api('luu',d);const i=rows.findIndex(x=>x.stt===r.stt);if(i>=0)rows[i]=r;else rows.push(r);
     toast('Đã lưu dòng '+r.stt+(r.ma?' · '+r.ma:''));clear();render()}
   catch(err){fail(err)}finally{$('save').disabled=false;if(editId==null)$('save').textContent='Lưu nhật ký';else $('save').textContent='Cập nhật'}};
 
@@ -335,13 +335,13 @@ let sua=null;
 function edit(stt){sua=stt;render();const x=document.querySelector(`select[data-stt="${stt}"]`);if(x)x.focus()}
 async function luuTT(stt){const tt=document.querySelector(`select[data-stt="${stt}"][data-k="tt"]`).value,kq=document.querySelector(`select[data-stt="${stt}"][data-k="kq"]`).value;
   const b=document.querySelector(`button[data-s="${stt}"]`);if(b){b.disabled=true;b.textContent='Đang lưu…'}
-  try{const r=await api('capNhatTrangThai',token,stt,tt,kq);const i=rows.findIndex(x=>x.stt===stt);if(i>=0)rows[i]=r;sua=null;render();toast('Đã cập nhật dòng '+stt)}
+  try{const r=await api('capNhatTrangThai',stt,tt,kq);const i=rows.findIndex(x=>x.stt===stt);if(i>=0)rows[i]=r;sua=null;render();toast('Đã cập nhật dòng '+stt)}
   catch(e){if(b){b.disabled=false;b.textContent='Lưu'}fail(e)}}
 async function del(stt){const b=document.querySelector(`button[data-d="${stt}"]`);
   if(b&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Chắc chưa?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Xoá'}},3000);return}
-  try{const r=await api('xoa',token,stt);rows=rows.filter(x=>x.stt!==stt);last=r;render();toast('Đã xoá dòng '+stt,true)}catch(e){fail(e)}}
+  try{const r=await api('xoa',stt);rows=rows.filter(x=>x.stt!==stt);last=r;render();toast('Đã xoá dòng '+stt,true)}catch(e){fail(e)}}
 $('undo').onclick=async()=>{if(!last)return;const r=last;last=null;$('undo').hidden=true;
-  try{await api('khoiPhuc',token,r);rows.push(r);render();toast('Đã khôi phục dòng '+r.stt)}catch(e){fail(e)}};
+  try{await api('khoiPhuc',r);rows.push(r);render();toast('Đã khôi phục dòng '+r.stt)}catch(e){fail(e)}};
 
 // ---- sổ
 // lọc tháng: chọn được nhiều tháng; không chọn = mọi tháng
