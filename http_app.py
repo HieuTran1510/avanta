@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def nhatky_sheet_proxy(self):
         """Proxy chỉ chấp nhận function allowlist và phiên AVANTA; bí mật ở server."""
-        if not NHATKY_SCRIPT_URL or not SCRIPT_RE.match(NHATKY_SCRIPT_URL) or not NHATKY_PROXY_SECRET:
+        if not NHATKY_SCRIPT_URL or not SCRIPT_RE.match(NHATKY_SCRIPT_URL):
             return self.send(503, {"ok": False, "error": "Chưa cấu hình kết nối Apps Script cho Nhật ký."})
         origin = self.headers.get("Origin")
         expected_origin = f"{'https' if self.headers.get('X-Forwarded-Proto', '').split(',', 1)[0].strip().lower() == 'https' else 'http'}://{self.headers.get('Host', '')}"
@@ -114,7 +114,14 @@ class Handler(BaseHTTPRequestHandler):
             if not ma_nv:
                 return self.send(403, {"ok": False, "error": "Tài khoản AVANTA chưa được gán Mã nhân viên Nhật ký."})
             # Resolve AVANTA identity server-side; no browser-supplied Apps Script token is trusted.
-            envelope = {"fn": "avantaCall", "args": [NHATKY_PROXY_SECRET, str(ma_nv), fn, args]}
+            # Local testing may call the legacy Apps Script API directly through the
+            # server-side proxy; production must use the authenticated SSO bridge.
+            if LOCAL_ADMIN and HOST == "127.0.0.1" and not NHATKY_PROXY_SECRET:
+                envelope = {"fn": fn, "args": args}
+            else:
+                if not NHATKY_PROXY_SECRET:
+                    return self.send(503, {"ok": False, "error": "Chưa cấu hình secret kết nối Apps Script."})
+                envelope = {"fn": "avantaCall", "args": [NHATKY_PROXY_SECRET, str(ma_nv), fn, args]}
             req = urllib.request.Request(NHATKY_SCRIPT_URL, data=json.dumps(envelope, ensure_ascii=False).encode(),
                                          headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=60, context=v.SSL_CTX) as response:

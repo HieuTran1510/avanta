@@ -13,12 +13,11 @@
 /* Quản lý khách hàng: I danh sách khách (cũ/mới/tiềm năng), II địa bàn + hàng hóa, III mục tiêu/nhật ký/kiến nghị.
    Dữ liệu ở Google Sheet Nhật ký (tab QLKH, DoanhSo, NhatKy, KhachHang) qua API Apps Script khTai/khLuu. Không xoá, chỉ cập nhật + lịch sử. */
 [hidden]{display:none!important}
-:root{color-scheme:light dark;
---bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1a3a);--ink:light-dark(#0b1630,#e8ecf6);
---mute:light-dark(#5a6683,#9aa6c4);--line:light-dark(#d9deea,#22305a);--band:#0b1f4b;--acc:#e0115f;
---field:light-dark(#f7f8fc,#0a1430);--chip:light-dark(#e8ecf7,#1b2852);--sel:light-dark(#fde7ef,#3a1030);
---ok:light-dark(#0f7a4a,#5fd69b);--warn:light-dark(#b45309,#f5b453);--bad:light-dark(#c0262d,#ff7b81)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#eef1f7;--panel:#fff;--ink:#0b1630;
+--mute:#5a6683;--line:#d9deea;--band:#0b1f4b;--acc:#e0115f;
+--field:#f7f8fc;--chip:#e8ecf7;--sel:#fde7ef;
+--ok:#0f7a4a;--warn:#b45309;--bad:#c0262d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 h1,h2,h3{margin:0;line-height:1.15}
@@ -52,9 +51,7 @@ th{background:var(--chip);font-size:13px;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 tr.grp td{background:light-dark(#f3f5fb,#0c1736);font-weight:700;color:var(--band)}
-@media(prefers-color-scheme:dark){tr.grp td{color:#b9c4e4}}
 .gh{display:flex;gap:8px;align-items:baseline;margin:0 0 6px;color:var(--band)}
-@media(prefers-color-scheme:dark){.gh{color:#b9c4e4}}
 .ba table{font-size:13px}.ba th,.ba td{padding:7px 8px}
 .nam{overflow-y:auto;overscroll-behavior:contain}
 .nam thead th{position:sticky;top:0;z-index:1}
