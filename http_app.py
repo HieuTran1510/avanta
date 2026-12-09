@@ -7,8 +7,9 @@ import vimda_scraper as v
 import tra_kq_ai_local
 import contract
 from settings import (LOCAL_ADMIN, LOCAL_EMAIL, LOCAL_PASSWORD, LOCAL_SESSION, LOCAL_CONFIG, HERE, HOST,
-                      CSS_ROOT, CSS_API_PORT, CSS_BACKEND_URL, CSS_API_PREFIXES, PAGE, DETAIL_PREFIX, SCRIPT_RE,
-                      local_store, ticket_store, sales_work_store, crm_store, sales_work_lock, crm_lock,
+                       CSS_ROOT, CSS_API_PORT, CSS_BACKEND_URL, CSS_API_PREFIXES, PAGE, DETAIL_PREFIX, SCRIPT_RE,
+                       NHATKY_SCRIPT_URL, NHATKY_PROXY_SECRET, NHATKY_USER_MAP,
+                       local_store, ticket_store, sales_work_store, crm_store, sales_work_lock, crm_lock,
                       CRM_BANGS, PAGE_FILE)
 from local_data import (read_google_tab, local_user, build_local_sales_work, crm_thuc_hien, normalize_sales_key)
 from vimda_service import (fetch, detail, search, latest, run_update, index_info)
@@ -59,6 +60,70 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass  # trình duyệt đã đóng/tải lại trang
+
+    def nhatky_sheet_proxy(self):
+        """Proxy chỉ chấp nhận function allowlist và phiên AVANTA; bí mật ở server."""
+        if not NHATKY_SCRIPT_URL or not SCRIPT_RE.match(NHATKY_SCRIPT_URL) or not NHATKY_PROXY_SECRET:
+            return self.send(503, {"ok": False, "error": "Chưa cấu hình kết nối Apps Script cho Nhật ký."})
+        origin = self.headers.get("Origin")
+        expected_origin = f"{'https' if self.headers.get('X-Forwarded-Proto', '').split(',', 1)[0].strip().lower() == 'https' else 'http'}://{self.headers.get('Host', '')}"
+        if not origin or origin.rstrip('/') != expected_origin.rstrip('/'):
+            return self.send(403, {"ok": False, "error": "Ngu?n y?u c?u kh?ng h?p l?."})
+        cookie = SimpleCookie(self.headers.get("Cookie", "")).get("mc_local")
+        value = cookie.value if cookie else ""
+        if not value:
+            return self.send(401, {"ok": False, "error": "Phiên AVANTA đã hết. Vui lòng đăng nhập lại."})
+        if not LOCAL_ADMIN:
+            return self.send(503, {"ok": False, "error": "SSO Nhật ký chưa hỗ trợ xác thực AVANTA trên môi trường deploy này."})
+        forwarded_proto = self.headers.get("X-Forwarded-Proto", "").split(",", 1)[0].strip().lower()
+        is_secure = self.headers.get("X-Forwarded-Proto", "").strip() and forwarded_proto == "https"
+        if HOST != "127.0.0.1" and not is_secure:
+            return self.send(503, {"ok": False, "error": "SSO Nhật ký chỉ khả dụng qua HTTPS hoặc localhost."})
+        if LOCAL_ADMIN and HOST == "127.0.0.1" and hmac.compare_digest(value, LOCAL_SESSION):
+            current = {**local_user(), "id": "local-admin", "ten": "Admin Local", "email": LOCAL_EMAIL,
+                       "vai_tro": "admin", "trang_thai": "hoat_dong"}
+        else:
+            current = next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None)
+        if not current:
+            return self.send(401, {"ok": False, "error": "Phiên AVANTA không hợp lệ."})
+        if str(current.get("vai_tro", "")) not in ("admin", "quan_ly", "nhan_vien") and not current.get("quan_tri"):
+            return self.send(403, {"ok": False, "error": "Tài khoản AVANTA không có quyền sử dụng Nhật ký."})
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
+            fn, args = body.get("fn"), body.get("args", [])
+            allowed = {"taiDuLieu", "goiYMa", "luu", "capNhatTrangThai", "xoa", "khoiPhuc",
+                       "ctTai", "ctLuu", "ctDuyet", "ctTraLai", "ctXoa", "ctBaoCao", "khTai", "khLuu"}
+            if fn not in allowed or not isinstance(args, list) or len(args) > 10:
+                return self.send(400, {"ok": False, "error": "Yêu cầu Apps Script không hợp lệ."})
+            limits = {"taiDuLieu": 0, "goiYMa": 3, "luu": 1, "capNhatTrangThai": 3, "xoa": 1,
+                      "khoiPhuc": 1, "ctTai": 0, "ctLuu": 2, "ctDuyet": 1, "ctTraLai": 2,
+                      "ctXoa": 1, "ctBaoCao": 3, "khTai": 0, "khLuu": 6}
+            if len(args) != limits[fn]:
+                return self.send(400, {"ok": False, "error": "Số tham số yêu cầu không hợp lệ."})
+            try:
+                mapping = json.loads(NHATKY_USER_MAP or "{}")
+            except ValueError:
+                return self.send(503, {"ok": False, "error": "Cấu hình ánh xạ người dùng Nhật ký không hợp lệ."})
+            if not isinstance(mapping, dict):
+                return self.send(503, {"ok": False, "error": "Cấu hình ánh xạ người dùng Nhật ký không hợp lệ."})
+            key = str(current.get("id", ""))
+            email = str(current.get("email", "")).strip().lower()
+            ma_nv = mapping.get(key) or mapping.get(email)
+            if not ma_nv and LOCAL_ADMIN and HOST == "127.0.0.1" and value == "1":
+                ma_nv = mapping.get("admin@local.test") or mapping.get("local-admin")
+            if not ma_nv:
+                return self.send(403, {"ok": False, "error": "Tài khoản AVANTA chưa được gán Mã nhân viên Nhật ký."})
+            # Resolve AVANTA identity server-side; no browser-supplied Apps Script token is trusted.
+            envelope = {"fn": "avantaCall", "args": [NHATKY_PROXY_SECRET, str(ma_nv), fn, args]}
+            req = urllib.request.Request(NHATKY_SCRIPT_URL, data=json.dumps(envelope, ensure_ascii=False).encode(),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60, context=v.SSL_CTX) as response:
+                result = json.loads(response.read().decode("utf-8", "replace"))
+            self.send(200 if result.get("ok") else 502, result)
+        except (ValueError, TypeError, urllib.error.URLError) as error:
+            self.send(502, {"ok": False, "error": f"Không kết nối được Apps Script: {error}"})
+        except Exception as error:
+            self.send(502, {"ok": False, "error": f"Lỗi proxy Nhật ký: {error}"})
 
     def hide_sales_sidebar(self, page):
         # Remove page-local/previously injected sidebars before adding shared navigation.
@@ -988,10 +1053,19 @@ class Handler(BaseHTTPRequestHandler):
         p = {k: x[0] for k, x in urllib.parse.parse_qs(u.query).items()}
         if u.path == "/dang-nhap":
             return self.send(200, open(PAGE_FILE["dang_nhap.html"], "rb").read(), "text/html; charset=utf-8")
-        if u.path == "/api/auth" and LOCAL_ADMIN:
-            return self.local_auth(u, p)
         if u.path == "/api/css-context":
             return self.css_context()
+        if u.path == "/api/nhat-ky-sheet":
+            return self.send(405, {"ok": False, "error": "Phương thức không được hỗ trợ."})
+        if u.path == "/api/auth" and p.get("action") == "dang-xuat":
+            self.send_response(302)
+            self.send_header("Set-Cookie", "mc_local=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+            self.send_header("Location", "/dang-nhap")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if u.path == "/api/auth" and LOCAL_ADMIN:
+            return self.local_auth(u, p)
         if self.proxy_css_api():
             return
         if LOCAL_ADMIN and not _signed_in(self.headers) and not u.path.startswith(PUBLIC_PREFIXES):
@@ -1059,6 +1133,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.serve_contract_app(u)
             elif u.path == "/nhat-ky":
                 self.send(200, open(PAGE_FILE["nhat_ky.html"], "rb").read(), "text/html; charset=utf-8")
+            elif u.path in ("/nhat-ky-sheet", "/nhat-ky-sheet/"):
+                self.send(200, open(os.path.join(HERE, "modules", "nhat-ky-sheet", "index.html"), "rb").read(), "text/html; charset=utf-8")
+            elif u.path == "/nhat-ky-sheet/cong-tac/":
+                self.send(200, open(os.path.join(HERE, "modules", "nhat-ky-sheet", "cong-tac", "index.html"), "rb").read(), "text/html; charset=utf-8")
+            elif u.path == "/nhat-ky-sheet/khach-hang/":
+                self.send(200, open(os.path.join(HERE, "modules", "nhat-ky-sheet", "khach-hang", "index.html"), "rb").read(), "text/html; charset=utf-8")
+            elif u.path.startswith("/static/nhat-ky-sheet/"):
+                asset = os.path.basename(u.path)
+                if asset not in ("manifest.webmanifest", "icon-192.png", "icon-512.png"):
+                    return self.send(404, {"error": "Không tìm thấy tài nguyên"})
+                asset_path = os.path.join(HERE, "modules", "nhat-ky-sheet", "assets", asset)
+                mime = "application/manifest+json; charset=utf-8" if asset.endswith("webmanifest") else "image/png"
+                self.send(200, open(asset_path, "rb").read(), mime)
             elif u.path in ("/phieu-ho-tro", "/css/cong-viec"):
                 self.send(200, open(PAGE_FILE["phieu_ho_tro.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/css" or u.path.startswith("/css/"):
@@ -1145,6 +1232,8 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path in ("/hop-dong-app", "/hop-dong-app/") or u.path.startswith("/hop-dong-app/"):
             return self.serve_contract_app(u)
+        if u.path == "/api/nhat-ky-sheet":
+            return self.nhatky_sheet_proxy()
         if u.path == "/api/auth" and LOCAL_ADMIN:
             p = {k: x[0] for k, x in urllib.parse.parse_qs(u.query).items()}
             return self.local_auth(u, p)
