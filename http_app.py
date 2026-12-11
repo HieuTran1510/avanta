@@ -134,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def hide_sales_sidebar(self, page):
         # Remove page-local/previously injected sidebars before adding shared navigation.
-        page = re.sub(rb'<aside\b(?=[^>]*class="[^"]*(?:dashboard-sidebar|avanta-dashboard-sidebar|\bside\b)[^"]*")[^>]*>.*?</aside>', b"", page, flags=re.S)
+        page = re.sub(rb'<aside\b(?=[^>]*class="[^"]*(?:dashboard-sidebar|avanta-dashboard-sidebar)[^"]*")[^>]*>.*?</aside>', b"", page, flags=re.S)
         page = page.replace(b"html body{padding-left:256px!important}", b"html body{padding-left:280px!important}")
         page = page.replace(b"html body .app-sidebar{display:flex!important}", b"html body .app-sidebar{display:none!important}")
         dashboard = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read().decode("utf-8")
@@ -166,6 +166,12 @@ class Handler(BaseHTTPRequestHandler):
             page = page.replace(b"</head>", style + b"</head>", 1)
         else:
             page = style + page
+        if page_path in ("/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet"):
+            page = page.replace(
+                b"</head>",
+                b"<style>@media(min-width:761px){html body{padding-left:280px!important}}.wrap{width:auto!important;max-width:none!important;margin:0!important;padding:24px 24px 64px!important;box-sizing:border-box}.layout{width:100%;max-width:none!important}.layout>main{min-width:0}</style></head>",
+                1,
+            )
         sidebar_script = b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script>'
         if b"<body>" in page:
             page = page.replace(b"<body>", b"<body>" + markup.encode("utf-8") + sidebar_script, 1)
@@ -594,8 +600,10 @@ class Handler(BaseHTTPRequestHandler):
             if current.get("vai_tro") not in ("admin", "quan_ly") and not current.get("quan_tri"):
                 norm_k = lambda s: " ".join("".join(c for c in unicodedata.normalize("NFD", str(s or "").casefold().replace("đ", "d")) if unicodedata.category(c) != "Mn").split())
                 me = norm_k(current.get("ten") or current.get("ho_ten") or "")
-                allowed = {norm_k(x.get("khach")) for x in local_store.load().get("khach_nv", []) if isinstance(x, dict) and me and me in [p.strip() for p in norm_k(x.get("nv")).split(",")]}
-                rows = [r for r in rows if norm_k(r.get("khach")) in allowed]
+                employees = {me, *(norm_k(x) for x in str(current.get("kq_nv", "")).split(",") if norm_k(x))}
+                assigned = [x for x in local_store.load().get("khach_nv", []) if isinstance(x, dict) and me and employees.intersection(norm_k(p) for p in str(x.get("nv", "")).split(","))]
+                by_name = {norm_k(r.get("khach")): r for r in rows}
+                rows = [by_name.get(norm_k(x.get("khach"))) or {"khach": x.get("khach", ""), "doanh_so": "0", "muc_tieu": "0"} for x in assigned]
             return self.send(200, {"rows": rows, "loi": cfg.get("doanh_so_loi", "")})
         if action == "cong-viec":
             if not signed_in: return self.send(401, {"loi": "Chưa đăng nhập."})

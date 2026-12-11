@@ -959,7 +959,7 @@
           </svg>Công tác</a><a href="#de-nghi"><svg aria-hidden="true" viewBox="0 0 24 24">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <path d="M14 2v6h6M9 13h6M9 17h4" />
-          </svg>Đề nghị</a><a class="nav-parent" href="/quan-tri?from=dashboard"><svg aria-hidden="true"
+          </svg>Đề nghị</a><a class="nav-parent" data-admin-only hidden href="/quan-tri?from=dashboard"><svg aria-hidden="true"
             viewBox="0 0 24 24">
             <rect x="4" y="4" width="16" height="16" rx="2" />
             <path d="M8 8h8M8 12h8M8 16h5" />
@@ -1257,7 +1257,7 @@
   </div>
   <script>
     document.querySelectorAll('.nav-parent').forEach(b => b.addEventListener('click', () => { const menu = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(open)); menu.hidden = !open; }));
-    fetch('/api/auth?action=toi').then(r => r.json()).then(d => { const u = d.tai_khoan || {}, name = u.ten || u.ho_ten || u.email || 'Người dùng'; document.getElementById('dashboardUser').textContent = name; document.getElementById('dashboardAvatar').textContent = name.trim().split(/\s+/).slice(-2).map(s => Array.from(s)[0]).join('').toLocaleUpperCase('vi'); }).catch(() => { document.getElementById('dashboardUser').textContent = ''; });
+    fetch('/api/auth?action=toi').then(r => r.json()).then(d => { const u = d.tai_khoan || {}, name = u.ten || u.ho_ten || u.email || 'Người dùng'; document.getElementById('dashboardUser').textContent = name; document.getElementById('dashboardAvatar').textContent = name.trim().split(/\s+/).slice(-2).map(s => Array.from(s)[0]).join('').toLocaleUpperCase('vi'); document.querySelectorAll('[data-admin-only]').forEach(a => { if (u.vai_tro === 'admin' || u.quan_tri) a.hidden = false; else a.remove(); }); }).catch(() => { document.getElementById('dashboardUser').textContent = ''; });
     const escSales = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const numSales = s => { const raw = String(s || '').trim(); const n = Number(raw.replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
     const fmtSales = n => new Intl.NumberFormat('vi-VN').format(n);

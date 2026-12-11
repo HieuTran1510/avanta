@@ -310,7 +310,7 @@ module.exports = async (req, res) => {
 
     if (action === "toi") {
       const cho = me.vai_tro === "admin" ? (await sql("SELECT count(*)::int AS n FROM mc_tai_khoan WHERE trang_thai='cho_duyet'"))[0].n : 0;
-      return send(res, 200, { tai_khoan: pub(me), cho_duyet: cho });
+      return send(res, 200, { tai_khoan: { ...pub(me), quan_tri: canManageUsers(me) }, cho_duyet: cho });
     }
 
     if (action === "ban-hang-nhat-ky" && req.method === "GET") {
@@ -441,6 +441,13 @@ module.exports = async (req, res) => {
         } catch (e) { await setCfg("doanh_so_loi", e.message); }
       }
       let rows = []; try { rows = JSON.parse(await cfg("doanh_so_rows") || "[]"); } catch {}
+      const all = await sql("SELECT ten, nv FROM mc_khach_nv");
+      if (me.vai_tro !== "admin" && me.vai_tro !== "quan_ly" && !canManageUsers(me)) {
+        const employees = [...kqList(me), me.ten].map(kfold).filter(Boolean);
+        const assigned = all.filter(x => fixNv(x.nv).split(", ").some(n => employees.includes(kfold(n))));
+        const byName = new Map(rows.map(x => [kfold(x.khach), x]));
+        rows = assigned.map(x => byName.get(kfold(x.ten)) || { khach: x.ten, doanh_so: "0", muc_tieu: "0" });
+      }
       return send(res, 200, { rows, loi: await cfg("doanh_so_loi") || undefined });
     }
 

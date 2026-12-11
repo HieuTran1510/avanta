@@ -365,9 +365,13 @@ font[style] { background: none !important; box-shadow: none !important; }
 
 </style>
 <style id="an-sidebar">
-html body{padding-left:256px!important}
-html body .app-sidebar{display:flex!important} html body .app-menu-toggle{display:none!important} html body .app-backdrop{display:none!important}
-html body .hero{padding-left:0!important}
+@media(min-width:761px){
+  html body{padding-left:256px!important}
+  html body .app-sidebar{display:flex!important}
+  html body .app-menu-toggle{display:none!important}
+  html body .app-backdrop{display:none!important}
+  html body .hero{padding-left:0!important}
+}
 .odoo-topbar{position:sticky;top:0;z-index:9900;display:flex;align-items:center;min-height:46px;padding:0 12px;background:transparent;border:0;box-shadow:none}
 .odoo-switch{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid transparent;border-radius:5px;color:#17233b;text-decoration:none;font:700 13px "Be Vietnam Pro",system-ui,sans-serif}
 .odoo-switch:hover{background:#f0ebfb;border-color:#e6dcf8;color:#6547b8}
