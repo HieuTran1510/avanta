@@ -1,155 +1,1351 @@
 <!doctype html>
 <html lang="vi">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard kinh doanh · AVANTA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/static/avanta.png">
-<link rel="prefetch" href="/tong-quan">
-<script type="speculationrules">{"prerender":[{"source":"list","urls":["/tong-quan","/dashboard-kinh-doanh"],"eagerness":"moderate"}]}</script>
-<style>@view-transition{navigation:auto}html{scrollbar-gutter:stable}</style>
-<style>
- .nav-parent{width:100%;display:flex;align-items:center;gap:11px;min-height:38px;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#eaf3ff;font:inherit;font-size:14px;text-align:left;cursor:pointer}.nav-parent:hover,.nav-parent[aria-expanded="true"]{background:#1674cf}.nav-parent>svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nav-parent .chevron{width:14px;height:14px;margin-left:auto;transition:transform .16s}.nav-parent[aria-expanded="true"] .chevron{transform:rotate(180deg)}.subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #ffffff55}.subnav[hidden]{display:none!important}.side .subnav a{height:30px;min-height:30px;padding:5px 9px;font-size:13px;color:#d7e9ff}.side .subnav a:hover{background:#ffffff1a;color:#fff}.card h2{justify-content:flex-start!important}.card h2 small{margin-left:auto}.card h2 .tools{margin-left:auto}
- :root{font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#17233b;background:#f2f6fb;font-synthesis:none;text-rendering:optimizeLegibility;--blue:#1268bd;--line:#dce5ef;--muted:#607086;--card:#fff}
- .app{grid-template-columns:280px minmax(0,1fr)}
-  .nav-parent{white-space:nowrap}
-    .expectation{display:block;position:relative;width:176px;max-width:100%;height:23px;margin-inline:auto;overflow:hidden;border-radius:999px;background:#e8edf4;color:#16478f;font-size:10px;font-weight:600;line-height:23px;text-align:center;white-space:nowrap}
-    .target-toggle{display:block;margin-left:auto;padding:5px 11px;border:1px solid #ffffff88;border-radius:7px;background:#ffffff;color:var(--blue);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.target-toggle:hover{background:#eef6ff}.target-toggle[hidden]{display:none}
-   .expectation::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--progress,0%);border-radius:inherit;background:#fecaca}
-   .expectation.progress::before{background:#bfdbfe}.expectation.complete::before{background:#a7f3d0}.expectation span{position:relative;z-index:1}
-  .manufacturer-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;background:var(--badge-bg);color:var(--badge-fg)}
-  .actual-badge{display:inline-block;min-width:72px;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;text-align:right;white-space:nowrap}
-  .actual-badge.below{background:#fee2e2;color:#b91c1c}.actual-badge.equal{background:#fef3c7;color:#a16207}.actual-badge.above{background:#dcfce7;color:#15803d}
-  #targetRows .center{text-align:center}
-  #targetRows td.center .actual-badge,#targetRows td.center .expectation{display:flex;width:72px;min-width:72px;margin-inline:auto;justify-content:center;text-align:center}
-  #targetRows{--badge-width:72px}
-   #targetRows.closest('table'){table-layout:fixed;width:100%}
-   #targetRows.closest('table') th:nth-child(1){width:6%}#targetRows.closest('table') th:nth-child(2){width:16%}#targetRows.closest('table') th:nth-child(3){width:22%}#targetRows.closest('table') th:nth-child(4){width:18%}#targetRows.closest('table') th:nth-child(5){width:19%}#targetRows.closest('table') th:nth-child(6){width:19%}
-   #targetRows.closest('table') th:nth-child(5),#targetRows.closest('table') th:nth-child(6){text-align:center!important;text-indent:0!important;padding-left:0!important;padding-right:0!important}
-   #targetRows.closest('table') th:nth-child(5),#targetRows.closest('table') th:nth-child(6){font-size:12px!important}
-   #targetRows.closest('table') td:nth-child(5),#targetRows.closest('table') td:nth-child(6){text-align:center!important}
-    #targetRows td:first-child{text-align:center}.target-table th:first-child,.target-table td:first-child,#tenders th:first-child,#tenders td:first-child,#customers th:first-child,#customers td:first-child,#products th:first-child,#products td:first-child{width:42px;min-width:42px;max-width:42px;text-align:center}.target-table th,.target-table td{text-align:center!important}.target-table th:nth-child(2),.target-table td:nth-child(2){text-align:left!important}.target-table tbody tr,#tenders tbody tr,#work tbody tr,#news tbody tr{height:39px}#tenders .tbl{min-height:0}
-      #customers .tbl{overflow-x:auto}#customers table{width:100%;min-width:420px;table-layout:fixed}#customers th:nth-child(1),#customers td:nth-child(1){width:42px;text-align:center}#customers th:nth-child(2){width:auto}#customers th:nth-child(3){width:100px}#customers td:nth-child(2){overflow-wrap:anywhere}#customers th,#customers td{padding-top:7px;padding-bottom:7px}#customers tbody tr,#products tbody tr{height:38px}#customerFilter{max-width:145px;text-overflow:ellipsis}#customers h2,#customers h2 .tools button{white-space:nowrap}#products .tbl{min-height:0;overflow-x:auto}#products table{width:100%;min-width:600px}#products th:first-child,#products td:first-child{text-align:center!important}#products th,#products td{padding-top:7px;padding-bottom:7px}#tenders th,#tenders td{padding-top:7px;padding-bottom:7px}
- .side{position:sticky;top:0;height:100vh;align-self:start;overflow-y:auto}
-*{box-sizing:border-box}body{margin:0;min-height:100vh}.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}.side{background:#07366b;color:white;padding:24px 12px}.brand{font-size:22px;font-weight:700;padding:0 12px 18px;letter-spacing:.02em}.brand span{color:#70d2f2}.brand img{display:block;width:86%;height:auto;margin:0 auto}.side nav{display:grid;gap:3px}.side a{display:flex;align-items:center;gap:11px;color:#eaf3ff;text-decoration:none;border-radius:9px;padding:8px 12px;height:42px;min-height:42px;font-size:14px}.side a.active,.side a:hover{background:#1674cf;color:white}.side a svg,.card h2>svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.card h2>svg{width:16px;height:16px}.card h2{justify-content:flex-start}.card h2 small{margin-left:auto}.side a svg{stroke-width:1.8}.main{min-width:0}.top{height:62px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}.top h1{font-size:19px;margin:0}.top-tools{display:flex;align-items:center;gap:14px;color:#34445a;font-size:13px}.top select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:white;color:inherit}.user{display:flex;align-items:center;gap:8px}.avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0b57aa;color:white;font-weight:700}.content{padding:16px;max-width:1600px;margin:auto}.demo{margin:0 0 12px;padding:9px 12px;background:#fff8e5;border:1px solid #f3dc9c;border-radius:9px;color:#75560c;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #17365b0a}.card h2{margin:0;min-height:48px;padding:10px 14px;background:linear-gradient(100deg,#1268bd,#248de0);color:white;font-size:14px;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:10px}.card h2 small{font-size:11px;font-weight:400;opacity:.9}.tools{display:flex;align-items:center;gap:8px}.tools select,.tools button{font:inherit;border:1px solid #ffffff80;border-radius:7px;background:#ffffff;color:#174c82;padding:5px 8px;font-size:11px}.tools button{cursor:pointer;min-height:30px}.tbl{overflow:auto}.tbl thead th{position:sticky;top:0;z-index:1}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 9px;border-bottom:1px solid #e7edf4;text-align:left;white-space:nowrap}th{background:#f1f6fc;color:#293a55;font-weight:650}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.bar{height:8px;min-width:68px;background:#e7edf4;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#30a969;border-radius:8px}.bar.warn i{background:#e7af18}.bar.low i{background:#e66464}.tag{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600}.late{color:#ad3232;background:#ffeded}.doing{color:#9a6500;background:#fff2d0}.todo{color:#175bb1;background:#eaf3ff}.done{color:#147643;background:#e8f7ed}.status-cell{text-align:center}.bottom{grid-column:1/-1}.date-nav{display:flex;align-items:center;gap:8px}.date-nav button{border:0;background:#fff;color:#145d9f;border-radius:5px;padding:4px 9px;cursor:pointer;font-size:17px}.date-nav strong{font-size:12px}.empty-note{padding:8px 10px;color:var(--muted);font-size:11px}.clickrow{cursor:pointer}.clickrow:hover td{background:#f2f8ff}.mobile{display:none}
-@media(max-width:1100px){.app{grid-template-columns:280px minmax(0,1fr)}.grid{gap:10px}.content{padding:12px}.card h2{font-size:12px}.side{padding-inline:9px}}
-@media(max-width:700px){.app{display:block}.side{display:none}.top{height:auto;min-height:58px;padding:10px 14px}.top h1{font-size:16px}.top-tools{gap:7px}.top-tools .help{display:none}.user-name{display:none}.content{padding:10px}.grid{grid-template-columns:minmax(0,1fr);gap:10px}.bottom{grid-column:auto}.card h2{font-size:13px}.card h2 small{display:none}table{font-size:11px}th,td{padding:7px}.demo{font-size:11px}}
-</style>
-<style>
-.side{background:#fff;color:#111827;border-right:1px solid #e5e7eb}
-.side a,.nav-parent{color:#111827}
-.side a.active,.side a:hover,.nav-parent:hover,.nav-parent[aria-expanded="true"]{background:#e5e7eb;color:#111827}
-.side .subnav{border-color:#d1d5db}
-.side .subnav a{color:#1f2937}
-.side .subnav a:hover{background:#f1f5f9;color:#111827}
-.nav-parent>svg,.side a svg{stroke:currentColor}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard kinh doanh · AVANTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="preload" as="image" href="/static/avanta.png">
+  <link rel="prefetch" href="/tong-quan">
+  <script
+    type="speculationrules">{"prerender":[{"source":"list","urls":["/tong-quan","/dashboard-kinh-doanh"],"eagerness":"moderate"}]}</script>
+  <style>
+    @view-transition {
+      navigation: auto
+    }
+
+    html {
+      scrollbar-gutter: stable
+    }
+  </style>
+  <style>
+    .nav-parent {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #eaf3ff;
+      font: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer
+    }
+
+    .nav-parent:hover,
+    .nav-parent[aria-expanded="true"] {
+      background: #1674cf
+    }
+
+    .nav-parent>svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .nav-parent .chevron {
+      width: 14px;
+      height: 14px;
+      margin-left: auto;
+      transition: transform .16s
+    }
+
+    .nav-parent[aria-expanded="true"] .chevron {
+      transform: rotate(180deg)
+    }
+
+    .subnav {
+      display: grid;
+      gap: 3px;
+      margin: 2px 0 5px 22px;
+      padding-left: 11px;
+      border-left: 1px solid #ffffff55
+    }
+
+    .subnav[hidden] {
+      display: none !important
+    }
+
+    .side .subnav a {
+      height: 30px;
+      min-height: 30px;
+      padding: 5px 9px;
+      font-size: 13px;
+      color: #d7e9ff
+    }
+
+    .side .subnav a:hover {
+      background: #ffffff1a;
+      color: #fff
+    }
+
+    .card h2 {
+      justify-content: flex-start !important
+    }
+
+    .card h2 small {
+      margin-left: auto
+    }
+
+    .card h2 .tools {
+      margin-left: auto
+    }
+
+    :root {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      color: #17233b;
+      background: #f2f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #1268bd;
+      --line: #dce5ef;
+      --muted: #607086;
+      --card: #fff
+    }
+
+    .app {
+      grid-template-columns: 280px minmax(0, 1fr)
+    }
+
+    .nav-parent {
+      white-space: nowrap
+    }
+
+    .expectation {
+      display: block;
+      position: relative;
+      width: 176px;
+      max-width: 100%;
+      height: 23px;
+      margin-inline: auto;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e8edf4;
+      color: #16478f;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 23px;
+      text-align: center;
+      white-space: nowrap
+    }
+
+    .target-toggle {
+      display: block;
+      margin-left: auto;
+      padding: 5px 11px;
+      border: 1px solid #ffffff88;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--blue);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .target-toggle:hover {
+      background: #eef6ff
+    }
+
+    .target-toggle[hidden] {
+      display: none
+    }
+
+    .expectation::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--progress, 0%);
+      border-radius: inherit;
+      background: #fecaca
+    }
+
+    .expectation.progress::before {
+      background: #bfdbfe
+    }
+
+    .expectation.complete::before {
+      background: #a7f3d0
+    }
+
+    .expectation span {
+      position: relative;
+      z-index: 1
+    }
+
+    .manufacturer-badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      background: var(--badge-bg);
+      color: var(--badge-fg)
+    }
+
+    .actual-badge {
+      display: inline-block;
+      min-width: 72px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: right;
+      white-space: nowrap
+    }
+
+    .actual-badge.below {
+      background: #fee2e2;
+      color: #b91c1c
+    }
+
+    .actual-badge.equal {
+      background: #fef3c7;
+      color: #a16207
+    }
+
+    .actual-badge.above {
+      background: #dcfce7;
+      color: #15803d
+    }
+
+    #targetRows .center {
+      text-align: center
+    }
+
+    #targetRows td.center .actual-badge,
+    #targetRows td.center .expectation {
+      display: flex;
+      width: 72px;
+      min-width: 72px;
+      margin-inline: auto;
+      justify-content: center;
+      text-align: center
+    }
+
+    #targetRows {
+      --badge-width: 72px
+    }
+
+    #targetRows.closest('table') {
+      table-layout: fixed;
+      width: 100%
+    }
+
+    #targetRows.closest('table') th:nth-child(1) {
+      width: 6%
+    }
+
+    #targetRows.closest('table') th:nth-child(2) {
+      width: 16%
+    }
+
+    #targetRows.closest('table') th:nth-child(3) {
+      width: 22%
+    }
+
+    #targetRows.closest('table') th:nth-child(4) {
+      width: 18%
+    }
+
+    #targetRows.closest('table') th:nth-child(5) {
+      width: 19%
+    }
+
+    #targetRows.closest('table') th:nth-child(6) {
+      width: 19%
+    }
+
+    #targetRows.closest('table') th:nth-child(5),
+    #targetRows.closest('table') th:nth-child(6) {
+      text-align: center !important;
+      text-indent: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important
+    }
+
+    #targetRows.closest('table') th:nth-child(5),
+    #targetRows.closest('table') th:nth-child(6) {
+      font-size: 12px !important
+    }
+
+    #targetRows.closest('table') td:nth-child(5),
+    #targetRows.closest('table') td:nth-child(6) {
+      text-align: center !important
+    }
+
+    #targetRows td:first-child {
+      text-align: center
+    }
+
+    .target-table th:first-child,
+    .target-table td:first-child,
+    #tenders th:first-child,
+    #tenders td:first-child,
+    #customers th:first-child,
+    #customers td:first-child,
+    #products th:first-child,
+    #products td:first-child {
+      width: 42px;
+      min-width: 42px;
+      max-width: 42px;
+      text-align: center
+    }
+
+    .target-table th,
+    .target-table td {
+      text-align: center !important
+    }
+
+    .target-table th:nth-child(2),
+    .target-table td:nth-child(2) {
+      text-align: left !important
+    }
+
+    .target-table tbody tr,
+    #tenders tbody tr,
+    #work tbody tr,
+    #news tbody tr {
+      height: 39px
+    }
+
+    #tenders .tbl {
+      min-height: 0
+    }
+
+    #customers .tbl {
+      overflow-x: auto
+    }
+
+    #customers table {
+      width: 100%;
+      min-width: 420px;
+      table-layout: fixed
+    }
+
+    #customers th:nth-child(1),
+    #customers td:nth-child(1) {
+      width: 42px;
+      text-align: center
+    }
+
+    #customers th:nth-child(2) {
+      width: auto
+    }
+
+    #customers th:nth-child(3) {
+      width: 100px
+    }
+
+    #customers td:nth-child(2) {
+      overflow-wrap: anywhere
+    }
+
+    #customers th,
+    #customers td {
+      padding-top: 7px;
+      padding-bottom: 7px
+    }
+
+    #customers tbody tr,
+    #products tbody tr {
+      height: 38px
+    }
+
+    #customerFilter {
+      max-width: 145px;
+      text-overflow: ellipsis
+    }
+
+    #customers h2,
+    #customers h2 .tools button {
+      white-space: nowrap
+    }
+
+    #products .tbl {
+      min-height: 0;
+      overflow-x: auto
+    }
+
+    #products table {
+      width: 100%;
+      min-width: 600px
+    }
+
+    #products th:first-child,
+    #products td:first-child {
+      text-align: center !important
+    }
+
+    #products th,
+    #products td {
+      padding-top: 7px;
+      padding-bottom: 7px
+    }
+
+    #tenders th,
+    #tenders td {
+      padding-top: 7px;
+      padding-bottom: 7px
+    }
+
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      align-self: start;
+      overflow-y: auto
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh
+    }
+
+    .side {
+      background: #07366b;
+      color: white;
+      padding: 24px 12px
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      padding: 0 12px 18px;
+      letter-spacing: .02em
+    }
+
+    .brand span {
+      color: #70d2f2
+    }
+
+    .brand img {
+      display: block;
+      width: 86%;
+      height: auto;
+      margin: 0 auto
+    }
+
+    .side nav {
+      display: grid;
+      gap: 3px
+    }
+
+    .side a {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #eaf3ff;
+      text-decoration: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      height: 42px;
+      min-height: 42px;
+      font-size: 14px
+    }
+
+    .side a.active,
+    .side a:hover {
+      background: #1674cf;
+      color: white
+    }
+
+    .side a svg,
+    .card h2>svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .card h2>svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .card h2 {
+      justify-content: flex-start
+    }
+
+    .card h2 small {
+      margin-left: auto
+    }
+
+    .side a svg {
+      stroke-width: 1.8
+    }
+
+    .main {
+      min-width: 0
+    }
+
+    .top {
+      height: 62px;
+      background: white;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 12px
+    }
+
+    .top h1 {
+      font-size: 19px;
+      margin: 0
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #34445a;
+      font-size: 13px
+    }
+
+    .top select {
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 12px;
+      background: white;
+      color: inherit
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #0b57aa;
+      color: white;
+      font-weight: 700
+    }
+
+    .content {
+      padding: 16px;
+      max-width: 1600px;
+      margin: auto
+    }
+
+    .demo {
+      margin: 0 0 12px;
+      padding: 9px 12px;
+      background: #fff8e5;
+      border: 1px solid #f3dc9c;
+      border-radius: 9px;
+      color: #75560c;
+      font-size: 12px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px
+    }
+
+    .card {
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px #17365b0a
+    }
+
+    .card h2 {
+      margin: 0;
+      min-height: 48px;
+      padding: 10px 14px;
+      background: linear-gradient(100deg, #1268bd, #248de0);
+      color: white;
+      font-size: 14px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .card h2 small {
+      font-size: 11px;
+      font-weight: 400;
+      opacity: .9
+    }
+
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .tools select,
+    .tools button {
+      font: inherit;
+      border: 1px solid #ffffff80;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #174c82;
+      padding: 5px 8px;
+      font-size: 11px
+    }
+
+    .tools button {
+      cursor: pointer;
+      min-height: 30px
+    }
+
+    .tbl {
+      overflow: auto
+    }
+
+    .tbl thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px
+    }
+
+    th,
+    td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #e7edf4;
+      text-align: left;
+      white-space: nowrap
+    }
+
+    th {
+      background: #f1f6fc;
+      color: #293a55;
+      font-weight: 650
+    }
+
+    td.num,
+    th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums
+    }
+
+    .bar {
+      height: 8px;
+      min-width: 68px;
+      background: #e7edf4;
+      border-radius: 8px;
+      overflow: hidden
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: #30a969;
+      border-radius: 8px
+    }
+
+    .bar.warn i {
+      background: #e7af18
+    }
+
+    .bar.low i {
+      background: #e66464
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600
+    }
+
+    .late {
+      color: #ad3232;
+      background: #ffeded
+    }
+
+    .doing {
+      color: #9a6500;
+      background: #fff2d0
+    }
+
+    .todo {
+      color: #175bb1;
+      background: #eaf3ff
+    }
+
+    .done {
+      color: #147643;
+      background: #e8f7ed
+    }
+
+    .status-cell {
+      text-align: center
+    }
+
+    .bottom {
+      grid-column: 1/-1
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .date-nav button {
+      border: 0;
+      background: #fff;
+      color: #145d9f;
+      border-radius: 5px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-size: 17px
+    }
+
+    .date-nav strong {
+      font-size: 12px
+    }
+
+    .empty-note {
+      padding: 8px 10px;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .clickrow {
+      cursor: pointer
+    }
+
+    .clickrow:hover td {
+      background: #f2f8ff
+    }
+
+    .mobile {
+      display: none
+    }
+
+    @media(max-width:1100px) {
+      .app {
+        grid-template-columns: 280px minmax(0, 1fr)
+      }
+
+      .grid {
+        gap: 10px
+      }
+
+      .content {
+        padding: 12px
+      }
+
+      .card h2 {
+        font-size: 12px
+      }
+
+      .side {
+        padding-inline: 9px
+      }
+    }
+
+    @media(max-width:700px) {
+      .app {
+        display: block
+      }
+
+      .side {
+        display: none
+      }
+
+      .top {
+        height: auto;
+        min-height: 58px;
+        padding: 10px 14px
+      }
+
+      .top h1 {
+        font-size: 16px
+      }
+
+      .top-tools {
+        gap: 7px
+      }
+
+      .top-tools .help {
+        display: none
+      }
+
+      .user-name {
+        display: none
+      }
+
+      .content {
+        padding: 10px
+      }
+
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px
+      }
+
+      .bottom {
+        grid-column: auto
+      }
+
+      .card h2 {
+        font-size: 13px
+      }
+
+      .card h2 small {
+        display: none
+      }
+
+      table {
+        font-size: 11px
+      }
+
+      th,
+      td {
+        padding: 7px
+      }
+
+      .demo {
+        font-size: 11px
+      }
+    }
+  </style>
+  <style>
+    .side {
+      background: #fff;
+      color: #111827;
+      border-right: 1px solid #e5e7eb
+    }
+
+    .side a,
+    .nav-parent {
+      color: #111827
+    }
+
+    .side a.active,
+    .side a:hover,
+    .nav-parent:hover,
+    .nav-parent[aria-expanded="true"] {
+      background: #e5e7eb;
+      color: #111827
+    }
+
+    .side .subnav {
+      border-color: #d1d5db
+    }
+
+    .side .subnav a {
+      color: #1f2937
+    }
+
+    .side .subnav a:hover {
+      background: #f1f5f9;
+      color: #111827
+    }
+
+    .nav-parent>svg,
+    .side a svg {
+      stroke: currentColor
+    }
+  </style>
 </head>
+
 <body>
-<div class="app">
-<aside class="side"><div class="brand"><img src="/static/avanta.png" alt="Avanta"></div><nav aria-label="Điều hướng"><a class="active" href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Tổng quan</a><a href="/tong-quan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Tổng quan chung</a><div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="customer-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20zM17 5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3.5 4.8V20h-4"/></svg><span>Khách hàng</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="customer-subnav" hidden><a href="/dashboard-khach-hang#customer-info">Thông tin khách hàng</a></div></div><div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="quotes-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Báo giá</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="quotes-subnav" hidden><a href="/hop-dong-app/muc/bao-gia">Báo giá</a></div></div><div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="contracts-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h6"/></svg><span>Hợp đồng</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="contracts-subnav" hidden><a href="/hop-dong-app/muc/hop-dong">Hợp đồng</a><a href="/hop-dong-app/muc/bao-gia">Báo giá</a><a href="/hop-dong-app/muc/ban-hang">Bán hàng</a><a href="/hop-dong-app/muc/kho">Kho – Mua hàng</a><a href="/hop-dong-app/tro-ly">Trợ lý AI</a><a href="/hop-dong-app/nguoi-dung">Người dùng</a></div></div><div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="work-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></svg><span>Công việc</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="work-subnav" hidden><a href="/cong-viec">Công việc AVANTA</a><a href="/nhat-ky-sheet/">Nhật ký công việc</a><a href="/nhat-ky-sheet/cong-tac/">Kế hoạch công tác</a><a href="/nhat-ky-sheet/khach-hang/">Quản lý khách hàng</a></div></div><div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="tender-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6M4 20l8-8M13 5l2-2 6 6-2 2M3 21l4-1-3-3zM8 8l8 8"/></svg><span>Hoạt động UQ thầu</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="tender-subnav" hidden><a href="/goi-thau?from=dashboard">Gói thầu</a><a href="/co-so-y-te?from=dashboard">Cơ sở y tế</a><a href="/bao-gia?from=dashboard">Báo giá</a><a href="/trung-thau?from=dashboard">Kết quả Test</a><a href="/duong-huyet?from=dashboard">Kết quả đường huyết</a><a href="/so-sanh?from=dashboard">So sánh</a></div></div><div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false" aria-controls="products-subnav"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg><span>Sản phẩm</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><div class="subnav" id="products-subnav" hidden><a href="/hop-dong-app/muc/tai-lieu">Tài liệu</a></div></div><a href="#cong-tac"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Công tác</a><a href="#de-nghi"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>Đề nghị</a><a class="nav-parent" href="/quan-tri?from=dashboard"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Quản trị</a></aside>
-</nav></aside><div class="main"><header class="top"><h1>☰ &nbsp;Tổng quan kinh doanh</h1><div class="top-tools"><label><span class="sr">Kỳ báo cáo</span><select aria-label="Kỳ báo cáo"><option>Tháng 11/2026</option><option>Tháng 10/2026</option><option>Tháng 9/2026</option></select></label><span class="help">♧</span><div class="user"><span class="avatar" id="dashboardAvatar"></span><span class="user-name" id="dashboardUser">Đang tải…</span></div></div></header>
-<main class="content" id="overview"><div class="grid">
-<section class="card"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M4 4 2.5 7M20 4l1.5 3"/></svg>Mục tiêu bán hàng<span class="tools"><select id="targetCodeFilter" aria-label="Mã hàng"><option value="">Tất cả mã hàng</option></select></span></h2><div class="tbl"><table class="target-table"><thead><tr><th class="center">STT</th><th>Mã hàng</th><th>Hãng sản xuất</th><th class="num">Mục tiêu</th><th class="center">Thực tế</th><th class="center">Kỳ vọng</th></tr></thead><tbody id="targetRows"><tr><td colspan="6">Đang tải dữ liệu…</td></tr></tbody></table></div></section>
-<section class="card" id="tenders"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6M4 20l8-8M13 5l2-2 6 6-2 2M3 21l4-1-3-3zM8 8l8 8"/></svg>Hoạt động ủy quyền thầu <small>Kỳ này</small></h2><div class="tbl"><table><thead><tr><th class="center">STT</th><th>Khách hàng</th><th class="num">Số lượng</th><th class="num">Đã xong</th><th class="num">Đang thực hiện</th><th class="num">Sắp diễn ra</th><th class="num">Số lượng</th></tr></thead><tbody><tr class="clickrow"><td class="center">1</td><td>Khách hàng 1</td><td class="num">10</td><td class="num">2</td><td class="num">1</td><td class="num">3</td><td class="num">6</td></tr><tr><td class="center">2</td><td>Khách hàng 2</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td class="center">3</td><td>Khách hàng 3</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tbody></table></div></section>
-  <section class="card" id="customers"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-5M13 16V7M18 16V3"/></svg>Doanh số thực hiện theo khách hàng <span class="tools"><select id="customerFilter" aria-label="Khách hàng"><option value="">Tất cả khách hàng</option></select></span></h2><div class="tbl"><table><thead><tr><th class="center">STT</th><th>Khách hàng</th><th class="num">Giá trị</th></tr></thead><tbody id="salesRows"><tr><td colspan="3">Đang tải dữ liệu…</td></tr></tbody></table><div class="empty-note" id="salesNote">Dữ liệu đồng bộ từ Google Sheets.</div></div></section>
- <section class="card" id="products"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Doanh số theo thương hiệu <span class="tools"><select id="brandFilter" aria-label="Thương hiệu"><option value="">Tất cả thương hiệu</option></select></span></h2><div class="tbl"><table><thead><tr><th class="center">STT</th><th>Thương hiệu</th><th>Mã hàng</th><th class="num">Giá trị</th></tr></thead><tbody id="brandRows"><tr><td colspan="4">Đang tải dữ liệu…</td></tr></tbody></table></div></section>
-<section class="card" id="work"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="m15 15 2 2 4-5"/></svg>Công việc cần xử lý <small>Giao bởi cấp trên · chọn dòng để mở phân hệ</small></h2><div class="tbl"><table><thead><tr><th>Khách hàng</th><th>Loại công việc</th><th>Thời hạn</th><th>Trạng thái</th></tr></thead><tbody><tr class="clickrow"><td>Khách hàng 1</td><td>UQT</td><td>05/12/2026</td><td><span class="tag late">Quá hạn</span></td></tr><tr><td>Khách hàng 2</td><td>CBH</td><td>08/12/2026</td><td><span class="tag doing">Đang thực hiện</span></td></tr><tr><td>Khách hàng 3</td><td>SURV</td><td>12/12/2026</td><td><span class="tag todo">Chưa thực hiện</span></td></tr><tr><td>Khách hàng 4</td><td>CBH</td><td>15/12/2026</td><td><span class="tag todo">Chưa thực hiện</span></td></tr><tr><td>Khách hàng 5</td><td>UQT</td><td>20/12/2026</td><td><span class="tag doing">Đang thực hiện</span></td></tr></tbody></table></div></section>
-<section class="card" id="news"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4h4l10 5V5L7 10zM7 14l2 6h4l-2.5-5.5M20 9l2-2M20 15l2 2"/></svg>Bảng tin nội bộ <span class="tools"><small>Quản lý và thông tin cấp trên</small><button type="button">＋ Thêm tin</button></span></h2><div class="tbl"><table><thead><tr><th>Loại thông tin</th><th>Nội dung (gắn link)</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Kế hoạch hàng</td><td><a href="#news">↗ Kế hoạch tháng 11</a></td><td>—</td></tr><tr><td>Điều chỉnh giá</td><td><a href="#news">↗ Bảng giá cập nhật</a></td><td>—</td></tr><tr><td>Thay đổi sản phẩm</td><td><a href="#news">↗ Danh mục mới</a></td><td>—</td></tr><tr><td>Kế hoạch hàng</td><td><a href="#news">↗ Kế hoạch tháng 12</a></td><td>—</td></tr><tr><td>Đào tạo sản phẩm</td><td><a href="#news">↗ Tài liệu tập huấn</a></td><td>—</td></tr></tbody></table></div></section>
-<section class="card bottom"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6"/></svg>Nhật ký làm việc <span class="tools"><span class="date-nav"><button type="button" aria-label="Ngày trước">‹</button><strong>Hôm nay: 11/11/2026</strong><button type="button" aria-label="Ngày sau">›</button></span><button type="button">＋ Thêm công việc</button></span></h2><div class="tbl"><table><thead><tr><th>Khách hàng</th><th>Loại công việc</th><th class="status-cell"><span class="tag todo">Chưa thực hiện</span></th><th class="status-cell"><span class="tag doing">Đang làm</span></th><th class="status-cell"><span class="tag" style="background:#f3ebff;color:#7545b5">Chờ duyệt</span></th><th class="status-cell"><span class="tag done">Đã xong</span></th></tr></thead><tbody><tr><td>Khách hàng 1</td><td>UQT</td><td class="status-cell">—</td><td class="status-cell">—</td><td class="status-cell">—</td><td class="status-cell">—</td></tr><tr><td>Khách hàng 2</td><td>CBH</td><td class="status-cell">—</td><td class="status-cell">—</td><td class="status-cell">—</td><td class="status-cell">—</td></tr><tr><td>Khách hàng 3</td><td>SURV</td><td class="status-cell">—</td><td class="status-cell">—</td><td class="status-cell">—</td><td class="status-cell">—</td></tr></tbody></table></div></section>
-</div></main></div></div>
-<script>
-document.querySelectorAll('.nav-parent').forEach(b=>b.addEventListener('click',()=>{const menu=document.getElementById(b.getAttribute('aria-controls')),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));menu.hidden=!open;}));
-fetch('/api/auth?action=toi').then(r=>r.json()).then(d=>{const u=d.tai_khoan||{},name=u.ten||u.ho_ten||u.email||'Người dùng';document.getElementById('dashboardUser').textContent=name;document.getElementById('dashboardAvatar').textContent=name.trim().split(/\s+/).slice(-2).map(s=>Array.from(s)[0]).join('').toLocaleUpperCase('vi');}).catch(()=>{document.getElementById('dashboardUser').textContent='';});
-const escSales = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const numSales = s => { const raw = String(s || '').trim(); const n = Number(raw.replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
-const fmtSales = n => new Intl.NumberFormat('vi-VN').format(n);
-const fitTableRows = (tbl, count = 5) => {
-  const head = tbl.querySelector('thead'), rows = tbl.querySelectorAll('tbody tr');
-  if (!head || !rows.length) return;
-  tbl.style.maxHeight = '';
-  if (rows.length <= count) return;
-  const hbar = Math.max(0, tbl.offsetHeight - tbl.clientHeight);
-  const limit = Math.ceil(head.getBoundingClientRect().height + count * rows[0].getBoundingClientRect().height + hbar);
-  tbl.style.maxHeight = limit + 'px';
-};
-const fitAllTables = () => document.querySelectorAll('#overview .grid .tbl').forEach(t => fitTableRows(t));
-window.addEventListener('resize', fitAllTables);
- const manufacturerColors = name => { const colors=[['#e0f2fe','#075985'],['#dcfce7','#166534'],['#fef3c7','#92400e'],['#f3e8ff','#6b21a8'],['#ffe4e6','#9f1239'],['#ccfbf1','#115e59'],['#e0e7ff','#3730a3'],['#ffedd5','#9a3412']]; const key=String(name).trim().toLocaleUpperCase('vi'); if(key==='CHƯA PHÂN LOẠI') return ['#e5e7eb','#374151']; let hash=0; for (const c of key) hash=(hash*31+c.codePointAt(0))|0; return colors[(hash>>>0)%colors.length]; };
-async function loadDashboardSheets() {
-  const target = document.getElementById('targetRows'), brands = document.getElementById('brandRows'), targetCodeFilter = document.getElementById('targetCodeFilter');
-  try {
-    const r = await fetch('/api/auth?action=dashboard-data'), d = await r.json();
-    if (!r.ok) throw new Error(d.loi || 'Không tải được dữ liệu dashboard.');
-    const ts = [...(d['muc-tieu'] || []).reduce((byCode, x) => { const code = String(x.ma || '').trim(); if (!code) return byCode; const key = code.toLocaleUpperCase('vi'); const row = byCode.get(key) || { ma: code, muc_tieu: 0, hang_san_xuat: '' }; row.muc_tieu += numSales(x.muc_tieu); row.hang_san_xuat ||= String(x.hang_san_xuat || '').trim(); byCode.set(key, row); return byCode; }, new Map()).values()], sales = (d['doanh-so-thuong-hieu'] || []).filter(s => String(s.nam || '') === String(new Date().getFullYear()));
-    const targetCodes = [...new Set(ts.map(x => x.ma))].sort((a, b) => a.localeCompare(b, 'vi')), selectedTargetCode = targetCodeFilter.value;
-    targetCodeFilter.innerHTML = '<option value="">Tất cả mã hàng</option>' + targetCodes.map(c => `<option value="${escSales(c)}">${escSales(c)}</option>`).join('');
-    targetCodeFilter.value = targetCodes.includes(selectedTargetCode) ? selectedTargetCode : '';
-    const drawTargets = () => {
-      const filtered = ts.filter(x => !targetCodeFilter.value || x.ma === targetCodeFilter.value);
-      const shown = filtered;
-      target.innerHTML = shown.length ? shown.map((x, i) => { const actual = sales.filter(s => String(s.ma_hang || '').trim().toLocaleUpperCase('vi') === x.ma.toLocaleUpperCase('vi')).reduce((a,s) => a + numSales(s.so_luong),0), goal = x.muc_tieu, pct = goal > 0 ? actual/goal*100 : null, fill = pct === null ? 0 : Math.min(100,Math.max(0,pct)), status = pct === null ? 'neutral' : pct < 50 ? 'low' : pct < 100 ? 'progress' : 'complete', actualState=actual<goal?'below':actual===goal?'equal':'above', manufacturer=String(x.hang_san_xuat || '').trim(), color=manufacturerColors(manufacturer); return `<tr><td>${i + 1}</td><td>${escSales(x.ma)}</td><td>${manufacturer ? `<span class="manufacturer-badge" style="--badge-bg:${color[0]};--badge-fg:${color[1]}">${escSales(manufacturer)}</span>` : '—'}</td><td class="num">${fmtSales(goal)}</td><td class="center"><span class="actual-badge ${actualState}">${fmtSales(actual)}</span></td><td class="center"><span class="expectation ${status}" style="--progress:${fill}%"><span>${pct === null ? '—' : `${Math.round(pct)}%`}</span></span></td></tr>`; }).join('') : '<tr><td colspan="6">Chưa có dữ liệu mục tiêu.</td></tr>';
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><img src="/static/avanta.png" alt="Avanta"></div>
+      <nav aria-label="Điều hướng"><a class="active" href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" />
+          </svg>Tổng quan</a><a href="/tong-quan"><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
+          </svg>Tổng quan chung</a><a href="/nhat-ky-sheet/khach-hang/"><svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3.5" />
+            <path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20zM17 5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3.5 4.8V20h-4" />
+          </svg>Khách hàng</a>
+        <div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false"
+            aria-controls="quotes-subnav"><svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path d="M8 8h8M8 12h8M8 16h5" />
+            </svg><span>Báo giá</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m7 10 5 5 5-5" />
+            </svg></button>
+          <div class="subnav" id="quotes-subnav" hidden><a href="/hop-dong-app/muc/bao-gia">Báo giá</a></div>
+        </div>
+        <div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false"
+            aria-controls="contracts-subnav"><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+              <path d="M14 3v6h5M9 13h6M9 17h6" />
+            </svg><span>Hợp đồng</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m7 10 5 5 5-5" />
+            </svg></button>
+          <div class="subnav" id="contracts-subnav" hidden><a href="/hop-dong-app/muc/hop-dong">Hợp đồng</a><a
+              href="/hop-dong-app/muc/bao-gia">Báo giá</a><a href="/hop-dong-app/muc/ban-hang">Bán hàng</a><a
+              href="/hop-dong-app/muc/kho">Kho – Mua hàng</a><a href="/hop-dong-app/tro-ly">Trợ lý AI</a><a
+              href="/hop-dong-app/nguoi-dung">Người dùng</a></div>
+        </div>
+        <div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false"
+            aria-controls="work-subnav"><svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <path d="m7 12 3 3 7-7" />
+            </svg><span>Công việc</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m7 10 5 5 5-5" />
+            </svg></button>
+          <div class="subnav" id="work-subnav" hidden><a href="/cong-viec">Giao việc</a><a
+              href="/nhat-ky-sheet/">Nhật ký công việc</a></div>
+        </div>
+        <div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false"
+            aria-controls="tender-subnav"><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m14 4 6 6M4 20l8-8M13 5l2-2 6 6-2 2M3 21l4-1-3-3zM8 8l8 8" />
+            </svg><span>Hoạt động UQ thầu</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m7 10 5 5 5-5" />
+            </svg></button>
+          <div class="subnav" id="tender-subnav" hidden><a href="/goi-thau?from=dashboard">Gói thầu</a><a
+              href="/co-so-y-te?from=dashboard">Cơ sở y tế</a><a href="/bao-gia?from=dashboard">Báo giá</a><a
+              href="/trung-thau?from=dashboard">Kết quả Test</a><a href="/duong-huyet?from=dashboard">Kết quả đường
+              huyết</a><a href="/so-sanh?from=dashboard">So sánh</a></div>
+        </div>
+        <div class="nav-group"><button class="nav-parent" type="button" aria-expanded="false"
+            aria-controls="products-subnav"><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10" />
+            </svg><span>Sản phẩm</span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m7 10 5 5 5-5" />
+            </svg></button>
+          <div class="subnav" id="products-subnav" hidden><a href="/hop-dong-app/muc/tai-lieu">Tài liệu</a></div>
+        </div><a href="/nhat-ky-sheet/cong-tac/"><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>Công tác</a><a href="#de-nghi"><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M9 13h6M9 17h4" />
+          </svg>Đề nghị</a><a class="nav-parent" href="/quan-tri?from=dashboard"><svg aria-hidden="true"
+            viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>Quản trị</a>
+    </aside>
+    </nav>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <h1>☰ &nbsp;Tổng quan kinh doanh</h1>
+        <div class="top-tools"><label><span class="sr">Kỳ báo cáo</span><select aria-label="Kỳ báo cáo">
+              <option>Tháng 11/2026</option>
+              <option>Tháng 10/2026</option>
+              <option>Tháng 9/2026</option>
+            </select></label><span class="help">♧</span>
+          <div class="user"><span class="avatar" id="dashboardAvatar"></span><span class="user-name"
+              id="dashboardUser">Đang tải…</span></div>
+        </div>
+      </header>
+      <main class="content" id="overview">
+        <div class="grid">
+          <section class="card">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+                <path d="M4 4 2.5 7M20 4l1.5 3" />
+              </svg>Mục tiêu bán hàng<span class="tools"><select id="targetCodeFilter" aria-label="Mã hàng">
+                  <option value="">Tất cả mã hàng</option>
+                </select></span></h2>
+            <div class="tbl">
+              <table class="target-table">
+                <thead>
+                  <tr>
+                    <th class="center">STT</th>
+                    <th>Mã hàng</th>
+                    <th>Hãng sản xuất</th>
+                    <th class="num">Mục tiêu</th>
+                    <th class="center">Thực tế</th>
+                    <th class="center">Kỳ vọng</th>
+                  </tr>
+                </thead>
+                <tbody id="targetRows">
+                  <tr>
+                    <td colspan="6">Đang tải dữ liệu…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card" id="tenders">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m14 4 6 6M4 20l8-8M13 5l2-2 6 6-2 2M3 21l4-1-3-3zM8 8l8 8" />
+              </svg>Hoạt động ủy quyền thầu <small>Kỳ này</small></h2>
+            <div class="tbl">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="center">STT</th>
+                    <th>Khách hàng</th>
+                    <th class="num">Số lượng</th>
+                    <th class="num">Đã xong</th>
+                    <th class="num">Đang thực hiện</th>
+                    <th class="num">Sắp diễn ra</th>
+                    <th class="num">Số lượng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="clickrow">
+                    <td class="center">1</td>
+                    <td>Khách hàng 1</td>
+                    <td class="num">10</td>
+                    <td class="num">2</td>
+                    <td class="num">1</td>
+                    <td class="num">3</td>
+                    <td class="num">6</td>
+                  </tr>
+                  <tr>
+                    <td class="center">2</td>
+                    <td>Khách hàng 2</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                  </tr>
+                  <tr>
+                    <td class="center">3</td>
+                    <td>Khách hàng 3</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                    <td class="num">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card" id="customers">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 19V5M4 19h17M8 16v-5M13 16V7M18 16V3" />
+              </svg>Doanh số thực hiện theo khách hàng <span class="tools"><select id="customerFilter"
+                  aria-label="Khách hàng">
+                  <option value="">Tất cả khách hàng</option>
+                </select></span></h2>
+            <div class="tbl">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="center">STT</th>
+                    <th>Khách hàng</th>
+                    <th class="num">Giá trị</th>
+                  </tr>
+                </thead>
+                <tbody id="salesRows">
+                  <tr>
+                    <td colspan="3">Đang tải dữ liệu…</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="empty-note" id="salesNote">Dữ liệu đồng bộ từ Google Sheets.</div>
+            </div>
+          </section>
+          <section class="card" id="products">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10" />
+              </svg>Doanh số theo thương hiệu <span class="tools"><select id="brandFilter" aria-label="Thương hiệu">
+                  <option value="">Tất cả thương hiệu</option>
+                </select></span></h2>
+            <div class="tbl">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="center">STT</th>
+                    <th>Thương hiệu</th>
+                    <th>Mã hàng</th>
+                    <th class="num">Giá trị</th>
+                  </tr>
+                </thead>
+                <tbody id="brandRows">
+                  <tr>
+                    <td colspan="4">Đang tải dữ liệu…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card" id="work">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="2" />
+                <path d="M8 8h8M8 12h5M8 16h3" />
+                <path d="m15 15 2 2 4-5" />
+              </svg>Công việc cần xử lý <small>Giao bởi cấp trên · chọn dòng để mở phân hệ</small></h2>
+            <div class="tbl">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Khách hàng</th>
+                    <th>Loại công việc</th>
+                    <th>Thời hạn</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="clickrow">
+                    <td>Khách hàng 1</td>
+                    <td>UQT</td>
+                    <td>05/12/2026</td>
+                    <td><span class="tag late">Quá hạn</span></td>
+                  </tr>
+                  <tr>
+                    <td>Khách hàng 2</td>
+                    <td>CBH</td>
+                    <td>08/12/2026</td>
+                    <td><span class="tag doing">Đang thực hiện</span></td>
+                  </tr>
+                  <tr>
+                    <td>Khách hàng 3</td>
+                    <td>SURV</td>
+                    <td>12/12/2026</td>
+                    <td><span class="tag todo">Chưa thực hiện</span></td>
+                  </tr>
+                  <tr>
+                    <td>Khách hàng 4</td>
+                    <td>CBH</td>
+                    <td>15/12/2026</td>
+                    <td><span class="tag todo">Chưa thực hiện</span></td>
+                  </tr>
+                  <tr>
+                    <td>Khách hàng 5</td>
+                    <td>UQT</td>
+                    <td>20/12/2026</td>
+                    <td><span class="tag doing">Đang thực hiện</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card" id="news">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 10v4h4l10 5V5L7 10zM7 14l2 6h4l-2.5-5.5M20 9l2-2M20 15l2 2" />
+              </svg>Bảng tin nội bộ <span class="tools"><small>Quản lý và thông tin cấp trên</small><button
+                  type="button">＋ Thêm tin</button></span></h2>
+            <div class="tbl">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Loại thông tin</th>
+                    <th>Nội dung (gắn link)</th>
+                    <th>Ghi chú</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Kế hoạch hàng</td>
+                    <td><a href="#news">↗ Kế hoạch tháng 11</a></td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>Điều chỉnh giá</td>
+                    <td><a href="#news">↗ Bảng giá cập nhật</a></td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>Thay đổi sản phẩm</td>
+                    <td><a href="#news">↗ Danh mục mới</a></td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>Kế hoạch hàng</td>
+                    <td><a href="#news">↗ Kế hoạch tháng 12</a></td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>Đào tạo sản phẩm</td>
+                    <td><a href="#news">↗ Tài liệu tập huấn</a></td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card bottom">
+            <h2><svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6" />
+              </svg>Nhật ký làm việc <span class="tools"><span class="date-nav"><button type="button"
+                    aria-label="Ngày trước">‹</button><strong>Hôm nay: 11/11/2026</strong><button type="button"
+                    aria-label="Ngày sau">›</button></span><button type="button">＋ Thêm công việc</button></span></h2>
+            <div class="tbl">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Khách hàng</th>
+                    <th>Loại công việc</th>
+                    <th class="status-cell"><span class="tag todo">Chưa thực hiện</span></th>
+                    <th class="status-cell"><span class="tag doing">Đang làm</span></th>
+                    <th class="status-cell"><span class="tag" style="background:#f3ebff;color:#7545b5">Chờ duyệt</span>
+                    </th>
+                    <th class="status-cell"><span class="tag done">Đã xong</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Khách hàng 1</td>
+                    <td>UQT</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                  </tr>
+                  <tr>
+                    <td>Khách hàng 2</td>
+                    <td>CBH</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                  </tr>
+                  <tr>
+                    <td>Khách hàng 3</td>
+                    <td>SURV</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                    <td class="status-cell">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.nav-parent').forEach(b => b.addEventListener('click', () => { const menu = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(open)); menu.hidden = !open; }));
+    fetch('/api/auth?action=toi').then(r => r.json()).then(d => { const u = d.tai_khoan || {}, name = u.ten || u.ho_ten || u.email || 'Người dùng'; document.getElementById('dashboardUser').textContent = name; document.getElementById('dashboardAvatar').textContent = name.trim().split(/\s+/).slice(-2).map(s => Array.from(s)[0]).join('').toLocaleUpperCase('vi'); }).catch(() => { document.getElementById('dashboardUser').textContent = ''; });
+    const escSales = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const numSales = s => { const raw = String(s || '').trim(); const n = Number(raw.replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+    const fmtSales = n => new Intl.NumberFormat('vi-VN').format(n);
+    const fitTableRows = (tbl, count = 5) => {
+      const head = tbl.querySelector('thead'), rows = tbl.querySelectorAll('tbody tr');
+      if (!head || !rows.length) return;
+      tbl.style.maxHeight = '';
+      if (rows.length <= count) return;
+      const hbar = Math.max(0, tbl.offsetHeight - tbl.clientHeight);
+      const limit = Math.ceil(head.getBoundingClientRect().height + count * rows[0].getBoundingClientRect().height + hbar);
+      tbl.style.maxHeight = limit + 'px';
     };
-    targetCodeFilter.onchange = drawTargets;
-    drawTargets();
-    fitAllTables();
-    const brandGroups = new Map();
-    for (const sale of sales) {
-      const name = String(sale.thuong_hieu || '').trim() || 'Chưa phân loại';
-      const code = String(sale.ma_hang || '').trim();
-      if (!code) continue;
-      const key = `${name.toLocaleUpperCase('vi')}\0${code.toLocaleUpperCase('vi')}`;
-      const row = brandGroups.get(key) || { thuong_hieu: name, ma_hang: code, gia_tri: 0 };
-      row.gia_tri += numSales(sale.gia_tri);
-      brandGroups.set(key, row);
+    const fitAllTables = () => document.querySelectorAll('#overview .grid .tbl').forEach(t => fitTableRows(t));
+    window.addEventListener('resize', fitAllTables);
+    const manufacturerColors = name => { const colors = [['#e0f2fe', '#075985'], ['#dcfce7', '#166534'], ['#fef3c7', '#92400e'], ['#f3e8ff', '#6b21a8'], ['#ffe4e6', '#9f1239'], ['#ccfbf1', '#115e59'], ['#e0e7ff', '#3730a3'], ['#ffedd5', '#9a3412']]; const key = String(name).trim().toLocaleUpperCase('vi'); if (key === 'CHƯA PHÂN LOẠI') return ['#e5e7eb', '#374151']; let hash = 0; for (const c of key) hash = (hash * 31 + c.codePointAt(0)) | 0; return colors[(hash >>> 0) % colors.length]; };
+    async function loadDashboardSheets() {
+      const target = document.getElementById('targetRows'), brands = document.getElementById('brandRows'), targetCodeFilter = document.getElementById('targetCodeFilter');
+      try {
+        const r = await fetch('/api/auth?action=dashboard-data'), d = await r.json();
+        if (!r.ok) throw new Error(d.loi || 'Không tải được dữ liệu dashboard.');
+        const ts = [...(d['muc-tieu'] || []).reduce((byCode, x) => { const code = String(x.ma || '').trim(); if (!code) return byCode; const key = code.toLocaleUpperCase('vi'); const row = byCode.get(key) || { ma: code, muc_tieu: 0, hang_san_xuat: '' }; row.muc_tieu += numSales(x.muc_tieu); row.hang_san_xuat ||= String(x.hang_san_xuat || '').trim(); byCode.set(key, row); return byCode; }, new Map()).values()], sales = (d['doanh-so-thuong-hieu'] || []).filter(s => String(s.nam || '') === String(new Date().getFullYear()));
+        const targetCodes = [...new Set(ts.map(x => x.ma))].sort((a, b) => a.localeCompare(b, 'vi')), selectedTargetCode = targetCodeFilter.value;
+        targetCodeFilter.innerHTML = '<option value="">Tất cả mã hàng</option>' + targetCodes.map(c => `<option value="${escSales(c)}">${escSales(c)}</option>`).join('');
+        targetCodeFilter.value = targetCodes.includes(selectedTargetCode) ? selectedTargetCode : '';
+        const drawTargets = () => {
+          const filtered = ts.filter(x => !targetCodeFilter.value || x.ma === targetCodeFilter.value);
+          const shown = filtered;
+          target.innerHTML = shown.length ? shown.map((x, i) => { const actual = sales.filter(s => String(s.ma_hang || '').trim().toLocaleUpperCase('vi') === x.ma.toLocaleUpperCase('vi')).reduce((a, s) => a + numSales(s.so_luong), 0), goal = x.muc_tieu, pct = goal > 0 ? actual / goal * 100 : null, fill = pct === null ? 0 : Math.min(100, Math.max(0, pct)), status = pct === null ? 'neutral' : pct < 50 ? 'low' : pct < 100 ? 'progress' : 'complete', actualState = actual < goal ? 'below' : actual === goal ? 'equal' : 'above', manufacturer = String(x.hang_san_xuat || '').trim(), color = manufacturerColors(manufacturer); return `<tr><td>${i + 1}</td><td>${escSales(x.ma)}</td><td>${manufacturer ? `<span class="manufacturer-badge" style="--badge-bg:${color[0]};--badge-fg:${color[1]}">${escSales(manufacturer)}</span>` : '—'}</td><td class="num">${fmtSales(goal)}</td><td class="center"><span class="actual-badge ${actualState}">${fmtSales(actual)}</span></td><td class="center"><span class="expectation ${status}" style="--progress:${fill}%"><span>${pct === null ? '—' : `${Math.round(pct)}%`}</span></span></td></tr>`; }).join('') : '<tr><td colspan="6">Chưa có dữ liệu mục tiêu.</td></tr>';
+        };
+        targetCodeFilter.onchange = drawTargets;
+        drawTargets();
+        fitAllTables();
+        const brandGroups = new Map();
+        for (const sale of sales) {
+          const name = String(sale.thuong_hieu || '').trim() || 'Chưa phân loại';
+          const code = String(sale.ma_hang || '').trim();
+          if (!code) continue;
+          const key = `${name.toLocaleUpperCase('vi')}\0${code.toLocaleUpperCase('vi')}`;
+          const row = brandGroups.get(key) || { thuong_hieu: name, ma_hang: code, gia_tri: 0 };
+          row.gia_tri += numSales(sale.gia_tri);
+          brandGroups.set(key, row);
+        }
+        const brandRows = [...brandGroups.values()].sort((a, b) => b.gia_tri - a.gia_tri);
+        const filter = document.getElementById('brandFilter'), selected = filter.value, names = [...new Set(brandRows.map(x => x.thuong_hieu))].sort();
+        filter.innerHTML = '<option value="">Tất cả thương hiệu</option>' + names.map(n => `<option value="${escSales(n)}">${escSales(n)}</option>`).join(''); filter.value = names.includes(selected) ? selected : '';
+        const drawBrands = () => { const filtered = brandRows.filter(x => !filter.value || x.thuong_hieu === filter.value), shown = filtered; brands.innerHTML = shown.length ? shown.map((x, i) => { const color = manufacturerColors(x.thuong_hieu); return `<tr><td class="center">${i + 1}</td><td><span class="manufacturer-badge" style="--badge-bg:${color[0]};--badge-fg:${color[1]}">${escSales(x.thuong_hieu)}</span></td><td>${escSales(x.ma_hang)}</td><td class="num">${fmtSales(x.gia_tri)}</td></tr>`; }).join('') + `<tr><td colspan="3"><strong>Tổng cộng</strong></td><td class="num"><strong>${fmtSales(shown.reduce((a, x) => a + x.gia_tri, 0))}</strong></td></tr>` : '<tr><td colspan="4">Chưa có dữ liệu doanh số theo thương hiệu.</td></tr>'; };
+        filter.onchange = drawBrands; drawBrands();
+        fitAllTables();
+      } catch (e) { target.innerHTML = '<tr><td colspan="6">Không tải được dữ liệu.</td></tr>'; brands.innerHTML = `<tr><td colspan="3">${escSales(e.message)}</td></tr>`; }
     }
-     const brandRows = [...brandGroups.values()].sort((a,b)=>b.gia_tri-a.gia_tri);
-    const filter = document.getElementById('brandFilter'), selected = filter.value, names = [...new Set(brandRows.map(x=>x.thuong_hieu))].sort();
-    filter.innerHTML = '<option value="">Tất cả thương hiệu</option>' + names.map(n=>`<option value="${escSales(n)}">${escSales(n)}</option>`).join(''); filter.value = names.includes(selected) ? selected : '';
-    const drawBrands = () => { const filtered = brandRows.filter(x=>!filter.value || x.thuong_hieu===filter.value), shown = filtered; brands.innerHTML = shown.length ? shown.map((x,i)=>{const color=manufacturerColors(x.thuong_hieu);return `<tr><td class="center">${i + 1}</td><td><span class="manufacturer-badge" style="--badge-bg:${color[0]};--badge-fg:${color[1]}">${escSales(x.thuong_hieu)}</span></td><td>${escSales(x.ma_hang)}</td><td class="num">${fmtSales(x.gia_tri)}</td></tr>`;}).join('') + `<tr><td colspan="3"><strong>Tổng cộng</strong></td><td class="num"><strong>${fmtSales(shown.reduce((a,x)=>a+x.gia_tri,0))}</strong></td></tr>` : '<tr><td colspan="4">Chưa có dữ liệu doanh số theo thương hiệu.</td></tr>'; };
-     filter.onchange = drawBrands; drawBrands();
-     fitAllTables();
-  } catch (e) { target.innerHTML = '<tr><td colspan="6">Không tải được dữ liệu.</td></tr>'; brands.innerHTML = `<tr><td colspan="3">${escSales(e.message)}</td></tr>`; }
-}
-async function loadSales() {
-  const body = document.getElementById('salesRows'), note = document.getElementById('salesNote');
-  try {
-    const r = await fetch('/api/auth?action=doanh-so');
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.loi || 'Không đọc được dữ liệu.');
-    const scope = d.scope || 'all';
-    const scopeNote = scope === 'mine' ? 'Chỉ hiển thị khách hàng được phân công cho bạn.'
-      : scope === 'unassigned' ? 'Tài khoản chưa có trong bảng phân công khách hàng – đang hiển thị tất cả.'
-      : 'Doanh số và mục tiêu lấy từ Google Sheets.';
-    const grouped = new Map();
-    for (const x of d.rows || []) {
-      const name = String(x.khach || '').trim(); if (!name) continue;
-      const key = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').replace(/\s+/g, ' ').toLocaleUpperCase('vi');
-      const row = grouped.get(key) || { khach: name, doanh_so: 0, muc_tieu: 0, hasTarget: false };
-      row.doanh_so += numSales(x.doanh_so ?? x.gia_tri);
-      if (x.muc_tieu !== undefined && x.muc_tieu !== '') { row.muc_tieu += numSales(x.muc_tieu); row.hasTarget = true; }
-      grouped.set(key, row);
+    async function loadSales() {
+      const body = document.getElementById('salesRows'), note = document.getElementById('salesNote');
+      try {
+        const r = await fetch('/api/auth?action=doanh-so');
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.loi || 'Không đọc được dữ liệu.');
+        const scope = d.scope || 'all';
+        const scopeNote = scope === 'mine' ? 'Chỉ hiển thị khách hàng được phân công cho bạn.'
+          : scope === 'unassigned' ? 'Tài khoản chưa có trong bảng phân công khách hàng – đang hiển thị tất cả.'
+            : 'Doanh số và mục tiêu lấy từ Google Sheets.';
+        const grouped = new Map();
+        for (const x of d.rows || []) {
+          const name = String(x.khach || '').trim(); if (!name) continue;
+          const key = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').replace(/\s+/g, ' ').toLocaleUpperCase('vi');
+          const row = grouped.get(key) || { khach: name, doanh_so: 0, muc_tieu: 0, hasTarget: false };
+          row.doanh_so += numSales(x.doanh_so ?? x.gia_tri);
+          if (x.muc_tieu !== undefined && x.muc_tieu !== '') { row.muc_tieu += numSales(x.muc_tieu); row.hasTarget = true; }
+          grouped.set(key, row);
+        }
+        const allRows = [...grouped.values()].sort((a, b) => b.doanh_so - a.doanh_so);
+        if (!allRows.length) { body.innerHTML = '<tr><td colspan="3">' + (scope === 'mine' ? 'Chưa có doanh số cho khách hàng được phân công cho bạn.' : 'Chưa có dữ liệu doanh số.') + '</td></tr>'; note.textContent = scopeNote; return; }
+        const filter = document.getElementById('customerFilter'), selected = filter.value, names = [...new Set(allRows.map(x => x.khach))].sort((a, b) => a.localeCompare(b, 'vi'));
+        filter.innerHTML = '<option value="">Tất cả khách hàng</option>' + names.map(n => `<option value="${escSales(n)}">${escSales(n)}</option>`).join('');
+        filter.value = names.includes(selected) ? selected : '';
+        const drawSales = () => {
+          const filtered = allRows.filter(x => !filter.value || x.khach === filter.value);
+          const shown = filtered;
+          body.innerHTML = shown.map((x, i) => `<tr><td class="center">${i + 1}</td><td>${escSales(x.khach)}</td><td class="num">${fmtSales(x.doanh_so)}</td></tr>`).join('');
+        };
+        filter.onchange = drawSales;
+        drawSales();
+        fitAllTables();
+        note.textContent = scopeNote;
+      } catch (e) { body.innerHTML = '<tr><td colspan="4">Không tải được dữ liệu doanh số.</td></tr>'; note.textContent = e.message; }
     }
-    const allRows = [...grouped.values()].sort((a, b) => b.doanh_so - a.doanh_so);
-    if (!allRows.length) { body.innerHTML = '<tr><td colspan="3">' + (scope === 'mine' ? 'Chưa có doanh số cho khách hàng được phân công cho bạn.' : 'Chưa có dữ liệu doanh số.') + '</td></tr>'; note.textContent = scopeNote; return; }
-    const filter = document.getElementById('customerFilter'), selected = filter.value, names = [...new Set(allRows.map(x => x.khach))].sort((a, b) => a.localeCompare(b, 'vi'));
-    filter.innerHTML = '<option value="">Tất cả khách hàng</option>' + names.map(n => `<option value="${escSales(n)}">${escSales(n)}</option>`).join('');
-    filter.value = names.includes(selected) ? selected : '';
-    const drawSales = () => {
-      const filtered = allRows.filter(x => !filter.value || x.khach === filter.value);
-      const shown = filtered;
-      body.innerHTML = shown.map((x, i) => `<tr><td class="center">${i + 1}</td><td>${escSales(x.khach)}</td><td class="num">${fmtSales(x.doanh_so)}</td></tr>`).join('');
-    };
-    filter.onchange = drawSales;
-    drawSales();
-    fitAllTables();
-    note.textContent = scopeNote;
-  } catch (e) { body.innerHTML = '<tr><td colspan="4">Không tải được dữ liệu doanh số.</td></tr>'; note.textContent = e.message; }
-}
-loadSales();
-loadDashboardSheets();
-</script>
-</body></html>
+    loadSales();
+    loadDashboardSheets();
+  </script>
+</body>
+
+</html>
