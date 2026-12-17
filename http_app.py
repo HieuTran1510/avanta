@@ -1274,7 +1274,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/nhat-ky-sheet/cong-tac/":
                 page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "cong-tac", "index.html"), "rb").read()
-                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
+                self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/nhat-ky-sheet/khach-hang/":
                 page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "khach-hang", "index.html"), "rb").read()
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
