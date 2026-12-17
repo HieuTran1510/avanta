@@ -277,6 +277,12 @@
     try{
       var cv=await goi('/api/auth?action=cong-viec');
       var viec=(cv&&(cv.viec||cv.rows))||[];
+      // API cong-viec trả fields: ma_cv, noi_dung, khach_hang, nguoi_tao, ngay, ket_qua, nhom…
+      // Chuẩn hóa về tên trường ewTroLyCtxThem dùng (ma/ten/cdt/han/ket_qua/nv/khach).
+      viec=viec.map(function(v){return {
+        ma:v.ma_cv||'', ten:v.noi_dung||'', cdt:v.nhom||v.loai_ma||'',
+        han:v.ngay||'', ket_qua:v.ket_qua||'',
+        nv:v.nguoi_tao||'', khach:v.khach_hang||''};});
       if(viec.length){
         var toiTen=(CUR&&CUR.ten)||'';
         var cuaToi=viec.filter(function(v){return toiTen&&(v.nv===toiTen||v.khach===toiTen);});
