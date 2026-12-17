@@ -111,6 +111,7 @@ td input:hover{border-color:var(--line)}
 const KY=['Người lập','Trưởng Bộ phận','TCKT','Phê duyệt'];
 const KP=[['ve','Vé máy bay/đi lại'],['ks','Khách sạn'],['an','Ăn'],['tk','Tiếp khách'],['khac','Chi phí khác']];
 const $=s=>document.querySelector(s);
+const EMBED=new URLSearchParams(location.search).has('embed');
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dmy=s=>s?s.split('-').reverse().join('/'):'…/…/……';
@@ -120,7 +121,7 @@ const tong=o=>KP.reduce((a,[k])=>a+(+o?.[k]||0),0);
 const ngayCong=(a,b)=>a&&b?Math.round((new Date(b)-new Date(a))/864e5)+1:0;
 let token=true,D=null,tab='tat',chon=null,sua=null,tim='';
 
-async function api(fn,...args){const r=await fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error);return j.data}
+async function api(fn,...args){const r=await fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||j.loi||'Yêu cầu thất bại');return j.data}
 function hienLogin(m){$('#login').hidden=false;$('#app').hidden=true;$('#who').hidden=true;$('#lerr').textContent=m||''}
 const loi=e=>{if(/phiên|đăng nhập/i.test(e.message))hienLogin(e.message);else toast('Lỗi: '+e.message)};
 async function tai(giuChon){
@@ -266,10 +267,11 @@ $('#pane').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const r=D.r
 $('#moi').onclick=()=>{chon=null;veDs();const u=D.user;
  form({id:'',tu:'',den:'',diaDiem:'',boPhan:u.bp||'',phuTrach:u.ten,thanhPhan:[{ten:u.ten,bp:u.bp||''}],mucDich:'',noiDung:'',kinhPhi:{}})};
  $('#login').onsubmit=e=>e.preventDefault();
- $('#out').onclick=()=>location.href='/api/auth?action=dang-xuat';
+ $('#out').onclick=()=>{if(!EMBED)location.href='/api/auth?action=dang-xuat'};
 function ve(){veDs();const r=D.rows.find(x=>x.id===chon);if(r)xem(r);else $('#pane').innerHTML='<p class="empty">Chọn một tờ trình bên trái, hoặc bấm “+ Tạo tờ trình”.</p>'}
 let tt;function toast(m){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),3000)}
-tai();
+ if(EMBED){document.querySelector('header.band').hidden=true;$('#login').hidden=true;$('#out').hidden=true;$('main').style.margin='0';$('main').style.padding='10px';document.querySelectorAll('.who a').forEach(a=>a.hidden=true)}
+ tai();
 </script>
 </body>
 </html>

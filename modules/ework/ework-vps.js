@@ -209,9 +209,7 @@
     }catch(e){ewThongBaoLoi(box,e);}
   }
   if(SSO){
-    window.pgCongTac=function(){setTimeout(window.ewCtLoad,0);return '<div class="ph"><h1>Công tác</h1><span class="stamp">FOM318 · đăng ký, duyệt 4 cấp, báo cáo và quyết toán</span><div class="sp"></div><button class="btn pri" onclick="ewCtLoad()">↻ Tải dữ liệu</button></div><div id="ewCtRoot"><div class="empty">Đang tải Công tác…</div></div>';};
-    window.ewCtLoad=function(){var r=document.getElementById('ewCtRoot');if(!r)return;r.innerHTML='<div class="empty">Cầu SSO Công tác cần backend AVANTA chuyển tiếp API Nhật ký. Cấu hình NHATKY_SCRIPT_URL, NHATKY_PROXY_SECRET và NHATKY_USER_MAP trên VPS; API sẽ ánh xạ tài khoản trước khi gọi ctTai/ctLuu/ctDuyet/ctTraLai/ctBaoCao.</div>';};
-    window.ewCtLoad();
+    window.pgCongTac=function(){return '<iframe title="Quản lý công tác" src="/nhat-ky-sheet/cong-tac/?embed=ework" style="width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:12px;background:#eef1f7"></iframe>';};
     window.pgTkDs=function(){
       setTimeout(ewTaiDsLoad,0);
       return '<div class="ph"><h1>Tài khoản hệ thống</h1><span class="stamp">Dữ liệu thật từ AVANTA</span><div class="sp"></div><button class="btn pri" onclick="__ewTkThem()">+ Tạo tài khoản</button></div>'
