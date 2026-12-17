@@ -21,17 +21,17 @@ class SidebarsHidden(unittest.TestCase):
             self.assertIn('href="/dashboard-kinh-doanh"', s, name)
             self.assertIn("app-sidebar{display:flex!important}", s, name)
 
-    def test_root_redirects_to_ework_by_default_else_dashboard(self):
+    def test_root_redirects_to_ework_by_default(self):
         s = read("http_app.py")
         self.assertIn('if user and user.get("vai_tro") in ("admin", "nhan_vien", "quan_ly"):', s)
-        self.assertIn('"/ework/" if ework_service.allowed(user) else "/dashboard-kinh-doanh#overview"', s)
+        self.assertIn('self.send_header("Location", "/ework/")', s)
         login = read("dang_nhap.html")
-        self.assertIn("account?.module_roles?.ework", login)
-        self.assertIn("'/ework/'", login)
+        self.assertIn(": '/ework/';", login)
+        self.assertNotIn("/dashboard-kinh-doanh", login)
 
-    def test_sales_dashboard_route_uses_dashboard_for_admin_and_staff(self):
+    def test_dashboard_route_redirects_to_ework(self):
         s = read("http_app.py")
-        self.assertIn('page = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read()', s)
+        self.assertIn('elif u.path in ("/dashboard-kinh-doanh", "/dashboard-kinh-doanh/"):', s)
 
     def test_dashboard_sidebar_uses_white_theme(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))

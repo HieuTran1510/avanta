@@ -87,7 +87,14 @@ class EworkRoutes(unittest.TestCase):
         st, h, _ = self.req("/", "e5f6a7b8")
         self.assertEqual((st, h["Location"]), (302, "/ework/"))
         st, h, _ = self.req("/", "c9d0e1f2")
-        self.assertEqual((st, h["Location"]), (302, "/dashboard-kinh-doanh#overview"))
+        self.assertEqual((st, h["Location"]), (302, "/ework/"))
+
+    def test_dashboard_cu_chuyen_sang_ework(self):
+        for cookie in ("a1b2c3d4", "c9d0e1f2"):
+            st, h, _ = self.req("/dashboard-kinh-doanh", cookie)
+            self.assertEqual((st, h["Location"]), (302, "/ework/"))
+        st, h, _ = self.req("/dashboard-kinh-doanh/", "a1b2c3d4")
+        self.assertEqual((st, h["Location"]), (302, "/ework/"))
 
     def test_chan_doc_file_ngoai_thu_muc(self):
         for p in ("/ework/../http_app.py", "/ework/%2e%2e/http_app.py", "/ework/lam-viec-apps/%2e%2e/%2e%2e/%2e%2e/settings.py",

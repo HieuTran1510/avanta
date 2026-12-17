@@ -85,8 +85,7 @@ $('#forgot').onclick = e => { e.preventDefault(); show('Liên hệ quản trị 
 const tiep = new URLSearchParams(location.search).get('tiep');
  const go = account => {
    const target = tiep && tiep.startsWith('/') && !tiep.startsWith('//') ? tiep
-     : (account?.vai_tro === 'admin' || (account?.tabs || []).includes('ework') || ['user', 'admin'].includes(account?.module_roles?.ework)) ? '/ework/'
-     : account?.vai_tro === 'nhan_vien' ? '/dashboard-kinh-doanh' : '/';
+     : '/ework/';
    location.replace(target);
  };
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {

@@ -1193,7 +1193,7 @@ class Handler(BaseHTTPRequestHandler):
                         else next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None))
                 if user and user.get("vai_tro") in ("admin", "nhan_vien", "quan_ly"):
                     self.send_response(302)
-                    self.send_header("Location", "/ework/" if ework_service.allowed(user) else "/dashboard-kinh-doanh#overview")
+                    self.send_header("Location", "/ework/")
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
@@ -1219,9 +1219,11 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/tong-quan":
                 page = open(PAGE_FILE["tong_quan.html"], "rb").read()
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
-            elif u.path == "/dashboard-kinh-doanh":
-                page = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read()
-                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
+            elif u.path in ("/dashboard-kinh-doanh", "/dashboard-kinh-doanh/"):
+                self.send_response(302)
+                self.send_header("Location", "/ework/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
             elif u.path in ("/cong-viec", "/ban-hang/cong-viec"):
                 page = open(os.path.join(HERE, "pages", "ban-hang", "cong_viec.html"), "rb").read()
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
