@@ -311,7 +311,7 @@
     return dong;
   }
   async function ewAsk(q){
-    q=String(q||'').trim();if(!q)return;
+    q=String(q||'').trim().slice(0,8000);if(!q)return;
     var c=document.getElementById('chat');if(!c)return;
     c.insertAdjacentHTML('beforeend','<div style="align-self:flex-end;background:var(--brand);color:#fff;border-radius:10px;padding:8px 12px;max-width:70%">'+ewEsc(q)+'</div>');
     var wid='ewChatWait'+Date.now();
@@ -320,7 +320,18 @@
     try{
       var ctxThem=(await ewTroLyCtxThem()).join('\n');
       var bh=ewBhChiTiet(q);
-      var prompt='Bạn là trợ lý AI hữu ích. Trả lời tiếng Việt. Với câu hỏi kiến thức chung, giải thích, tư vấn hoặc soạn thảo ngoài dữ liệu nội bộ, hãy trả lời bình thường bằng kiến thức của bạn; nói rõ khi không chắc. Với thông tin AVANTA/eWork, chỉ khẳng định điều có trong dữ liệu được cung cấp, không suy đoán; nếu phần dữ liệu liên quan không được kết nối hoặc không có bản ghi thì nói rõ. Dữ liệu UI/demo/khung không phải dữ liệu nghiệp vụ thật. Khi có dữ liệu, trả lời trực tiếp và nêu số liệu/ngày/khách/mã liên quan.\nNGỮ CẢNH NGƯỜI DÙNG VÀ BÁN HÀNG TỔNG HỢP:\n'+ewTroLyCtx()+(bh?'\n'+bh:'')+(ctxThem?'\n'+ctxThem:'')+'\n\nCÂU HỎI: '+q+'\n\nChỉ trả JSON hợp lệ dạng {"trả_lời":"..."}.';
+      var huongDan='Bạn là trợ lý AI hữu ích. Trả lời tiếng Việt. Với câu hỏi kiến thức chung, giải thích, tư vấn hoặc soạn thảo ngoài dữ liệu nội bộ, hãy trả lời bình thường bằng kiến thức của bạn; nói rõ khi không chắc. Với thông tin AVANTA/eWork, chỉ khẳng định điều có trong dữ liệu được cung cấp, không suy đoán; nếu phần dữ liệu liên quan không được kết nối hoặc không có bản ghi thì nói rõ. Dữ liệu UI/demo/khung không phải dữ liệu nghiệp vụ thật. Khi có dữ liệu, trả lời trực tiếp và nêu số liệu/ngày/khách/mã liên quan.\nChỉ trả JSON hợp lệ dạng {"trả_lời":"..."}.';
+      var dau='\nNGỮ CẢNH NGƯỜI DÙNG VÀ BÁN HÀNG TỔNG HỢP:\n'+ewTroLyCtx()+(bh?'\n'+bh:'');
+      var cuoi='\n\nCÂU HỎI: '+q+'\n\n'+huongDan.slice(huongDan.indexOf('Chỉ trả JSON'));
+      var them=ctxThem?'\n'+ctxThem:'';
+      var maxPrompt=28000,room=Math.max(0,maxPrompt-huongDan.length-dau.length-cuoi.length);
+      if(them.length>room)them='\n'+them.slice(0,Math.max(0,room-60))+'\n[Ngữ cảnh phụ đã rút gọn để vừa giới hạn]';
+      var prompt=huongDan+dau+them+cuoi;
+      if(prompt.length>maxPrompt){
+        var themRoom=Math.max(0,maxPrompt-huongDan.length-dau.length-cuoi.length-60);
+        them='\n'+them.slice(1,themRoom)+'\n[Ngữ cảnh phụ đã rút gọn để vừa giới hạn]';
+        prompt=huongDan+dau+them+cuoi;
+      }
       var d=await goi('/api/ework/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,images:[]})});
       var kq=d&&d.ket_qua;
       var ans=(kq&&typeof kq==='object')?(kq['trả_lời']||kq.tra_loi||kq.text||kq.answer||kq.nội_dung||JSON.stringify(kq,null,2)):String(kq||'');

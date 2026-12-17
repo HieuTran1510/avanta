@@ -105,6 +105,8 @@ class EworkRoutes(unittest.TestCase):
         self.assertIn("v.hang", b.decode())
         self.assertIn("kiến thức chung", b.decode())
         self.assertIn("NHẬT KÝ CRM", b.decode())
+        self.assertIn("maxPrompt=28000", b.decode())
+        self.assertIn("Ngữ cảnh phụ đã rút gọn", b.decode())
         st, h, b = self.req("/ework/", "a1b2c3d4")
         self.assertEqual(st, 200)
         self.assertIn(".gtstick{position:sticky;top:88px", b.decode())
