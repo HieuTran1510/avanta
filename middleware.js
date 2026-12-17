@@ -15,6 +15,7 @@ const TABS = {
   "so-sanh": ["/so-sanh"],
   "crm": ["/crm", "/nhat-ky"],
   "hop-dong": ["/hop-dong-app"],
+  "ework": ["/ework", "/api/ework"],
   "phieu-ho-tro": ["/phieu-ho-tro", "/api/auth"],
 };
 const ROLES = {

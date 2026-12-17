@@ -205,7 +205,7 @@ html body .hero{padding-left:0!important}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TAB_NAME = { 'goi-thau': 'Gói thầu', 'bao-gia': 'Báo giá', 'co-so-y-te': 'Cơ sở y tế', 'trung-thau': 'Kết quả Test', 'duong-huyet': 'Kết quả Đường huyết', 'so-sanh': 'So sánh', 'crm': 'CRM', 'hop-dong': 'Quản lý hợp đồng' };
+const TAB_NAME = { 'goi-thau': 'Gói thầu', 'bao-gia': 'Báo giá', 'co-so-y-te': 'Cơ sở y tế', 'trung-thau': 'Kết quả Test', 'duong-huyet': 'Kết quả Đường huyết', 'so-sanh': 'So sánh', 'crm': 'CRM', 'hop-dong': 'Quản lý hợp đồng', 'ework': 'ADC eWork' };
 const ST_NAME = { cho_duyet: 'Chờ duyệt', hoat_dong: 'Hoạt động', khoa: 'Đã khóa' };
 const when = s => s ? new Date(s).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '–';
 let ROLES = {}, ME = null;

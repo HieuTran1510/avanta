@@ -13,6 +13,7 @@ from settings import (LOCAL_ADMIN, LOCAL_EMAIL, LOCAL_PASSWORD, LOCAL_SESSION, L
                       CRM_BANGS, PAGE_FILE)
 from local_data import (read_google_tab, local_user, build_local_sales_work, crm_thuc_hien, normalize_sales_key)
 from vimda_service import (fetch, detail, search, latest, run_update, index_info)
+import ework_service
 
 
 def _local_users():
@@ -134,8 +135,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def hide_sales_sidebar(self, page):
         # Remove page-local/previously injected sidebars before adding shared navigation.
-        page = re.sub(rb'<aside\b(?=[^>]*class="[^"]*(?:dashboard-sidebar|avanta-dashboard-sidebar)[^"]*")[^>]*>.*?</aside>', b"", page, flags=re.S)
-        page = page.replace(b"html body{padding-left:256px!important}", b"html body{padding-left:280px!important}")
+        page = re.sub(rb'<aside\b(?=[^>]*class="[^"]*(?:side|dashboard-sidebar|avanta-dashboard-sidebar)[^"]*")[^>]*>.*?</aside>', b"", page, flags=re.S)
+        page = re.sub(rb'html body\{padding-left:\d+px!important\}', b'html body{padding-left:280px!important}', page)
         page = page.replace(b"html body .app-sidebar{display:flex!important}", b"html body .app-sidebar{display:none!important}")
         dashboard = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read().decode("utf-8")
         sidebar = re.search(r'<aside class="side">.*?</aside>', dashboard, re.S)
@@ -147,7 +148,9 @@ class Handler(BaseHTTPRequestHandler):
             markup = markup.replace('href="#overview"', 'href="/dashboard-kinh-doanh#overview"')
         if page_path == "/tong-quan":
             markup = markup.replace('href="/tong-quan"', 'class="active" href="/tong-quan"', 1)
-        group = "customer" if page_path == "/dashboard-khach-hang" else "tender" if page_path in ("/goi-thau", "/bao-gia", "/co-so-y-te", "/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet") else ""
+        elif page_path in ("/index.html", "/tra-cuu"):
+            markup = markup.replace('href="/index.html"', 'class="active" href="/index.html"', 1)
+        group = "customer" if page_path == "/dashboard-khach-hang" else "contracts" if page_path.startswith("/hop-dong-app/") else "tender" if page_path in ("/goi-thau", "/bao-gia", "/co-so-y-te", "/trung-thau", "/duong-huyet", "/so-sanh", "/so-sanh-duong-huyet") else ""
         if group:
             markup = markup.replace(f'id="{group}-subnav" hidden', f'id="{group}-subnav"')
             markup = markup.replace(f'aria-controls="{group}-subnav">', f'aria-controls="{group}-subnav" aria-expanded="true">')
@@ -161,7 +164,9 @@ class Handler(BaseHTTPRequestHandler):
             markup = markup.replace('href="/dashboard-khach-hang#tenders"', 'href="#tenders"')
             markup = markup.replace('href="/dashboard-khach-hang#worklog"', 'href="#worklog"')
             markup = markup.replace('href="/dashboard-khach-hang#rating"', 'href="#rating"')
-        style = (b'<style>.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;color:#111827}.avanta-dashboard-sidebar .brand img{display:block;width:208px;max-width:100%;height:auto;margin:0 auto}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:inherit;text-align:left}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:36px;box-sizing:border-box;padding:8px 9px;color:#1f2937;text-decoration:none;font-size:12px}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}body{padding-left:280px!important}@media(max-width:700px){body{padding-left:220px!important}}.target-table{table-layout:fixed;width:100%}.target-table th:nth-child(1){width:6%}.target-table th:nth-child(2){width:16%}.target-table th:nth-child(3){width:22%}.target-table th:nth-child(4){width:18%}.target-table th:nth-child(5){width:19%}.target-table th:nth-child(6){width:19%}.target-table th:nth-child(5),.target-table th:nth-child(6){text-align:center!important;text-indent:0!important;padding-left:0!important;padding-right:0!important}.target-table td:nth-child(5),.target-table td:nth-child(6){text-align:center!important}.target-table td.center .actual-badge{display:flex;width:72px;min-width:72px;margin-inline:auto;justify-content:center;text-align:center}.target-table td.center .expectation{display:block;position:relative;width:176px;max-width:100%;height:23px;margin-inline:auto;overflow:hidden;border-radius:999px;background:#e8edf4;color:#16478f;font-size:10px;font-weight:600;line-height:23px;text-align:center;white-space:nowrap}.target-table td.center .expectation::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--progress,0%);border-radius:inherit;background:#fecaca}.target-table td.center .expectation.progress::before{background:#bfdbfe}.target-table td.center .expectation.complete::before{background:#a7f3d0}.target-table td.center .expectation span{position:relative;z-index:1}.target-toggle{display:block;margin-left:auto;padding:5px 11px;border:1px solid #ffffff88;border-radius:7px;background:#fff;color:#1268bd;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.target-toggle[hidden]{display:none}</style>')
+        style = (b'<style>.avanta-dashboard-sidebar{position:fixed;z-index:11000;inset:0 auto 0 0;width:280px;height:100vh;overflow:auto;box-sizing:border-box;background:#fff;color:#111827;padding:24px 12px;font:14px "Be Vietnam Pro",system-ui,sans-serif;border-right:1px solid #e5e7eb}.avanta-dashboard-sidebar .brand{font-size:22px;font-weight:700;padding:0 12px 18px;color:#111827}.avanta-dashboard-sidebar .brand img{display:block;width:200px;max-width:100%;height:58px;object-fit:contain;margin:0 auto}.avanta-dashboard-sidebar nav{display:grid;gap:3px}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{display:flex;align-items:center;gap:11px;height:42px;min-height:42px;box-sizing:border-box;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#111827;text-decoration:none;font:600 15px/1.35 "Be Vietnam Pro",system-ui,sans-serif;text-align:left;letter-spacing:normal;box-shadow:none!important;transform:none!important;appearance:none}.avanta-dashboard-sidebar nav>a:hover,.avanta-dashboard-sidebar .nav-parent:hover,.avanta-dashboard-sidebar .nav-parent[aria-expanded="true"]{background:#f1f5f9}.avanta-dashboard-sidebar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.avanta-dashboard-sidebar .nav-parent{width:100%;cursor:pointer}.avanta-dashboard-sidebar .chevron{width:14px;height:14px;margin-left:auto}.avanta-dashboard-sidebar .subnav{display:grid;gap:3px;margin:2px 0 5px 22px;padding-left:11px;border-left:1px solid #d1d5db}.avanta-dashboard-sidebar .subnav[hidden]{display:none}.avanta-dashboard-sidebar .subnav a{display:block;height:36px;box-sizing:border-box;padding:8px 9px;color:#1f2937;text-decoration:none;font:500 13px/1.35 "Be Vietnam Pro",system-ui,sans-serif}.avanta-dashboard-sidebar .subnav a:hover{background:#f1f5f9}.avanta-dashboard-sidebar a.active{background:#e5e7eb;color:#111827;font-weight:500}.avanta-dashboard-sidebar nav>a,.avanta-dashboard-sidebar .nav-parent{font-family:"Be Vietnam Pro",system-ui,sans-serif!important;font-size:15px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:normal!important}@media(max-width:700px){.avanta-dashboard-sidebar{width:220px}}body{padding-left:280px!important}.app{grid-template-columns:minmax(0,1fr)!important}@media(max-width:760px){html body{padding-left:220px!important}body{padding-left:220px!important}}.target-table{table-layout:fixed;width:100%}.target-table th:nth-child(1){width:6%}.target-table th:nth-child(2){width:16%}.target-table th:nth-child(3){width:22%}.target-table th:nth-child(4){width:18%}.target-table th:nth-child(5){width:19%}.target-table th:nth-child(6){width:19%}.target-table th:nth-child(5),.target-table th:nth-child(6){text-align:center!important;text-indent:0!important;padding-left:0!important;padding-right:0!important}.target-table td:nth-child(5),.target-table td:nth-child(6){text-align:center!important}.target-table td.center .actual-badge{display:flex;width:72px;min-width:72px;margin-inline:auto;justify-content:center;text-align:center}.target-table td.center .expectation{display:block;position:relative;width:176px;max-width:100%;height:23px;margin-inline:auto;overflow:hidden;border-radius:999px;background:#e8edf4;color:#16478f;font-size:10px;font-weight:600;line-height:23px;text-align:center;white-space:nowrap}.target-table td.center .expectation::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--progress,0%);border-radius:inherit;background:#fecaca}.target-table td.center .expectation.progress::before{background:#bfdbfe}.target-table td.center .expectation.complete::before{background:#a7f3d0}.target-table td.center .expectation span{position:relative;z-index:1}.target-toggle{display:block;margin-left:auto;padding:5px 11px;border:1px solid #ffffff88;border-radius:7px;background:#fff;color:#1268bd;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.target-toggle[hidden]{display:none}</style>')
+        if page_path.startswith("/hop-dong-app/"):
+            style = b'<link rel="stylesheet" href="/hop-dong-app/static/shared-sidebar.css">'
         if b"</head>" in page:
             page = page.replace(b"</head>", style + b"</head>", 1)
         else:
@@ -172,12 +177,82 @@ class Handler(BaseHTTPRequestHandler):
                 b"<style>@media(min-width:761px){html body{padding-left:280px!important}}.wrap{width:auto!important;max-width:none!important;margin:0!important;padding:24px 24px 64px!important;box-sizing:border-box}.layout{width:100%;max-width:none!important}.layout>main{min-width:0}</style></head>",
                 1,
             )
-        sidebar_script = b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script>'
+        sidebar_script = (b'<script src="/hop-dong-app/static/shared-sidebar.js" defer></script>'
+                         if page_path.startswith("/hop-dong-app/") else
+                         b'<script>document.querySelectorAll(".avanta-dashboard-sidebar .nav-parent").forEach(b=>b.addEventListener("click",()=>{const m=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));m.hidden=!o}));</script>')
         if b"<body>" in page:
             page = page.replace(b"<body>", b"<body>" + markup.encode("utf-8") + sidebar_script, 1)
         else:
             page = markup.encode("utf-8") + sidebar_script + page
         return page
+
+    def _ework_user(self):
+        """Người đang đăng nhập AVANTA (cookie mc_local) – None nếu chưa đăng nhập."""
+        session = SimpleCookie(self.headers.get("Cookie", "")).get("mc_local")
+        value = session.value if session else ""
+        if not value:
+            return None
+        if LOCAL_ADMIN and HOST == "127.0.0.1" and hmac.compare_digest(value, LOCAL_SESSION):
+            return {**local_user(), "vai_tro": "admin"}
+        return next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None)
+
+    def _ework_send(self, code, body, ctype):
+        data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Robots-Tag", "noindex, nofollow")
+            self.send_header("Referrer-Policy", "same-origin")
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def serve_ework(self, u, p):
+        """ADC eWork: /ework/ (trang + file tĩnh), GET /api/ework/drive, POST /api/ework/ai. Bắt buộc đăng nhập."""
+        user = self._ework_user()
+        is_api = u.path.startswith("/api/ework/")
+        if user is None:
+            if is_api:
+                return self._ework_send(401, {"loi": "Chưa đăng nhập."}, "application/json; charset=utf-8")
+            self.send_response(302)
+            self.send_header("Location", "/dang-nhap?tiep=" + urllib.parse.quote("/ework/"))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if not ework_service.allowed(user):
+            return self._ework_send(403, {"loi": "Tài khoản chưa được cấp quyền ADC eWork trong Quản trị AVANTA."},
+                                    "application/json; charset=utf-8")
+        try:
+            if u.path == "/api/ework/drive" and self.command == "GET":
+                kq = ework_service.drive(p.get("id", ""), p.get("kieu", ""), getattr(v, "SSL_CTX", None))
+                return self._ework_send(200, kq, "application/json; charset=utf-8")
+            if u.path == "/api/ework/ai" and self.command == "POST":
+                n = int(self.headers.get("Content-Length", "0") or 0)
+                if n <= 0 or n > ework_service.AI_MAX_BODY:
+                    return self._ework_send(413, {"loi": "Dữ liệu gửi AI trống hoặc quá lớn (tối đa 16 MB)."}, "application/json; charset=utf-8")
+                try:
+                    body = json.loads(self.rfile.read(n))
+                except ValueError:
+                    return self._ework_send(400, {"loi": "Dữ liệu gửi lên không hợp lệ."}, "application/json; charset=utf-8")
+                return self._ework_send(200, {"ket_qua": ework_service.ai(body)}, "application/json; charset=utf-8")
+            if is_api or self.command != "GET":
+                return self._ework_send(404, {"loi": "Không tìm thấy."}, "application/json; charset=utf-8")
+            if u.path == "/ework":
+                self.send_response(301)
+                self.send_header("Location", "/ework/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            path = ework_service.resolve(u.path[len("/ework/"):])
+            if not path:
+                return self._ework_send(404, "Không tìm thấy".encode(), "text/plain; charset=utf-8")
+            return self._ework_send(200, ework_service.page(path, user), ework_service.content_type(path))
+        except ework_service.EworkError as e:
+            return self._ework_send(e.code, {"loi": e.msg}, "application/json; charset=utf-8")
 
     def serve_sales_dashboard(self):
         cookies = SimpleCookie(self.headers.get("Cookie", ""))
@@ -296,7 +371,8 @@ class Handler(BaseHTTPRequestHandler):
             local_path = request_url.path.removeprefix("/hop-dong-app") or "/"
             if local_path.startswith("/static/") and self.command == "GET":
                 static_roots = (os.path.join(root, "public", "static"),
-                                os.path.join(HERE, "hop-dong", "public", "static"))
+                                os.path.join(HERE, "hop-dong", "public", "static"),
+                                os.path.join(HERE, "assets"))
                 file_path = next((os.path.realpath(os.path.join(static_root, local_path[8:]))
                                   for static_root in static_roots
                                   if os.path.isfile(os.path.join(static_root, local_path[8:]))
@@ -313,16 +389,24 @@ class Handler(BaseHTTPRequestHandler):
                     inner.rfile = io.BytesIO(raw)
                     inner.command = self.command
                     inner.path = local_path + (("?" + request_url.query) if request_url.query else "")
-                    inner.wfile = self.wfile
                     inner.sent_headers = []
+                    inner.status = 200
+                    inner.buffer_html = False
+                    inner.wfile = None
                 def send_response(inner, code, message=None): inner.status = code
                 def send_header(inner, key, value): inner.sent_headers.append((key, value))
                 def end_headers(inner):
+                    content_type = next((v for k, v in inner.sent_headers if k.lower() == "content-type"), "")
+                    inner.buffer_html = "text/html" in content_type.lower()
+                    if inner.buffer_html:
+                        inner.wfile = io.BytesIO()
+                        return
                     self.send_response(inner.status)
                     for key, value in inner.sent_headers:
                         if key.lower() not in ("content-length", "server", "date", "connection", "set-cookie"):
                             self.send_header(key, value)
                     self.end_headers()
+                    inner.wfile = self.wfile
             forward = ForwardHandler()
             parsed = urllib.parse.urlsplit(forward.path)
             ctx, status = None, 200
@@ -339,6 +423,15 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 if ctx: ctx.db.close()
             module.H.gui(forward, ctx, result, status)
+            if forward.buffer_html:
+                body = self.hide_sales_sidebar(forward.wfile.getvalue())
+                self.send_response(forward.status)
+                for key, value in forward.sent_headers:
+                    if key.lower() not in ("content-length", "server", "date", "connection", "set-cookie"):
+                        self.send_header(key, value)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
         except Exception as error:
             return self.send(500, {"loi": f"Module hợp đồng lỗi: {error}"})
         finally:
@@ -1083,6 +1176,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.local_auth(u, p)
         if self.proxy_css_api():
             return
+        if u.path == "/ework" or u.path.startswith(("/ework/", "/api/ework/")):
+            return self.serve_ework(u, p)
         if LOCAL_ADMIN and not _signed_in(self.headers) and not u.path.startswith(PUBLIC_PREFIXES):
             self.send_response(302)
             self.send_header("Location", "/dang-nhap?tiep=" + urllib.parse.quote(self.path))
@@ -1105,7 +1200,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(os.path.join(HERE, "trang_chu.html"), "rb").read(), "text/html; charset=utf-8")
 
             elif u.path in ("/index.html", "/tra-cuu"):
-                self.send(200, open(PAGE_FILE["index.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["index.html"], "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif re.fullmatch(r"/static/[\w.-]+\.(png|json)", u.path) and os.path.isfile(os.path.join(HERE, u.path.lstrip("/"))):
                 mime = "image/png" if u.path.endswith(".png") else "application/json; charset=utf-8"
                 self.send(200, open(os.path.join(HERE, u.path.lstrip("/")), "rb").read(), mime)
@@ -1118,16 +1214,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(asset_path, "rb").read(), mime)
             elif u.path == "/goi-thau":
                 page = open(PAGE_FILE["goi_thau.html"], "rb").read()
-                if p.get("from") == "dashboard":
-                    page = self.hide_sales_sidebar(page)
+                page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/tong-quan":
                 page = open(PAGE_FILE["tong_quan.html"], "rb").read()
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/dashboard-kinh-doanh":
-                self.send(200, open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["dashboard_kinh_doanh.html"], "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path in ("/cong-viec", "/ban-hang/cong-viec"):
-                self.send(200, open(os.path.join(HERE, "pages", "ban-hang", "cong_viec.html"), "rb").read(), "text/html; charset=utf-8")
+                page = open(os.path.join(HERE, "pages", "ban-hang", "cong_viec.html"), "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/dashboard-khach-hang":
                 page = open(PAGE_FILE["dashboard_khach_hang.html"], "rb").read()
                 page = self.hide_sales_sidebar(page)
@@ -1140,20 +1237,22 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
             elif u.path == "/phong-ky-thuat-ung-dung":
                 self.send(200, open(PAGE_FILE["phong_ban.html"], "rb").read(), "text/html; charset=utf-8")
-            elif u.path in ("/cong-viec", "/ban-hang/cong-viec"):
-                self.send(200, open(PAGE_FILE["cong_viec.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path == "/crm":
                 self.send(200, open(PAGE_FILE["crm.html"], "rb").read(), "text/html; charset=utf-8")
             elif u.path in ("/hop-dong-app", "/hop-dong-app/") or u.path.startswith("/hop-dong-app/"):
                 self.serve_contract_app(u)
             elif u.path == "/nhat-ky":
-                self.send(200, open(PAGE_FILE["nhat_ky.html"], "rb").read(), "text/html; charset=utf-8")
+                page = open(PAGE_FILE["nhat_ky.html"], "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path in ("/nhat-ky-sheet", "/nhat-ky-sheet/"):
-                self.send(200, open(os.path.join(HERE, "modules", "nhat-ky-sheet", "index.html"), "rb").read(), "text/html; charset=utf-8")
+                page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "index.html"), "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/nhat-ky-sheet/cong-tac/":
-                self.send(200, open(os.path.join(HERE, "modules", "nhat-ky-sheet", "cong-tac", "index.html"), "rb").read(), "text/html; charset=utf-8")
+                page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "cong-tac", "index.html"), "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/nhat-ky-sheet/khach-hang/":
-                self.send(200, open(os.path.join(HERE, "modules", "nhat-ky-sheet", "khach-hang", "index.html"), "rb").read(), "text/html; charset=utf-8")
+                page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "khach-hang", "index.html"), "rb").read()
+                self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path.startswith("/static/nhat-ky-sheet/"):
                 asset = os.path.basename(u.path)
                 if asset not in ("manifest.webmanifest", "icon-192.png", "icon-512.png"):
@@ -1167,8 +1266,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.serve_css_frontend(u.path)
             elif u.path == "/quan-tri":
                 page = open(PAGE_FILE["quan_tri.html"], "rb").read()
-                if p.get("from") == "dashboard":
-                    page = self.hide_sales_sidebar(page)
+                page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/goi-thau":
                 path = os.path.join(HERE, "data", "goi_thau.json")
@@ -1177,8 +1275,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/bao-gia":
                 page = open(PAGE_FILE["bao_gia.html"], "rb").read()
-                if p.get("from") == "dashboard":
-                    page = self.hide_sales_sidebar(page)
+                page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/bao-gia":
                 path = os.path.join(HERE, "data", "bao_gia.json")
@@ -1187,8 +1284,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/co-so-y-te":
                 page = open(PAGE_FILE["co_so_y_te.html"], "rb").read()
-                if p.get("from") == "dashboard":
-                    page = self.hide_sales_sidebar(page)
+                page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/co-so-y-te":
                 path = os.path.join(HERE, "data", "co_so_y_te.json")
@@ -1197,13 +1293,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/trung-thau":
                 page = open(PAGE_FILE["trung_thau.html"], "rb").read()
-                if p.get("from") == "dashboard":
-                    page = self.hide_sales_sidebar(page)
+                page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path in ("/so-sanh", "/so-sanh-duong-huyet"):
                 page = open(PAGE_FILE["trung_thau.html"], "rb").read()
-                if p.get("from") == "dashboard":
-                    page = self.hide_sales_sidebar(page)
+                page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/trung-thau":
                 path = os.path.join(HERE, "data", "trung_thau.json")
@@ -1212,8 +1306,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, open(path, "rb").read())
             elif u.path == "/duong-huyet":
                 page = open(PAGE_FILE["trung_thau.html"], "rb").read()
-                if p.get("from") == "dashboard":
-                    page = self.hide_sales_sidebar(page)
+                page = self.hide_sales_sidebar(page)
                 self.send(200, page, "text/html; charset=utf-8")
             elif u.path == "/api/duong-huyet":
                 path = os.path.join(HERE, "data", "duong_huyet.json")
@@ -1249,6 +1342,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.serve_contract_app(u)
         if u.path == "/api/nhat-ky-sheet":
             return self.nhatky_sheet_proxy()
+        if u.path == "/ework" or u.path.startswith(("/ework/", "/api/ework/")):
+            return self.serve_ework(u, {})
         if u.path == "/api/auth" and LOCAL_ADMIN:
             p = {k: x[0] for k, x in urllib.parse.parse_qs(u.query).items()}
             return self.local_auth(u, p)

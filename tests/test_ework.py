@@ -1,0 +1,114 @@
+"""ADC eWork dưới /ework/: bắt buộc đăng nhập, phân quyền theo module, chặn đọc file ngoài thư mục."""
+import http.client
+import json
+import os
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from unittest import mock
+
+import ework_service
+import http_app
+
+USERS = [
+    {"id": "a1b2c3d4", "ten": "Quản trị", "email": "admin@example.com", "vai_tro": "admin", "trang_thai": "hoat_dong", "tabs": []},
+    {"id": "e5f6a7b8", "ten": "Nguyễn Văn A", "email": "nv@example.com", "vai_tro": "nhan_vien", "trang_thai": "hoat_dong",
+     "tabs": ["ework"], "kq_nv": "Kim Anh"},
+    {"id": "c9d0e1f2", "ten": "Không quyền", "email": "x@example.com", "vai_tro": "nhan_vien", "trang_thai": "hoat_dong", "tabs": ["goi-thau"]},
+    {"id": "0a1b2c3d", "ten": "Chờ duyệt", "email": "y@example.com", "vai_tro": "admin", "trang_thai": "cho_duyet", "tabs": []},
+]
+
+
+@unittest.skipUnless(os.path.isfile(os.path.join(ework_service.EWORK_DIR, "index.html")),
+                     "chưa đóng gói modules/ework")
+class EworkRoutes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.patch = mock.patch.object(http_app, "_local_users", lambda: USERS)
+        cls.patch.start()
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), http_app.Handler)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.patch.stop()
+
+    def req(self, path, cookie=None, method="GET", body=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.srv.server_address[1], timeout=10)
+        h = {"Cookie": "mc_local=" + cookie} if cookie else {}
+        if body is not None:
+            h["Content-Type"] = "application/json"
+        c.request(method, path, body=body, headers=h)
+        r = c.getresponse()
+        data = r.read()
+        c.close()
+        return r.status, dict(r.getheaders()), data
+
+    def test_chua_dang_nhap_ve_trang_dang_nhap(self):
+        st, h, _ = self.req("/ework/")
+        self.assertEqual(st, 302)
+        self.assertTrue(h["Location"].startswith("/dang-nhap"))
+        self.assertEqual(self.req("/ework/lam-viec-apps/ban-hang.js")[0], 302)
+        self.assertEqual(self.req("/api/ework/drive?id=x&kieu=csv")[0], 401)
+        self.assertEqual(self.req("/api/ework/ai", method="POST", body="{}")[0], 401)
+
+    def test_cookie_gia_hoac_chua_duyet_bi_chan(self):
+        self.assertEqual(self.req("/ework/", "khong-ton-tai")[0], 302)
+        self.assertEqual(self.req("/ework/", "0a1b2c3d")[0], 302)
+
+    def test_khong_co_quyen_module(self):
+        self.assertEqual(self.req("/ework/", "c9d0e1f2")[0], 403)
+        self.assertEqual(self.req("/ework/lam-viec-apps/ban-hang.js", "c9d0e1f2")[0], 403)
+
+    def test_admin_vao_duoc_va_trang_co_sso(self):
+        st, h, data = self.req("/ework/", "a1b2c3d4")
+        self.assertEqual(st, 200)
+        self.assertIn("text/html", h["Content-Type"])
+        self.assertEqual(h["X-Robots-Tag"], "noindex, nofollow")
+        html = data.decode()
+        self.assertIn('window.EWORK_SSO={"so": 1234, "ten": "Quản trị", "email": "admin@example.com", "vt": "admin"}', html)
+        self.assertLess(html.index("tai-khoan.js"), html.index("ework-vps.js"))
+        self.assertEqual(self.req("/ework", "a1b2c3d4")[0], 301)
+
+    def test_nhan_vien_dung_ten_nv_ban_hang(self):
+        st, _, data = self.req("/ework/", "e5f6a7b8")
+        self.assertEqual(st, 200)
+        self.assertIn('"ten": "Kim Anh"', data.decode())
+        self.assertIn('"vt": "nv"', data.decode())
+        st, h, _ = self.req("/ework/lam-viec-apps/uq-thau.js", "e5f6a7b8")
+        self.assertEqual(st, 200)
+        self.assertIn("javascript", h["Content-Type"])
+
+    def test_chan_doc_file_ngoai_thu_muc(self):
+        for p in ("/ework/../http_app.py", "/ework/%2e%2e/http_app.py", "/ework/lam-viec-apps/%2e%2e/%2e%2e/%2e%2e/settings.py",
+                  "/ework/.git/config", "/ework/lam-viec-apps", "/ework/khong-co.js"):
+            self.assertEqual(self.req(p, "a1b2c3d4")[0], 404, p)
+
+    def test_api_kiem_tra_dau_vao(self):
+        self.assertEqual(self.req("/api/ework/drive?id=../../etc&kieu=csv", "a1b2c3d4")[0], 400)
+        self.assertEqual(self.req("/api/ework/drive?id=1uv3tWKM7d6zi38hPWzJM1Lixq3P1p28&kieu=exe", "a1b2c3d4")[0], 400)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": ""}):
+            self.assertEqual(self.req("/api/ework/ai", "a1b2c3d4", "POST", json.dumps({"prompt": "x"}))[0], 503)
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}):
+            bad = json.dumps({"prompt": "x", "images": ["data:text/html;base64,PGI+"]})
+            self.assertEqual(self.req("/api/ework/ai", "a1b2c3d4", "POST", bad)[0], 400)
+            self.assertEqual(self.req("/api/ework/ai", "a1b2c3d4", "POST", json.dumps({"prompt": ""}))[0], 400)
+
+    def test_ai_doc_json_tra_ve(self):
+        fake = {"candidates": [{"content": {"parts": [{"text": '```json\n{"ten": "Công ty A"}\n```'}]}}]}
+
+        class R:
+            def __enter__(s): return s
+            def __exit__(s, *a): return False
+            def read(s): return json.dumps(fake).encode()
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}), \
+                mock.patch.object(ework_service.urllib.request, "urlopen", lambda *a, **k: R()):
+            st, _, data = self.req("/api/ework/ai", "a1b2c3d4", "POST", json.dumps({"prompt": "đọc"}))
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(data), {"ket_qua": {"ten": "Công ty A"}})
+
+
+if __name__ == "__main__":
+    unittest.main()
