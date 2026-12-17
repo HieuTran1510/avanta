@@ -120,8 +120,7 @@
       +fld('Vai trò',sel('ewf_vt',[['admin','Admin'],['quan_ly','Trưởng phòng'],['nhan_vien','Nhân viên']],u?u.vai_tro:'nhan_vien',self))
       +fld('Trạng thái',sel('ewf_tt',[['hoat_dong','Hoạt động'],['cho_duyet','Chờ duyệt'],['khoa','Khóa']],u?u.trang_thai:'hoat_dong',false))
       +fld('Quyền ADC eWork',sel('ewf_ew',[['none','Không truy cập'],['user','Được truy cập'],['admin','Quản lý (Trưởng phòng trong eWork)']],quyenEw,false))
-      +fld('Tên NV bán hàng (kq_nv)',inp('ewf_kq',u?ewKq(u):'','text','Khớp tên trong sheet BÁN HÀNG để lọc khách của tôi'))
-      +fld('Chức vụ / CV (cv_nv)',inp('ewf_cv',u&&u.cv_nv))
+      +fld('Tên nhân viên bán hàng',inp('ewf_kq',u?ewKq(u):'','text','Khớp tên trong sheet BÁN HÀNG để lọc khách của tôi'))
       +fld(u?'Mật khẩu mới (để trống nếu giữ nguyên)':'Mật khẩu (tối thiểu 8 ký tự) *',inp('ewf_pw','','password'));
     dS.onclick=async function(){
       dS.disabled=true;
@@ -136,7 +135,7 @@
         var tabSet={};((u&&u.tabs)||[]).forEach(function(t){tabSet[t]=1;});
         if(quyen==='none')delete tabSet.ework;else tabSet.ework=1;
         var tabs=Object.keys(tabSet);
-        var body={ten:ten,email:email,sdt:val('ewf_sdt'),vai_tro:vt,trang_thai:tt,tabs:tabs,module_roles:roles,kq_nv:val('ewf_kq'),cv_nv:val('ewf_cv')};
+        var body={ten:ten,email:email,sdt:val('ewf_sdt'),vai_tro:vt,trang_thai:tt,tabs:tabs,module_roles:roles,kq_nv:val('ewf_kq')};
         var id;
         if(u){
           id=u.id;
@@ -203,7 +202,7 @@
       var nhom=function(vt,ten){var list=ds.filter(function(u){return u.vai_tro===vt;});
         return '<div class="card"><div style="display:flex;gap:10px;align-items:center"><b>'+ten+'</b><span class="badge b-pri">'+list.length+' người</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'
         +(list.map(function(u){return '<span class="badge" title="'+ewEsc(u.email)+'">'+ewEsc(u.ten)+(ewKq(u)?' · '+ewEsc(ewKq(u)):'')+'</span>';}).join('')||'<span style="color:#6b7280">Chưa có ai</span>')+'</div></div>';};
-      box.innerHTML='<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 14px">AVANTA không có khái niệm phòng ban riêng: phân nhóm theo vai trò hệ thống. Tên NV bán hàng (kq_nv) sửa ở tab Tài khoản dùng để lọc khách của tôi trong eWork.</p><div class="vtgrid">'
+      box.innerHTML='<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 14px">AVANTA không có khái niệm phòng ban riêng: phân nhóm theo vai trò hệ thống. Tên nhân viên bán hàng sửa ở tab Tài khoản dùng để lọc khách của tôi trong eWork.</p><div class="vtgrid">'
         +nhom('admin','Admin')+nhom('quan_ly','Trưởng phòng')+nhom('nhan_vien','Nhân viên')+'</div>';
     }catch(e){ewThongBaoLoi(box,e);}
   }
