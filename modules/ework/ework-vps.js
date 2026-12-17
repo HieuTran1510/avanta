@@ -280,9 +280,7 @@
     }
     var i=document.getElementById('askI');if(i)i.value='';
   }
-  if(SSO){
-    window.ask=ewAsk;
-    window.pgTroLy=function(){
+  function ewPgTroLy(){
       var ten=(CUR&&CUR.ten)||'bạn';
       var ngay=(typeof BH_NGUON!=='undefined'&&BH_NGUON&&BH_NGUON.ngay)?BH_NGUON.ngay:'';
       var soKh=(typeof BH_DATA!=='undefined'&&BH_DATA&&BH_DATA.k)?BH_DATA.k.length:0;
@@ -294,7 +292,16 @@
         +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+['Tóm tắt việc tuần này','Khách hàng lâu chưa chăm sóc','Gói thầu sắp đóng','Soạn email báo giá'].map(function(q){return '<button class="btn" onclick="ask(\''+q+'\')">'+q+'</button>';}).join('')+'</div>'
         +'<div style="display:flex;gap:8px"><label class="inp" style="flex:1"><input id="askI" placeholder="Hỏi trợ lý…" onkeydown="if(event.key===\'Enter\')ask(this.value)"></label><button class="btn pri" onclick="ask(document.getElementById(\'askI\').value)">Gửi</button></div>'
         +'</div>';
-    };
+  }
+  /* Cài bản vá SAU khi script chính của index.html đã chạy xong: pgTroLy/ask bản demo
+     được định nghĩa ở script nạp sau ework-vps.js nên gán ngay sẽ bị ghi đè mất. */
+  if(SSO){
+    var ewDemTroLy=0;
+    var ewCaiTroLy=setInterval(function(){
+      if(typeof window.pgTroLy==='function'&&typeof window.ask==='function'){
+        window.pgTroLy=ewPgTroLy;window.ask=ewAsk;clearInterval(ewCaiTroLy);
+      }else if(++ewDemTroLy>50){clearInterval(ewCaiTroLy);}
+    },100);
   }
 
   window.claude={use:function(ten){
