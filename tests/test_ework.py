@@ -99,6 +99,8 @@ class EworkRoutes(unittest.TestCase):
         self.assertIn("window.pgTroLy", b.decode())
         self.assertIn("ewAsk", b.decode())
         self.assertIn("ewCaiTroLy", b.decode())
+        self.assertIn("cong-viec", b.decode())
+        self.assertIn("window.location.hash", b.decode())
         st, h, b = self.req("/ework/lam-viec-apps/nhat-ky.html", "a1b2c3d4")
         self.assertEqual(st, 200)
         self.assertIn('data-theme="light"', b.decode())

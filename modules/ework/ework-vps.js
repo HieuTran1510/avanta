@@ -257,10 +257,47 @@
         if(BH_DATA.r){for(var i=0;i<BH_DATA.r.length;i+=5){var ki=BH_DATA.r[i];if(BH_DATA.k[ki])tong[BH_DATA.k[ki]]=(tong[BH_DATA.k[ki]]||0)+(+BH_DATA.r[i+4]||0);}}
         var top=Object.keys(tong).sort(function(a,b){return tong[b]-tong[a];}).slice(0,10);
         if(top.length)dong.push('Top khách theo doanh số: '+top.map(function(k){return k+' ('+Math.round(tong[k]).toLocaleString('vi-VN')+'đ)';}).join('; '));
+        var tongMa={};
+        if(BH_DATA.r&&BH_DATA.p){for(var j=0;j<BH_DATA.r.length;j+=5){var pi=BH_DATA.r[j+1];if(BH_DATA.p[pi])tongMa[BH_DATA.p[pi]]=(tongMa[BH_DATA.p[pi]]||0)+(+BH_DATA.r[j+4]||0);}}
+        var topMa=Object.keys(tongMa).sort(function(a,b){return tongMa[b]-tongMa[a];}).slice(0,10);
+        if(topMa.length)dong.push('Top mã hàng theo doanh số: '+topMa.map(function(k){return k+' ('+Math.round(tongMa[k]).toLocaleString('vi-VN')+'đ)';}).join('; '));
       }
       if(typeof KH_DS!=='undefined'&&KH_DS)dong.push('Danh mục khách hàng đang mở: '+KH_DS.length+' khách');
     }catch(e){}
     return dong.join('\n');
+  }
+  function ewParseNgay(s){
+    s=String(s||'').trim();if(!s)return 0;
+    var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]).getTime();
+    m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
+    var t=Date.parse(s);return isNaN(t)?0:t;
+  }
+  async function ewTroLyCtxThem(){
+    var dong=[];
+    try{
+      var cv=await goi('/api/auth?action=cong-viec');
+      var viec=(cv&&(cv.viec||cv.rows))||[];
+      if(viec.length){
+        var toiTen=(CUR&&CUR.ten)||'';
+        var cuaToi=viec.filter(function(v){return toiTen&&(v.nv===toiTen||v.khach===toiTen);});
+        dong.push('Công việc/gói thầu trên hệ thống: '+viec.length+' gói'+(cv.cap_nhat?(' (cập nhật '+cv.cap_nhat+')'):'')+(cuaToi.length?(', của '+toiTen+': '+cuaToi.length+' gói'):''));
+        var homNay=new Date();homNay.setHours(0,0,0,0);
+        var sap=viec.filter(function(v){var t=ewParseNgay(v.han);return t>=homNay.getTime();}).sort(function(a,b){return ewParseNgay(a.han)-ewParseNgay(b.han);}).slice(0,5);
+        if(sap.length)dong.push('Gói thầu sắp đóng nhất: '+sap.map(function(v){return (v.ma||'')+' '+(v.ten||v.cdt||'')+' (hạn '+(v.han||'')+')';}).join('; '));
+        if(cuaToi.length)dong.push('Gói thầu của '+toiTen+': '+cuaToi.slice(0,5).map(function(v){return (v.ma||'')+' '+(v.ten||v.cdt||'')+' (hạn '+(v.han||'')+', kết quả '+(v.ket_qua||'chưa có')+')';}).join('; '));
+      }
+    }catch(e){}
+    try{
+      var crm=await goi('/api/auth?action=crm');
+      var nk=(crm&&crm.nhat_ky)||[];
+      if(nk.length){
+        var latest={};
+        nk.forEach(function(r){var kh=String(r.kh||r.khach||'').trim();var t=ewParseNgay(r.ngay);if(kh&&t&&(!latest[kh]||t>latest[kh]))latest[kh]=t;});
+        var arr=Object.keys(latest).sort(function(a,b){return latest[a]-latest[b];}).slice(0,5);
+        if(arr.length)dong.push('Khách lâu chưa chăm sóc nhất (theo nhật ký CRM): '+arr.map(function(kh){return kh+' ('+Math.round((Date.now()-latest[kh])/86400000)+' ngày trước)';}).join('; '));
+      }
+    }catch(e){}
+    return dong;
   }
   async function ewAsk(q){
     q=String(q||'').trim();if(!q)return;
@@ -270,7 +307,8 @@
     c.insertAdjacentHTML('beforeend','<div style="display:flex;gap:10px"><div class="bot" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px">AI</div><div style="background:#f4f5f8;border-radius:10px;padding:10px 12px;line-height:1.6"><span id="'+wid+'">Đang suy nghĩ…</span></div></div>');
     var wait=document.getElementById(wid);
     try{
-      var prompt='Bạn là trợ lý AI làm việc phòng kinh doanh thiết bị y tế. Trả lời tiếng Việt, ngắn gọn, chỉ dựa trên dữ liệu sau đây, thiếu dữ liệu thì nói rõ là chưa có, không bịa số liệu.\nDỮ LIỆU:\n'+ewTroLyCtx()+'\n\nCÂU HỎI: '+q+'\n\nChỉ trả về JSON đúng dạng {"trả_lời": "..."} với nội dung câu trả lời.';
+      var ctxThem=(await ewTroLyCtxThem()).join('\n');
+      var prompt='Bạn là trợ lý AI làm việc phòng kinh doanh thiết bị y tế. Trả lời tiếng Việt, ngắn gọn, chỉ dựa trên dữ liệu sau đây, thiếu dữ liệu thì nói rõ là chưa có, không bịa số liệu.\nDỮ LIỆU:\n'+ewTroLyCtx()+(ctxThem?('\n'+ctxThem):'')+'\n\nCÂU HỎI: '+q+'\n\nChỉ trả về JSON đúng dạng {"trả_lời": "..."} với nội dung câu trả lời.';
       var d=await goi('/api/ework/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,images:[]})});
       var kq=d&&d.ket_qua;
       var ans=(kq&&typeof kq==='object')?(kq['trả_lời']||kq.tra_loi||kq.text||kq.answer||kq.nội_dung||JSON.stringify(kq,null,2)):String(kq||'');
@@ -300,6 +338,7 @@
     var ewCaiTroLy=setInterval(function(){
       if(typeof window.pgTroLy==='function'&&typeof window.ask==='function'){
         window.pgTroLy=ewPgTroLy;window.ask=ewAsk;clearInterval(ewCaiTroLy);
+        if(typeof draw==='function'&&(window.location&&window.location.hash||'').indexOf('tro-ly')>=0)draw();
       }else if(++ewDemTroLy>50){clearInterval(ewCaiTroLy);}
     },100);
   }
