@@ -122,6 +122,16 @@
       +fld('Quyền ADC eWork',sel('ewf_ew',[['none','Không truy cập'],['user','Được truy cập'],['admin','Quản lý (Trưởng phòng trong eWork)']],quyenEw,false))
       +fld('Tên nhân viên bán hàng',inp('ewf_kq',u?ewKq(u):'','text','Khớp tên trong sheet BÁN HÀNG để lọc khách của tôi'))
       +fld(u?'Mật khẩu mới (để trống nếu giữ nguyên)':'Mật khẩu (tối thiểu 8 ký tự) *',inp('ewf_pw','','password'));
+    var ewfKq=document.getElementById('ewf_kq');
+    if(ewfKq){
+      ewfKq.setAttribute('list','ewKqList');
+      var ewDl=document.createElement('datalist');ewDl.id='ewKqList';dB.appendChild(ewDl);
+      goi('/api/auth?action=khach-nv').then(function(d){
+        var names={};
+        ((d&&d.ds)||[]).forEach(function(k){String((k&&k.nv)||'').split(/[,;\/]+/).forEach(function(n){n=n.trim();if(n)names[n]=1;});});
+        Object.keys(names).sort(function(a,b){return a.localeCompare(b,'vi');}).forEach(function(n){var o=document.createElement('option');o.value=n;ewDl.appendChild(o);});
+      }).catch(function(){});
+    }
     dS.onclick=async function(){
       dS.disabled=true;
       try{
