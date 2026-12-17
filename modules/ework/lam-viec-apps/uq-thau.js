@@ -188,6 +188,9 @@ Chúng tôi cam kết cung cấp đủ hàng hóa, tài liệu kỹ thuật và 
   openDrawer();
 }
 
+/* đo chiều cao khối ghim (.gtstick) để hàng tiêu đề bảng ghim ngay dưới nó */
+function gtStickFix(){const s=document.querySelector('.gtstick');if(!s){document.documentElement.style.removeProperty('--gtth');return}document.documentElement.style.setProperty('--gtth',(88+s.offsetHeight)+'px')}
+addEventListener('resize',()=>setTimeout(gtStickFix,0));
 function pgUqThau(sub){
   if(sub===1)return pgHsdt();
   if(sub===2)return pgKqThau();
@@ -200,7 +203,8 @@ function pgUqThau(sub){
   if(gtF.nhom.size){cnt._=0;GT.goi.forEach(p=>p.hang_hoa.forEach(h=>{if(cnt[h.nhom]==null)cnt[h.nhom]=0}))}
   const opt=(k,arr,t)=>`<select class="sel" onchange="gtSet('${k}',this.value)"><option value="">${t}</option>${arr.map(([v,l])=>`<option value="${escH(v)}"${gtF[k]===v?' selected':''}>${escH(l)}</option>`).join('')}</select>`;
   const tgN=all.filter(x=>gtTg(x.p).n).length;
-  return head+`<div class="kpis">
+  setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
+  return `<div class="gtstick">${head}<div class="kpis">
     <div class="kpi"><div>Gói đang mở thầu</div><div class="n">${mo.length}</div></div>
     <div class="kpi warn"><div>Sắp đóng thầu (7 ngày)</div><div class="n">${mo.filter(x=>x.d<=7).length}</div></div>
     <div class="kpi ok"><div>Gói đã chọn tham gia</div><div class="n">${tgN}</div></div>
@@ -211,7 +215,7 @@ function pgUqThau(sub){
     ${opt('uq',[['Có yêu cầu','Có yêu cầu'],['Không yêu cầu','Không yêu cầu'],['Không ghi rõ','Không ghi rõ']],'Giấy phép bán hàng: Tất cả')}
     <select class="sel" onchange="gtSet('sx',this.value)">${[['han','Sắp xếp: Hạn gần nhất'],['moi','Sắp xếp: Mới phát hiện'],['gia','Sắp xếp: Giá gói cao']].map(([k,l])=>`<option value="${k}"${gtF.sx===k?' selected':''}>${l}</option>`).join('')}</select>
     <label class="gtmoi"><input type="checkbox"${gtF.moi?' checked':''} onchange="gtSet('moi',this.checked)"> Chỉ gói mới (2 ngày)</label></div>
-  <div class="gtsum">Tìm thấy <b>${v.length}</b> gói thầu · <b>${v.reduce((s,x)=>s+x.it.length,0)}</b> mặt hàng liên quan sản phẩm đang phân phối · bấm mã TBMT để mở danh mục hàng hoá</div>
+  <div class="gtsum">Tìm thấy <b>${v.length}</b> gói thầu · <b>${v.reduce((s,x)=>s+x.it.length,0)}</b> mặt hàng liên quan sản phẩm đang phân phối · bấm mã TBMT để mở danh mục hàng hoá</div></div>
   <datalist id="gtKhL">${[...new Set(KH_DS.map(c=>c.ten))].map(t=>`<option value="${escH(t)}">`).join('')}</datalist>
   ${v.length?`<div class="tbl-wrap gtl"><table><thead><tr><th style="width:130px">Mã TBMT</th><th style="width:15%">Bên mời thầu</th><th>Tên gói thầu</th><th style="width:11%">Hãng / đại lý ủy quyền</th><th class="c" style="width:105px">Đóng thầu</th><th class="r" style="width:140px">Giá gói thầu (đ)</th><th style="width:140px">Trạng thái</th><th style="width:150px">Người phụ trách</th><th style="width:90px"></th></tr></thead>
     <tbody>${v.slice(0,gtF.n).map(gtDong).join('')}</tbody></table></div>`:`<div class="empty"><h2>Không có gói thầu phù hợp</h2><p>Thử bỏ bớt bộ lọc.</p></div>`}
@@ -315,13 +319,14 @@ function pgHsdt(){
   if(!GT){gtNap();return head+`<div class="empty"><div class="ic">${svg('uq',34,1.6)}</div><h2>${gtLoi?'Không tải được dữ liệu gói thầu':'Đang tải…'}</h2></div>`}
   const ds=GT.goi.filter(p=>!(UQ[p.ma]||{}).xoa&&gtTg(p).n).map(p=>({p,d:gtCon(p.han)})),v=hsdLoc();
   const st=x=>hsdTT(x.p,x.d)[0];
-  return head+`<div class="kpis">
+  setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
+  return `<div class="gtstick">${head}<div class="kpis">
     <div class="kpi warn"><div>Đang chuẩn bị</div><div class="n">${ds.filter(x=>st(x)==='Đang chuẩn bị').length}</div></div>
     <div class="kpi bad"><div>Đóng thầu ≤ 3 ngày, chưa cấp UQ</div><div class="n">${ds.filter(x=>st(x)==='Đang chuẩn bị'&&x.d<=3).length}</div></div>
     <div class="kpi ok"><div>Đã cấp UQ</div><div class="n">${ds.filter(x=>st(x)==='Đã cấp UQ').length}</div></div>
     <div class="kpi"><div>Giá trị dự thầu (tỷ đ)</div><div class="n">${(ds.reduce((a,x)=>a+hsdTien(x.p).gia,0)/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})}</div></div></div>
   <div class="toolbar"><label class="inp" style="flex:1;min-width:220px">${svg('search',15)}<input id="hdQ" value="${escH(hsdF.q)}" placeholder="Tìm mã TBMT, gói thầu, bên mời thầu, khách hàng…" oninput="hsdF.q=this.value;clearTimeout(window._hdT);window._hdT=setTimeout(()=>{draw();const e=document.getElementById('hdQ');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)"></label>
-    <select class="sel" onchange="hsdF.st=this.value;draw()"><option value="">Trạng thái: Tất cả</option>${['Đang chuẩn bị','Quá hạn – chưa cấp UQ','Đã cấp UQ','Không cấp UQ'].map(o=>`<option${hsdF.st===o?' selected':''}>${o}</option>`).join('')}</select></div>
+    <select class="sel" onchange="hsdF.st=this.value;draw()"><option value="">Trạng thái: Tất cả</option>${['Đang chuẩn bị','Quá hạn – chưa cấp UQ','Đã cấp UQ','Không cấp UQ'].map(o=>`<option${hsdF.st===o?' selected':''}>${o}</option>`).join('')}</select></div></div>
   ${v.length?`<div class="tbl-wrap gtl"><table><thead><tr><th style="width:130px">Mã TBMT</th><th>Gói thầu / bên mời thầu</th><th style="width:14%">Nhà thầu (KH ủy quyền)</th><th class="c" style="width:100px">Đóng thầu</th><th class="c" style="width:80px">Hạng mục</th><th class="r" style="width:130px">Giá dự thầu (đ)</th><th style="width:120px">Chọn ký mã hiệu</th><th style="width:120px">Người phụ trách</th><th style="width:130px">Trạng thái</th></tr></thead>
     <tbody>${v.slice(0,hsdF.n).map(hsdDong).join('')}</tbody></table></div>
     ${v.length>hsdF.n?`<div style="text-align:center;margin:12px 0"><button class="btn" onclick="hsdF.n+=30;draw()">Xem thêm</button></div>`:''}`
@@ -422,7 +427,8 @@ function pgKqThau(){
     if(!TTN){kqNapTT();return head+`<div class="empty"><div class="ic">${svg('uq',34,1.6)}</div><h2>${ttnLoi?'Không tải được kết quả trúng thầu':'Đang tải kết quả trúng thầu…'}</h2><p>${escH(ttnLoi)}</p></div>`}
     const v=kqLocTT(),all=kqDsHang().filter(kqNvOk),hangs=[...new Set(TTN.ds.flatMap(o=>[...o.hang]))].sort();
     const gt=all.reduce((s,o)=>s+o.gt,0),csyt=new Set(all.flatMap(o=>[...o.cdt]));
-    return head+`<div class="kpis">
+    setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
+    return `<div class="gtstick">${head}<div class="kpis">
       <div class="kpi"><div>Công ty trúng thầu bằng hàng của mình${kqF.nv?' – '+escH(kqF.nv==='-'?'chưa có NV':kqF.nv):''}</div><div class="n">${all.length}</div></div>
       <div class="kpi warn"><div>Trong đó chưa là khách hàng</div><div class="n">${all.filter(o=>!o.nv).length}</div></div>
       <div class="kpi ok"><div>Giá trị trúng năm ${escH(TTN.nam)}${kqF.hang?' – '+escH(kqF.hang.split(/[ ,]/)[0]+(kqF.hang.split(' ')[1]?' '+kqF.hang.split(' ')[1]:'')):''} (tỷ đ)</div><div class="n">${(gt/1e9).toLocaleString('vi-VN',{maximumFractionDigits:1})}</div></div>
@@ -432,7 +438,7 @@ function pgKqThau(){
       <select class="sel" onchange="kqF.kh=this.value;draw()">${[['','Khách hàng: Tất cả'],['co','Đã là khách hàng'],['chua','Chưa là khách hàng']].map(([k,l])=>`<option value="${k}"${kqF.kh===k?' selected':''}>${l}</option>`).join('')}</select>
       <select class="sel" onchange="kqF.nv=this.value;draw()"><option value="">NV phụ trách: Tất cả</option>${[...new Set(TTN.ds.flatMap(o=>kqNvDs(o.nv)))].sort((a,b)=>a.localeCompare(b,'vi')).map(n=>`<option${kqF.nv===n?' selected':''}>${escH(n)}</option>`).join('')}<option value="-"${kqF.nv==='-'?' selected':''}>Chưa có người phụ trách</option></select>
       <select class="sel" onchange="kqF.sx=this.value;draw()">${[['gt','Sắp xếp: Giá trị trúng'],['cs','Sắp xếp: Số cơ sở y tế'],['moi','Sắp xếp: Trúng gần nhất']].map(([k,l])=>`<option value="${k}"${kqF.sx===k?' selected':''}>${l}</option>`).join('')}</select></div>
-    <div class="gtsum"><b>${v.length}</b> công ty · bấm tên để xem chi tiết cơ sở y tế, mặt hàng trúng</div>
+    <div class="gtsum"><b>${v.length}</b> công ty · bấm tên để xem chi tiết cơ sở y tế, mặt hàng trúng</div></div>
     <div class="tbl-wrap gtl"><table><thead><tr><th>Công ty trúng thầu</th><th style="width:150px">Quan hệ</th><th style="width:20%">Hãng</th><th class="c" style="width:80px">Cơ sở y tế</th><th class="c" style="width:60px">Tỉnh</th><th class="c" style="width:80px">Mặt hàng</th><th class="r" style="width:140px">Giá trị trúng (đ)</th><th class="c" style="width:100px">Gần nhất</th></tr></thead>
       <tbody>${v.slice(0,kqF.n).map(kqDongTT).join('')}</tbody></table></div>
     ${v.length>kqF.n?`<div style="text-align:center;margin:12px 0"><button class="btn" onclick="kqF.n+=40;draw()">Xem thêm (còn ${v.length-kqF.n})</button></div>`:''}`;
@@ -441,13 +447,14 @@ function pgKqThau(){
   if(!GT){gtNap();return head+`<div class="empty"><div class="ic">${svg('uq',34,1.6)}</div><h2>${gtLoi?'Không tải được dữ liệu gói thầu':'Đang tải…'}</h2></div>`}
   const v=kqLocUq(),all=GT.goi.filter(p=>!(UQ[p.ma]||{}).xoa&&gtTg(p).n&&(UQ[p.ma]||{}).hs?.st!=='Không cấp UQ');
   let tr=0,tt=0,gt=0,cho=0;all.forEach(p=>{const t=kqTong(p);tr+=t.tr;tt+=t.tt;gt+=t.gt;if(kqTT(p,gtCon(p.han))[0]==='Chờ kết quả')cho++});
-  return head+`<div class="kpis">
+  setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
+  return `<div class="gtstick">${head}<div class="kpis">
     <div class="kpi warn"><div>Gói chờ kết quả</div><div class="n">${cho}</div></div>
     <div class="kpi ok"><div>Hạng mục trúng</div><div class="n">${tr}</div></div>
     <div class="kpi bad"><div>Tỷ lệ trúng</div><div class="n">${tr+tt?Math.round(tr/(tr+tt)*100):0}%</div></div>
     <div class="kpi"><div>Giá trị trúng (đ)</div><div class="n">${gtTien(gt)}</div></div></div>
   <div class="toolbar">${tim('Tìm mã TBMT, gói thầu, bên mời thầu, khách hàng…')}
-    <select class="sel" onchange="kqF.st=this.value;draw()"><option value="">Kết quả: Tất cả</option>${['Chưa đóng thầu','Chờ kết quả','Trúng thầu','Trúng một phần','Trượt thầu','Hủy thầu'].map(o=>`<option${kqF.st===o?' selected':''}>${o}</option>`).join('')}</select></div>
+    <select class="sel" onchange="kqF.st=this.value;draw()"><option value="">Kết quả: Tất cả</option>${['Chưa đóng thầu','Chờ kết quả','Trúng thầu','Trúng một phần','Trượt thầu','Hủy thầu'].map(o=>`<option${kqF.st===o?' selected':''}>${o}</option>`).join('')}</select></div></div>
   ${v.length?`<div class="tbl-wrap gtl"><table><thead><tr><th style="width:130px">Mã TBMT</th><th>Gói thầu / bên mời thầu</th><th style="width:15%">Nhà thầu (KH ủy quyền)</th><th class="c" style="width:95px">Đóng thầu</th><th class="c" style="width:70px">Tham gia</th><th class="c" style="width:68px">Trúng</th><th class="c" style="width:68px">Trượt</th><th class="c" style="width:65px">Chờ KQ</th><th class="r" style="width:130px">Giá trị trúng (đ)</th><th style="width:130px">Kết quả</th></tr></thead>
     <tbody>${v.map(kqDong).join('')}</tbody></table></div>`
   :`<div class="empty"><div class="ic">${svg('uq',34,1.6)}</div><h2>${all.length?'Không có gói khớp bộ lọc':'Chưa có gói đã ủy quyền'}</h2><p>${all.length?'Thử bỏ bớt bộ lọc.':'Chọn <b>Tham gia</b> cho hạng mục ở tab <a href="#uq-thau">Gói thầu ủy quyền</a> – kết quả sẽ theo dõi ở đây. Xem thêm <a href="javascript:kqF.v=\'tt\';draw()">hàng của mình trúng thầu toàn quốc</a>.'}</p></div>`}`;
