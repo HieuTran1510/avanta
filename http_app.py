@@ -1193,7 +1193,7 @@ class Handler(BaseHTTPRequestHandler):
                         else next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None))
                 if user and user.get("vai_tro") in ("admin", "nhan_vien", "quan_ly"):
                     self.send_response(302)
-                    self.send_header("Location", "/dashboard-kinh-doanh#overview")
+                    self.send_header("Location", "/ework/" if ework_service.allowed(user) else "/dashboard-kinh-doanh#overview")
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return

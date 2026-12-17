@@ -81,6 +81,14 @@ class EworkRoutes(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertIn("javascript", h["Content-Type"])
 
+    def test_trang_chu_mac_dinh_vao_ework(self):
+        st, h, _ = self.req("/", "a1b2c3d4")
+        self.assertEqual((st, h["Location"]), (302, "/ework/"))
+        st, h, _ = self.req("/", "e5f6a7b8")
+        self.assertEqual((st, h["Location"]), (302, "/ework/"))
+        st, h, _ = self.req("/", "c9d0e1f2")
+        self.assertEqual((st, h["Location"]), (302, "/dashboard-kinh-doanh#overview"))
+
     def test_chan_doc_file_ngoai_thu_muc(self):
         for p in ("/ework/../http_app.py", "/ework/%2e%2e/http_app.py", "/ework/lam-viec-apps/%2e%2e/%2e%2e/%2e%2e/settings.py",
                   "/ework/.git/config", "/ework/lam-viec-apps", "/ework/khong-co.js"):

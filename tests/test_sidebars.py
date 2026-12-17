@@ -21,10 +21,13 @@ class SidebarsHidden(unittest.TestCase):
             self.assertIn('href="/dashboard-kinh-doanh"', s, name)
             self.assertIn("app-sidebar{display:flex!important}", s, name)
 
-    def test_employee_login_redirects_to_business_dashboard(self):
+    def test_root_redirects_to_ework_by_default_else_dashboard(self):
         s = read("http_app.py")
         self.assertIn('if user and user.get("vai_tro") in ("admin", "nhan_vien", "quan_ly"):', s)
-        self.assertIn('self.send_header("Location", "/dashboard-kinh-doanh#overview")', s)
+        self.assertIn('"/ework/" if ework_service.allowed(user) else "/dashboard-kinh-doanh#overview"', s)
+        login = read("dang_nhap.html")
+        self.assertIn("account?.module_roles?.ework", login)
+        self.assertIn("'/ework/'", login)
 
     def test_sales_dashboard_route_uses_dashboard_for_admin_and_staff(self):
         s = read("http_app.py")
@@ -32,7 +35,7 @@ class SidebarsHidden(unittest.TestCase):
 
     def test_dashboard_sidebar_uses_white_theme(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
-        self.assertIn(".side{background:#fff;color:#111827", s)
+        self.assertRegex(s, r"\.side\s*\{\s*background:\s*#fff;\s*color:\s*#111827;")
 
     def test_dashboard_tender_menu_has_no_duplicate_items(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
@@ -45,7 +48,7 @@ class SidebarsHidden(unittest.TestCase):
 
     def test_admin_menu_is_separate_parent_group(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
-        self.assertIn('<a class="nav-parent" href="/quan-tri?from=dashboard">', s)
+        self.assertIn('<a class="nav-parent" data-admin-only hidden href="/quan-tri?from=dashboard">', s)
         self.assertNotIn('admin-subnav', s)
         self.assertEqual(s.count('href="/quan-tri?from=dashboard"'), 1)
 
