@@ -117,7 +117,7 @@
       +fld('Số điện thoại',inp('ewf_sdt',u&&u.sdt,'tel'))
       +fld('Vai trò *',ewCards)
       +fld('Trạng thái',sel('ewf_tt',[['hoat_dong','Hoạt động'],['cho_duyet','Chờ duyệt'],['khoa','Khóa']],u?u.trang_thai:'hoat_dong',false))
-      +fld('Tên nhân viên bán hàng',inp('ewf_kq',u?ewKq(u):'','text','Khớp tên trong sheet BÁN HÀNG để lọc khách của tôi'))
+      +fld('Tên nhân viên bán hàng',inp('ewf_kq',u?ewKq(u):'','text','Chọn hoặc gõ tên giống hệt trong sheet bán hàng, VD: Kim Anh'))
       +fld(u?'Mật khẩu mới (để trống nếu giữ nguyên)':'Mật khẩu (tối thiểu 8 ký tự) *',inp('ewf_pw','','password'));
     var ewfKq=document.getElementById('ewf_kq');
     if(ewfKq){
