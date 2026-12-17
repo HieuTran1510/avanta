@@ -291,6 +291,24 @@
     m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
     var t=Date.parse(s);return isNaN(t)?0:t;
   }
+  function ewSanPhamCtx(q){
+    if(typeof SP==='undefined'||!Array.isArray(SP)||!SP.length)return '';
+    var text=ewFold(q),tokens=(text.match(/[a-z0-9-]{2,}/g)||[]).filter(function(t){return !['san','pham','catalog','ho','so','co','gi','nao','bao','nhieu','cho','toi','tim','kiem','thong','tin','ve','cua','va','la','hang','model','ma','so','luu','hanh','gia','ban','tu','van','ke','khai'].includes(t);});
+    var yct=/san pham|catalog|ho so sp|ho so san pham|so luu hanh|model|ma hang|gia ban|giay phep|iso 13485|fsc|co cq|hdsd|\bsp\b/.test(text);
+    var ds=SP.filter(function(s){
+      var fields=ewFold([s.ma,s.ten,s.ttm,s.model,s.nhan,s.hang,s.hangsx,s.csh,s.nhom,s.slh,s.sopl,s.mahs,s.pl,s.qc,s.dvt,s.cauhinh,s.gia,s.gia_tv,s.gia_kk].join(' '));
+      return (tokens.length&&tokens.some(function(t){return fields.includes(t)}))||(!tokens.length&&yct);
+    });
+    if(!ds.length)return yct?'CATALOG SẢN PHẨM: không tìm thấy sản phẩm khớp câu hỏi.':'';
+    ds.sort(function(a,b){return (a.ma||'').localeCompare(b.ma||'')});
+    return 'CATALOG VÀ HỒ SƠ SẢN PHẨM ('+ds.length+' kết quả; hiển thị tối đa 25):\n'+ds.slice(0,25).map(function(s){
+      var hs=(typeof LOAI_HS!=='undefined'?LOAI_HS:[]).filter(function(l){return typeof hsCan!=='function'||hsCan(s.ma,l.k)}).map(function(l){
+        var h=typeof hsOf==='function'?hsOf(s.ma,l.k):null;
+        return l.ten+': '+(h?(h.so||hsSt(h))+(h.han?'; hạn '+h.han:''):'thiếu');
+      });
+      return JSON.stringify({ma:s.ma,ten:s.ten,ten_thuong_mai:s.ttm,model:s.model,nhan_hieu:s.nhan,hang:s.hang,chu_so_huu:s.csh,nhom:s.nhom,trang_thai:s.tt,phan_loai:s.pl,so_luu_hanh:s.slh,so_phan_loai:s.sopl,quy_cach:s.qc,dvt:s.dvt,gia_ban_vat:s.gia,gia_tu_van:s.gia_tv,gia_ke_khai:s.gia_kk,han_iso:s.isoHan,cau_hinh_thong_so:s.cauhinh,ho_so:hs});
+    }).join('\n')+(ds.length>25?'\nCòn '+(ds.length-25)+' sản phẩm phù hợp; danh sách đã giới hạn.':'');
+  }
   async function ewTroLyCtxThem(){
     var dong=[];
     try{
@@ -310,6 +328,22 @@
     }catch(e){}
     return dong;
   }
+  function ewBoDongDau(duLieu,tuKhoa){
+    var stop=['thang','nam','hom','nay','doanh','so','ban','hang','tuan','thang','tong','bao','nhieu','liet','ke','tim','giup','toi','cho','hoi','nhan','vien','cong','viec','nhat','ky','khach','hang','goi','thau','san','pham','catalog','ho','so','model','gia','ma','hang','chi','tiet'];
+    var term=(ewFold(tuKhoa).match(/[a-z0-9-]{3,}/g)||[]).filter(function(t){return !stop.includes(t)});
+    return duLieu.filter(function(d){var s=ewFold(d);return term.some(function(t){return s.includes(t)})});
+  }
+  function ewLocCtxThem(lines,q){
+    var text=ewFold(q),out=[];
+    lines.forEach(function(line){
+      var i=line.indexOf('\n');if(i<0){if(ewBoDongDau([line],q).length)out.push(line);return;}
+      var title=line.slice(0,i),body=line.slice(i+1),rows=body.split('\n');
+      var relevant=ewBoDongDau(rows,q);
+      if(relevant.length)out.push(title+'\n'+relevant.slice(0,30).join('\n'));
+      else if(/khach hang|crm|nhat ky/.test(text)&&/CRM|NHẬT KÝ/i.test(title))out.push(title+'\n'+rows.slice(0,12).join('\n'));
+    });
+    return out.join('\n');
+  }
   async function ewAsk(q){
     q=String(q||'').trim().slice(0,8000);if(!q)return;
     var c=document.getElementById('chat');if(!c)return;
@@ -318,10 +352,26 @@
     c.insertAdjacentHTML('beforeend','<div style="display:flex;gap:10px"><div class="bot" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px">AI</div><div style="background:#f4f5f8;border-radius:10px;padding:10px 12px;line-height:1.6"><span id="'+wid+'">Đang suy nghĩ…</span></div></div>');
     var wait=document.getElementById(wid);
     try{
-      var ctxThem=(await ewTroLyCtxThem()).join('\n');
-      var bh=ewBhChiTiet(q);
+      var qfold=ewFold(q);
+      var isProduct=/san pham|catalog|ho so sp|ho so san pham|so luu hanh|model|giay phep|iso 13485|fsc|co cq|hdsd|\bsp\b/.test(qfold);
+      var isSales=/ban hang|doanh so|hoa don|giao dich|khach hang|ma hang|san pham|thang|nam|so luong|gia tri/.test(qfold);
+      var isTender=/goi thau|thau|tbmt|uy quyen|trung thau|du thau|hsm(t|d)|han nop/.test(qfold);
+      var isCrm=/crm|nhat ky|cham soc|khach hang|nhan vien|cong viec|tuan nay|lich lam viec/.test(qfold);
+      var ctxThem=isTender||isCrm?ewLocCtxThem(await ewTroLyCtxThem(),q):'';
+      var bh=isSales?ewBhChiTiet(q):'';
+      var sp=isProduct?ewSanPhamCtx(q):'';
+      if(isTender||isCrm){
+        try{
+          var cv=await goi('/api/auth?action=cong-viec'),viec=(cv&&(cv.viec||cv.rows))||[];
+          if(isTender){var tender=ewBoDongDau(viec.map(function(v){return JSON.stringify(v)}),q).slice(0,80);if(tender.length)ctxThem+='\nGÓI THẦU PHÙ HỢP:\n'+tender.join('\n')}
+          if(isCrm){
+            var crm=await goi('/api/auth?action=crm'),groups=['nhat_ky','khach','ke_hoach','muc_tieu'];
+            groups.forEach(function(k){var rows=crm&&crm[k];if(!Array.isArray(rows))return;var found=ewBoDongDau(rows.map(function(r){return JSON.stringify(r)}),q).slice(0,30);if(found.length)ctxThem+='\nCRM '+k+' phù hợp:\n'+found.join('\n')});
+          }
+        }catch(e){}
+      }
       var huongDan='Bạn là trợ lý AI hữu ích. Trả lời tiếng Việt. Với câu hỏi kiến thức chung, giải thích, tư vấn hoặc soạn thảo ngoài dữ liệu nội bộ, hãy trả lời bình thường bằng kiến thức của bạn; nói rõ khi không chắc. Với thông tin AVANTA/eWork, chỉ khẳng định điều có trong dữ liệu được cung cấp, không suy đoán; nếu phần dữ liệu liên quan không được kết nối hoặc không có bản ghi thì nói rõ. Dữ liệu UI/demo/khung không phải dữ liệu nghiệp vụ thật. Khi có dữ liệu, trả lời trực tiếp và nêu số liệu/ngày/khách/mã liên quan.\nChỉ trả JSON hợp lệ dạng {"trả_lời":"..."}.';
-      var dau='\nNGỮ CẢNH NGƯỜI DÙNG VÀ BÁN HÀNG TỔNG HỢP:\n'+ewTroLyCtx()+(bh?'\n'+bh:'');
+      var dau='\nNGỮ CẢNH NGƯỜI DÙNG:\n'+((CUR&&CUR.ten)||'')+' (vai trò '+((CUR&&CUR.vt)||'')+')'+(bh?'\n'+bh:'')+(sp?'\n'+sp:'');
       var cuoi='\n\nCÂU HỎI: '+q+'\n\n'+huongDan.slice(huongDan.indexOf('Chỉ trả JSON'));
       var them=ctxThem?'\n'+ctxThem:'';
       var maxPrompt=28000,room=Math.max(0,maxPrompt-huongDan.length-dau.length-cuoi.length);
@@ -332,6 +382,7 @@
         them='\n'+them.slice(1,themRoom)+'\n[Ngữ cảnh phụ đã rút gọn để vừa giới hạn]';
         prompt=huongDan+dau+them+cuoi;
       }
+      if(prompt.length>maxPrompt)prompt=huongDan+'\nNgữ cảnh tóm tắt: '+ewTroLyCtx()+'\n'+cuoi;
       var d=await goi('/api/ework/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,images:[]})});
       var kq=d&&d.ket_qua;
       var ans=(kq&&typeof kq==='object')?(kq['trả_lời']||kq.tra_loi||kq.text||kq.answer||kq.nội_dung||JSON.stringify(kq,null,2)):String(kq||'');
@@ -346,7 +397,7 @@
       var ngay=(typeof BH_NGUON!=='undefined'&&BH_NGUON&&BH_NGUON.ngay)?BH_NGUON.ngay:'';
       var soKh=(typeof BH_DATA!=='undefined'&&BH_DATA&&BH_DATA.k)?BH_DATA.k.length:0;
       return '<div class="ph"><h1>Trợ lý AI</h1><span class="stamp">Gemini qua máy chủ AVANTA</span></div>'
-        +'<div class="card" style="max-width:820px">'
+        +'<div class="card" style="width:min(100%,1000px);margin:0 auto">'
         +'<div id="chat" style="display:flex;flex-direction:column;gap:10px;min-height:260px">'
         +'<div style="display:flex;gap:10px"><div class="bot" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px">AI</div>'
         +'<div style="background:#f4f5f8;border-radius:10px;padding:10px 12px;line-height:1.6">Chào '+ewEsc(ten)+' 👋 '+(soKh?('Dữ liệu bán hàng hiện có '+soKh+' khách hàng'+(ngay?(' · cập nhật '+ngay):'')+'. '):'')+'Anh/chị muốn em hỗ trợ gì?</div></div></div>'
