@@ -77,6 +77,15 @@ def page(path, user):
     """Đọc file; riêng index.html: chèn thông tin đăng nhập + lớp nối ngay sau tai-khoan.js."""
     with open(path, "rb") as f:
         data = f.read()
+    if os.path.basename(path) in ("nhat-ky.html", "khach-hang.html"):
+        # Hai trang nhúng này tự theo chế độ tối của trình duyệt (light-dark) — ép giao diện sáng
+        # cho khớp eWork, kể cả khi đóng gói lại từ repo gốc.
+        html = data.decode("utf-8")
+        if 'data-theme="light"' not in html:
+            html = re.sub(r"<html(?=[\s>])", '<html data-theme="light"', html, count=1)
+        html = html.replace("@media(prefers-color-scheme:dark){tr.grp td{color:#b9c4e4}}", "")
+        html = html.replace("@media(prefers-color-scheme:dark){.gh{color:#b9c4e4}}", "")
+        return html.encode("utf-8")
     if os.path.basename(path) != "index.html":
         return data
     info = json.dumps(sso(user), ensure_ascii=False).replace("<", "\\u003c")

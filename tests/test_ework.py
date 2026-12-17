@@ -96,6 +96,9 @@ class EworkRoutes(unittest.TestCase):
         self.assertNotIn("Đã cấp eWork", b.decode())
         self.assertIn("/api/ework/bh", b.decode())
         self.assertIn("ewTuDongBh", b.decode())
+        st, h, b = self.req("/ework/lam-viec-apps/nhat-ky.html", "a1b2c3d4")
+        self.assertEqual(st, 200)
+        self.assertIn('data-theme="light"', b.decode())
 
     def test_sso_quan_tri_thanh_admin(self):
         self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "quan_tri": True, "ten": "A"})["vt"], "admin")
@@ -147,6 +150,19 @@ class EworkRoutes(unittest.TestCase):
                 kq = ework_service.bh_cache()
                 self.assertEqual(kq["csv"], "a,b\n1,2\n")
                 self.assertEqual(kq["ngay"], meta["ngay"])
+
+    def test_page_ep_giao_dien_sang(self):
+        import tempfile
+        sample = ('<html lang="vi"><head><style>'
+                  '@media(prefers-color-scheme:dark){tr.grp td{color:#b9c4e4}}'
+                  '</style></head><body>x</body></html>')
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "khach-hang.html")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(sample)
+            html = ework_service.page(p, USERS[0]).decode("utf-8")
+        self.assertIn('<html data-theme="light" lang="vi">', html)
+        self.assertNotIn("tr.grp td{color:#b9c4e4}", html)
 
     def test_page_tu_bo_badge_san_sang_khung(self):
         # Kể cả khi file đóng gói chứa lại badge (build lại từ repo eWork gốc),
