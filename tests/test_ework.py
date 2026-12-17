@@ -90,6 +90,8 @@ class EworkRoutes(unittest.TestCase):
         self.assertNotIn("ewf_cv", b.decode())
         self.assertIn("ewKqList", b.decode())
         self.assertIn("khach-nv", b.decode())
+        self.assertIn("ewf_vt_r", b.decode())
+        self.assertNotIn("Ban Lãnh Đạo", b.decode())
 
     def test_sso_quan_tri_thanh_admin(self):
         self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "quan_tri": True, "ten": "A"})["vt"], "admin")

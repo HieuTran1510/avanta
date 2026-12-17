@@ -113,11 +113,12 @@
     var inp=function(id,v,ty,ph){return '<input id="'+id+'" type="'+(ty||'text')+'" value="'+ewEsc(v||'')+'" placeholder="'+ewEsc(ph||'')+'">';};
     var sel=function(id,opts,cur,dis){return '<select id="'+id+'"'+(dis?' disabled':'')+'>'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';};
     var quyenEw=u?((u.module_roles||{}).ework||(ewCoEwork(u)?'user':'none')):'none';
+    var ewCards='<div class="vtpick">'+[['admin','Admin','#dc2626','Quản trị hệ thống: tạo / khóa tài khoản, phân quyền. Toàn quyền dữ liệu.'],['quan_ly','Trưởng phòng','#d97706','Xem và xử lý dữ liệu của phòng mình; giao việc, duyệt cấp phòng.'],['nhan_vien','Nhân viên','#2563eb','Làm việc trên dữ liệu của mình: khách hàng phụ trách, báo giá, hợp đồng, nhật ký; gửi duyệt lên Trưởng phòng.']].map(function(r){var cur=u?u.vai_tro:'nhan_vien';return '<label class="vtc"><input type="radio" name="ewf_vt_r" value="'+r[0]+'"'+(r[0]===cur?' checked':'')+(self?' disabled':'')+'><span><b style="color:'+r[2]+'">'+r[1]+'</b><br><small>'+r[3]+'</small></span></label>';}).join('')+'</div>'+(self?'<small>Không tự đổi vai trò của chính mình.</small>':'');
     dT.textContent=u?'Sửa tài khoản':'Tạo tài khoản';
     dB.innerHTML=fld('Họ và tên *',inp('ewf_ten',u&&u.ten))
       +fld('Email *',inp('ewf_email',u&&u.email,'email'))
       +fld('Số điện thoại',inp('ewf_sdt',u&&u.sdt,'tel'))
-      +fld('Vai trò',sel('ewf_vt',[['admin','Admin'],['quan_ly','Trưởng phòng'],['nhan_vien','Nhân viên']],u?u.vai_tro:'nhan_vien',self))
+      +fld('Vai trò *',ewCards)
       +fld('Trạng thái',sel('ewf_tt',[['hoat_dong','Hoạt động'],['cho_duyet','Chờ duyệt'],['khoa','Khóa']],u?u.trang_thai:'hoat_dong',false))
       +fld('Quyền ADC eWork',sel('ewf_ew',[['none','Không truy cập'],['user','Được truy cập'],['admin','Quản lý (Trưởng phòng trong eWork)']],quyenEw,false))
       +fld('Tên nhân viên bán hàng',inp('ewf_kq',u?ewKq(u):'','text','Khớp tên trong sheet BÁN HÀNG để lọc khách của tôi'))
@@ -139,7 +140,7 @@
         if(!ten||email.indexOf('@')<0)throw new Error('Cần họ tên và email hợp lệ.');
         if(pw&&pw.length<8)throw new Error('Mật khẩu tối thiểu 8 ký tự.');
         if(!u&&!pw)throw new Error('Mật khẩu tối thiểu 8 ký tự.');
-        var vt=(u&&self)?u.vai_tro:val('ewf_vt'),tt=val('ewf_tt'),quyen=val('ewf_ew');
+        var vt=(u&&self)?u.vai_tro:((document.querySelector('input[name="ewf_vt_r"]:checked')||{}).value||(u?u.vai_tro:'nhan_vien')),tt=val('ewf_tt'),quyen=val('ewf_ew');
         var roles=Object.assign({},(u&&u.module_roles)||{});
         if(quyen==='none')delete roles.ework;else roles.ework=quyen;
         var tabSet={};((u&&u.tabs)||[]).forEach(function(t){tabSet[t]=1;});
