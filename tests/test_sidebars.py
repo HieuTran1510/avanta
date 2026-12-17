@@ -49,9 +49,10 @@ class SidebarsHidden(unittest.TestCase):
 
     def test_admin_menu_is_separate_parent_group(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))
-        self.assertIn('<a class="nav-parent" data-admin-only hidden href="/quan-tri?from=dashboard">', s)
+        self.assertIn('<a class="nav-parent" data-admin-only hidden href="/ework/#tai-khoan">', s)
         self.assertNotIn('admin-subnav', s)
-        self.assertEqual(s.count('href="/quan-tri?from=dashboard"'), 1)
+        self.assertEqual(s.count('href="/quan-tri?from=dashboard"'), 0)
+        self.assertEqual(s.count('href="/ework/#tai-khoan"'), 1)
 
     def test_contract_apps_are_nested_under_contract_parent(self):
         s = read(os.path.join("pages", "ban-hang", "dashboard_kinh_doanh.html"))

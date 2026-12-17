@@ -511,6 +511,10 @@ class Handler(BaseHTTPRequestHandler):
             _save_local_users(users)
             return self.send(200, {"ok": True, "admin": False})
         if action == contract.ND_ACTIONS["luu"] and self.command == "POST":
+            if not current:
+                return self.send(401, {"loi": "Chưa đăng nhập."})
+            if current.get("vai_tro") != "admin" and not current.get("quan_tri"):
+                return self.send(403, {"loi": "Chỉ admin mới được thao tác."})
             try: body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
             except (ValueError, TypeError): body = {}
             if not isinstance(body, dict) or not body.get("id"):
@@ -1275,9 +1279,11 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/css" or u.path.startswith("/css/"):
                 self.serve_css_frontend(u.path)
             elif u.path == "/quan-tri":
-                page = open(PAGE_FILE["quan_tri.html"], "rb").read()
-                page = self.hide_sales_sidebar(page)
-                self.send(200, page, "text/html; charset=utf-8")
+                # Quản trị cũ không còn dùng: chỉ còn Quản trị hệ thống trong eWork (nối dữ liệu thật AVANTA).
+                self.send_response(302)
+                self.send_header("Location", "/ework/#tai-khoan")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
             elif u.path == "/api/goi-thau":
                 path = os.path.join(HERE, "data", "goi_thau.json")
                 if not os.path.exists(path):

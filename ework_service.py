@@ -46,6 +46,8 @@ def sso(user):
     vt = "admin" if vai_tro == "admin" else "tp" if vai_tro == "quan_ly" else "nv"
     if (user.get("module_roles") or {}).get(TAB) == "admin" and vt == "nv":
         vt = "tp"
+    if user.get("quan_tri"):
+        vt = "admin"
     ten = str(user.get("kq_nv") or user.get("cv_nv") or user.get("ten") or "Người dùng AVANTA").strip()[:100]
     so = int(re.sub(r"\D", "", str(user.get("id", "")))[:6] or 0)
     return {"so": so, "ten": ten, "email": str(user.get("email", ""))[:200], "vt": vt}

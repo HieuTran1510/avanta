@@ -80,6 +80,27 @@ class EworkRoutes(unittest.TestCase):
         self.assertNotIn('class="stt b-ok"', html)
         self.assertNotIn('class="stt b-warn"', html)
         self.assertEqual(self.req("/ework", "a1b2c3d4")[0], 301)
+        st, h, _ = self.req("/quan-tri", "a1b2c3d4")
+        self.assertEqual((st, h["Location"]), (302, "/ework/#tai-khoan"))
+        st, h, b = self.req("/ework/ework-vps.js", "a1b2c3d4")
+        self.assertEqual(st, 200)
+        self.assertIn("api/auth?action=ds", b.decode())
+        self.assertIn("window.pgTkDs", b.decode())
+
+    def test_sso_quan_tri_thanh_admin(self):
+        self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "quan_tri": True, "ten": "A"})["vt"], "admin")
+        self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "ten": "A"})["vt"], "nv")
+
+    def test_api_tai_khoan_chi_admin(self):
+        st, _, _ = self.req("/api/auth?action=ds", "e5f6a7b8")
+        self.assertEqual(st, 403)
+        st, _, b = self.req("/api/auth?action=ds", "a1b2c3d4")
+        self.assertEqual(st, 200)
+        self.assertIn("nv@example.com", b.decode())
+        st, _, _ = self.req("/api/auth?action=sua", method="POST", body=json.dumps({"id": "e5f6a7b8", "vai_tro": "admin"}))
+        self.assertEqual(st, 401)
+        st, _, _ = self.req("/api/auth?action=sua", "e5f6a7b8", method="POST", body=json.dumps({"id": "e5f6a7b8", "vai_tro": "admin"}))
+        self.assertEqual(st, 403)
 
     def test_page_tu_bo_badge_san_sang_khung(self):
         # Kể cả khi file đóng gói chứa lại badge (build lại từ repo eWork gốc),

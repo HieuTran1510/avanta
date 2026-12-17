@@ -50,6 +50,179 @@
     }
   };
 
+  /* Quản trị hệ thống trong eWork nối dữ liệu thật AVANTA (chỉ khi có SSO).
+     Thay trang Tài khoản / Vai trò & phân quyền / Phòng ban bản demo bằng bản thật
+     gọi /api/auth: ds (danh sách), sua (sửa/khóa/duyệt/cấp quyền eWork), dang-ky (tạo),
+     dat-mat-khau (đặt mật khẩu), xoa (xóa). Máy chủ vẫn kiểm tra quyền Admin. */
+  var ewUsers=null;
+  function ewEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function ewToast(m){if(typeof toast==='function')toast(m);else if(window.console)console.warn(m);}
+  function ewLog(hd,dt){if(typeof ghiNK==='function'){try{ghiNK(hd,dt);}catch(e){}}}
+  function ewVt(v){return {admin:'Admin',quan_ly:'Trưởng phòng',nhan_vien:'Nhân viên'}[v]||v||'';}
+  function ewTt(t){return {hoat_dong:'Hoạt động',cho_duyet:'Chờ duyệt',khoa:'Khóa'}[t]||t||'';}
+  function ewKq(u){var k=u&&u.kq_nv;if(Array.isArray(k))return k.join(', ');return String(k||'');}
+  function ewCoEwork(u){return !!u&&(u.vai_tro==='admin'||(u.tabs||[]).indexOf('ework')>=0||['user','admin'].indexOf((u.module_roles||{}).ework)>=0);}
+  function ewLaSelf(u){return !!SSO&&String(u.email||'').toLowerCase()===String(SSO.email||'').toLowerCase();}
+  function ewTim(id){return (ewUsers||[]).find(function(x){return String(x.id)===String(id);});}
+  async function ewNapDs(){var d=await goi('/api/auth?action=ds');ewUsers=d.ds||[];return ewUsers;}
+  function ewRows(q){
+    q=String(q||'').toLowerCase();
+    var ds=(ewUsers||[]).filter(function(u){return !q||(u.ten+' '+u.email+' '+ewKq(u)+' '+(u.cv_nv||'')).toLowerCase().indexOf(q)>=0;});
+    return ds.map(function(u){
+      var self=ewLaSelf(u),id=ewEsc(u.id);
+      var acts='<button class="btn" onclick="__ewTkSua(\''+id+'\')">Sửa</button>';
+      if(!self){
+        if(u.trang_thai==='cho_duyet')acts+=' <button class="btn pri" onclick="__ewTkTrangThai(\''+id+'\',\'hoat_dong\')">Duyệt</button>';
+        if(u.trang_thai==='hoat_dong')acts+=' <button class="btn" onclick="__ewTkTrangThai(\''+id+'\',\'khoa\')">Khóa</button>';
+        else if(u.trang_thai==='khoa')acts+=' <button class="btn" onclick="__ewTkTrangThai(\''+id+'\',\'hoat_dong\')">Mở khóa</button>';
+        acts+=' <button class="btn" onclick="__ewTkXoa(\''+id+'\')">Xóa</button>';
+      }
+      return '<tr><td><b>'+ewEsc(u.ten)+'</b>'+(self?' <span class="badge b-pri">Bạn</span>':'')+'<br><small>'+ewEsc(u.email)+'</small></td>'
+        +'<td>'+ewEsc(u.sdt||'')+'</td><td>'+ewEsc(ewVt(u.vai_tro))+'</td>'
+        +'<td>'+(ewCoEwork(u)?'<span class="badge b-ok">Đã cấp eWork</span>':'<span class="badge b-warn">Chưa cấp eWork</span>')+'</td>'
+        +'<td>'+ewEsc(ewKq(u)||u.cv_nv||'')+'</td><td>'+ewEsc(ewTt(u.trang_thai))+'</td>'
+        +'<td style="white-space:nowrap">'+acts+'</td></tr>';
+    }).join('')||'<tr><td colspan="7" style="text-align:center;color:#6b7280">Không có tài khoản phù hợp</td></tr>';
+  }
+  function ewKhungDs(q){
+    var dem=function(v){return (ewUsers||[]).filter(function(u){return u.vai_tro===v;}).length;};
+    var cho=(ewUsers||[]).filter(function(u){return u.trang_thai==='cho_duyet';}).length;
+    return '<div class="kpis">'
+      +'<div class="kpi" style="border-left-color:#dc2626"><div>Admin</div><div>'+dem('admin')+'</div></div>'
+      +'<div class="kpi" style="border-left-color:#d97706"><div>Trưởng phòng</div><div>'+dem('quan_ly')+'</div></div>'
+      +'<div class="kpi" style="border-left-color:#2563eb"><div>Nhân viên</div><div>'+dem('nhan_vien')+'</div></div>'
+      +'<div class="kpi" style="border-left-color:#16a34a"><div>Chờ duyệt</div><div>'+cho+'</div></div></div>'
+      +'<div class="toolbar"><label class="inp" style="min-width:min(360px,100%)"><input placeholder="Tìm tên, email, tên NV bán hàng…" value="'+ewEsc(q||'')+'" oninput="__ewTkLoc(this.value)"></label></div>'
+      +'<div class="tbl-wrap"><table><thead><tr><th>Tài khoản</th><th>SĐT</th><th>Vai trò</th><th>Quyền eWork</th><th>Tên NV bán hàng</th><th>Trạng thái</th><th></th></tr></thead><tbody id="ewTkRows">'+ewRows(q)+'</tbody></table></div>';
+  }
+  async function ewTaiDsLoad(){
+    var box=document.getElementById('ewTkBody');if(!box)return;
+    try{await ewNapDs();box.innerHTML=ewKhungDs(window.__ewTkQ||'');}
+    catch(e){
+      box.innerHTML='<div class="card" style="padding:20px">Chỉ Admin AVANTA mới quản lý tài khoản thật tại trang này.<br><span style="color:#6b7280">'+ewEsc(e.message||'')+'</span></div>';
+      var b=document.querySelector('[onclick="__ewTkThem()"]');if(b)b.style.display='none';
+    }
+  }
+  window.__ewTkLoc=function(q){window.__ewTkQ=q;var tb=document.getElementById('ewTkRows');if(tb)tb.innerHTML=ewRows(q);};
+  function ewMoForm(u){
+    var self=u?ewLaSelf(u):false;
+    var dT=document.getElementById('dTitle'),dB=document.getElementById('dBody'),dS=document.getElementById('dSave');
+    if(!dT||!dB||!dS||typeof openDrawer!=='function')return;
+    var val=function(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';};
+    var fld=function(label,inner){return '<div class="fld"><label>'+label+'</label>'+inner+'</div>';};
+    var inp=function(id,v,ty,ph){return '<input id="'+id+'" type="'+(ty||'text')+'" value="'+ewEsc(v||'')+'" placeholder="'+ewEsc(ph||'')+'">';};
+    var sel=function(id,opts,cur,dis){return '<select id="'+id+'"'+(dis?' disabled':'')+'>'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';};
+    var quyenEw=u?((u.module_roles||{}).ework||(ewCoEwork(u)?'user':'none')):'none';
+    dT.textContent=u?'Sửa tài khoản':'Tạo tài khoản';
+    dB.innerHTML=fld('Họ và tên *',inp('ewf_ten',u&&u.ten))
+      +fld('Email *',inp('ewf_email',u&&u.email,'email'))
+      +fld('Số điện thoại',inp('ewf_sdt',u&&u.sdt,'tel'))
+      +fld('Vai trò',sel('ewf_vt',[['admin','Admin'],['quan_ly','Trưởng phòng'],['nhan_vien','Nhân viên']],u?u.vai_tro:'nhan_vien',self))
+      +fld('Trạng thái',sel('ewf_tt',[['hoat_dong','Hoạt động'],['cho_duyet','Chờ duyệt'],['khoa','Khóa']],u?u.trang_thai:'hoat_dong',false))
+      +fld('Quyền ADC eWork',sel('ewf_ew',[['none','Không truy cập'],['user','Được truy cập'],['admin','Quản lý (Trưởng phòng trong eWork)']],quyenEw,false))
+      +fld('Tên NV bán hàng (kq_nv)',inp('ewf_kq',u?ewKq(u):'','text','Khớp tên trong sheet BÁN HÀNG để lọc khách của tôi'))
+      +fld('Chức vụ / CV (cv_nv)',inp('ewf_cv',u&&u.cv_nv))
+      +fld(u?'Mật khẩu mới (để trống nếu giữ nguyên)':'Mật khẩu (tối thiểu 8 ký tự) *',inp('ewf_pw','','password'));
+    dS.onclick=async function(){
+      dS.disabled=true;
+      try{
+        var ten=val('ewf_ten'),email=val('ewf_email'),pw=val('ewf_pw');
+        if(!ten||email.indexOf('@')<0)throw new Error('Cần họ tên và email hợp lệ.');
+        if(pw&&pw.length<8)throw new Error('Mật khẩu tối thiểu 8 ký tự.');
+        if(!u&&!pw)throw new Error('Mật khẩu tối thiểu 8 ký tự.');
+        var vt=(u&&self)?u.vai_tro:val('ewf_vt'),tt=val('ewf_tt'),quyen=val('ewf_ew');
+        var roles=Object.assign({},(u&&u.module_roles)||{});
+        if(quyen==='none')delete roles.ework;else roles.ework=quyen;
+        var tabSet={};((u&&u.tabs)||[]).forEach(function(t){tabSet[t]=1;});
+        if(quyen==='none')delete tabSet.ework;else tabSet.ework=1;
+        var tabs=Object.keys(tabSet);
+        var body={ten:ten,email:email,sdt:val('ewf_sdt'),vai_tro:vt,trang_thai:tt,tabs:tabs,module_roles:roles,kq_nv:val('ewf_kq'),cv_nv:val('ewf_cv')};
+        var id;
+        if(u){
+          id=u.id;
+          await goi('/api/auth?action=sua',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({id:id},body))});
+        }else{
+          await goi('/api/auth?action=dang-ky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ten:ten,email:email,sdt:body.sdt,mat_khau:pw,ngon_ngu:'vi',vai_tro:'nhan_vien',tabs:tabs})});
+          var ds2=await ewNapDs(),found=null;
+          for(var i=0;i<ds2.length;i++){if(String(ds2[i].email||'').toLowerCase()===email.toLowerCase())found=ds2[i];}
+          if(!found)throw new Error('Đã tạo nhưng chưa tìm thấy tài khoản trong danh sách.');
+          id=found.id;
+          await goi('/api/auth?action=sua',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({id:id},body))});
+        }
+        if(pw)await goi('/api/auth?action=dat-mat-khau',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,mat_khau:pw})});
+        if(typeof closeDrawer==='function')closeDrawer();
+        ewLog(u?'Sửa tài khoản':'Tạo tài khoản',ten+' <'+email+'>');
+        ewToast('Đã lưu tài khoản');
+        ewTaiDsLoad();
+      }catch(e){ewToast(e.message||'Lưu tài khoản thất bại');}
+      finally{dS.disabled=false;}
+    };
+    openDrawer();
+  }
+  window.__ewTkThem=function(){ewMoForm(null);};
+  window.__ewTkSua=function(id){var u=ewTim(id);if(u)ewMoForm(u);};
+  window.__ewTkTrangThai=async function(id,tt){
+    try{
+      await goi('/api/auth?action=sua',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,trang_thai:tt})});
+      var u=ewTim(id);ewLog(tt==='khoa'?'Khóa tài khoản':'Mở khóa / duyệt tài khoản',u?u.ten||u.email:String(id));
+      ewToast('Đã cập nhật trạng thái');ewTaiDsLoad();
+    }catch(e){ewToast(e.message||'Không cập nhật được');}
+  };
+  window.__ewTkXoa=async function(id){
+    var u=ewTim(id);
+    if(!confirm('Xóa tài khoản '+(u?(u.ten||u.email):'')+'? Hành động này không hoàn tác được.'))return;
+    try{
+      await goi('/api/auth?action=xoa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})});
+      ewLog('Xóa tài khoản',u?u.ten||u.email:String(id));
+      ewToast('Đã xóa tài khoản');ewTaiDsLoad();
+    }catch(e){ewToast(e.message||'Không xóa được');}
+  };
+  function ewThongBaoLoi(box,e){
+    box.innerHTML='<div class="card" style="padding:20px">Chỉ Admin AVANTA mới xem được trang này.<br><span style="color:#6b7280">'+ewEsc(e&&e.message||'')+'</span></div>';
+  }
+  async function ewPhanQuyenLoad(){
+    var box=document.getElementById('ewPQBody');if(!box)return;
+    try{
+      var ds=await ewNapDs();
+      var card=function(vt,ten,mo,mau){var n=ds.filter(function(u){return u.vai_tro===vt;}).length;
+        return '<div class="card" style="border-top:3px solid '+mau+'"><div style="display:flex;gap:10px;align-items:center"><b style="color:'+mau+'">'+ten+'</b><span style="margin-left:auto">'+n+' người</span></div><p style="color:#6b7280;font-size:12.5px;line-height:1.5">'+mo+'</p></div>';};
+      var rows=ds.map(function(u){return '<tr><td><b>'+ewEsc(u.ten)+'</b><br><small>'+ewEsc(u.email)+'</small></td><td>'+ewEsc(ewVt(u.vai_tro))+'</td><td>'+(ewCoEwork(u)?'<span class="badge b-ok">Đã cấp eWork</span>':'<span class="badge b-warn">Chưa cấp eWork</span>')+'</td><td>'+ewEsc(ewTt(u.trang_thai))+'</td></tr>';}).join('');
+      box.innerHTML='<div class="vtgrid">'
+        +card('admin','Admin','Toàn quyền hệ thống, gồm quản lý tài khoản.','#dc2626')
+        +card('quan_ly','Trưởng phòng','Quản lý phòng kinh doanh; trong eWork đóng vai trò Trưởng phòng.','#d97706')
+        +card('nhan_vien','Nhân viên','Làm việc trên dữ liệu của mình; muốn vào eWork phải được tick quyền ADC eWork ở tab Tài khoản.','#2563eb')
+        +'</div><div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">Quyền ADC eWork theo tài khoản</h3>'
+        +'<p style="color:#6b7280;font-size:12.5px;line-height:1.6;margin:0 0 10px">Quyền thật do AVANTA kiểm tra phía máy chủ theo vai trò + tick ADC eWork của từng tài khoản. Vào tab Tài khoản rồi Sửa để cấp hoặc thu hồi quyền. Ma trận phân quyền bản demo trước đây không còn áp dụng.</p>'
+        +'<div class="tbl-wrap"><table><thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Quyền eWork</th><th>Trạng thái</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+    }catch(e){ewThongBaoLoi(box,e);}
+  }
+  async function ewPhongLoad(){
+    var box=document.getElementById('ewPhongBody');if(!box)return;
+    try{
+      var ds=await ewNapDs();
+      var nhom=function(vt,ten){var list=ds.filter(function(u){return u.vai_tro===vt;});
+        return '<div class="card"><div style="display:flex;gap:10px;align-items:center"><b>'+ten+'</b><span class="badge b-pri">'+list.length+' người</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'
+        +(list.map(function(u){return '<span class="badge" title="'+ewEsc(u.email)+'">'+ewEsc(u.ten)+(ewKq(u)?' · '+ewEsc(ewKq(u)):'')+'</span>';}).join('')||'<span style="color:#6b7280">Chưa có ai</span>')+'</div></div>';};
+      box.innerHTML='<p style="color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 14px">AVANTA không có khái niệm phòng ban riêng: phân nhóm theo vai trò hệ thống. Tên NV bán hàng (kq_nv) sửa ở tab Tài khoản dùng để lọc khách của tôi trong eWork.</p><div class="vtgrid">'
+        +nhom('admin','Admin')+nhom('quan_ly','Trưởng phòng')+nhom('nhan_vien','Nhân viên')+'</div>';
+    }catch(e){ewThongBaoLoi(box,e);}
+  }
+  if(SSO){
+    window.pgTkDs=function(){
+      setTimeout(ewTaiDsLoad,0);
+      return '<div class="ph"><h1>Tài khoản hệ thống</h1><span class="stamp">Dữ liệu thật từ AVANTA</span><div class="sp"></div><button class="btn pri" onclick="__ewTkThem()">+ Tạo tài khoản</button></div>'
+        +'<div id="ewTkBody"><p style="padding:16px;color:#6b7280">Đang tải danh sách tài khoản…</p></div>';
+    };
+    window.pgPhanQuyen=function(){
+      setTimeout(ewPhanQuyenLoad,0);
+      return '<div class="ph"><h1>Vai trò & phân quyền</h1><div class="sp"></div></div><div id="ewPQBody"><p style="padding:16px;color:#6b7280">Đang tải…</p></div>';
+    };
+    window.pgPhongBan=function(){
+      setTimeout(ewPhongLoad,0);
+      return '<div class="ph"><h1>Phòng ban</h1><div class="sp"></div></div><div id="ewPhongBody"><p style="padding:16px;color:#6b7280">Đang tải…</p></div>';
+    };
+  }
+
   window.claude={use:function(ten){
     if(ten==='mcp')return Promise.resolve(mcp);
     if(ten==='sample')return Promise.resolve(sample);
