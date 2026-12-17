@@ -224,6 +224,14 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         if not ework_service.allowed(user):
+            if not is_api and self.command == "GET":
+                # Vào thẳng bằng trình duyệt: đưa về giao diện đăng nhập kèm thông báo
+                # (trang đăng nhập tự đăng xuất phiên cũ để khỏi lặp vòng), thay vì hiện JSON thô.
+                self.send_response(302)
+                self.send_header("Location", "/dang-nhap?chua-co-quyen-ework=1")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             return self._ework_send(403, {"loi": "Tài khoản chưa được cấp quyền ADC eWork trong Quản trị AVANTA."},
                                     "application/json; charset=utf-8")
         try:

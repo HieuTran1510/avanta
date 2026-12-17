@@ -80,6 +80,11 @@ def page(path, user):
     html = data.decode("utf-8")
     if ANCHOR not in html:
         raise ValueError("modules/ework/index.html không đúng bản đóng gói (thiếu tai-khoan.js)")
+    # Bỏ luôn badge trạng thái "Sẵn sàng/Khung" ở menu trái: gỡ ở máy chủ mỗi khi phục vụ trang,
+    # nên kể cả khi đóng gói lại modules/ework từ repo eWork gốc (badge quay lại) vẫn không hiển thị.
+    html = re.sub(r"const ready=\[[^\]]*\];\s*", "", html)
+    html = re.sub(r"\$\{ready\.includes\(m\.id\)\?'[^']*':'[^']*'\}", "", html)
+    html = re.sub(r'<span class="stt b-(?:ok|warn)">[^<]*</span>', "", html)
     html = html.replace(ANCHOR, ANCHOR + f"\n<script>window.EWORK_SSO={info};</script>"
                         + '\n<script src="ework-vps.js"></script>', 1)
     return html.encode("utf-8")

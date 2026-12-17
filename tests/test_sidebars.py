@@ -28,6 +28,7 @@ class SidebarsHidden(unittest.TestCase):
         login = read("dang_nhap.html")
         self.assertIn(": '/ework/';", login)
         self.assertNotIn("/dashboard-kinh-doanh", login)
+        self.assertIn("chua-co-quyen-ework", login)
 
     def test_dashboard_route_redirects_to_ework(self):
         s = read("http_app.py")

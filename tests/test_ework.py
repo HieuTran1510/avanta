@@ -59,8 +59,15 @@ class EworkRoutes(unittest.TestCase):
         self.assertEqual(self.req("/ework/", "0a1b2c3d")[0], 302)
 
     def test_khong_co_quyen_module(self):
-        self.assertEqual(self.req("/ework/", "c9d0e1f2")[0], 403)
-        self.assertEqual(self.req("/ework/lam-viec-apps/ban-hang.js", "c9d0e1f2")[0], 403)
+        # Vào thẳng bằng trình duyệt: chuyển về giao diện đăng nhập kèm thông báo, không hiện JSON thô.
+        st, h, _ = self.req("/ework/", "c9d0e1f2")
+        self.assertEqual((st, h["Location"]), (302, "/dang-nhap?chua-co-quyen-ework=1"))
+        st, h, _ = self.req("/ework/lam-viec-apps/ban-hang.js", "c9d0e1f2")
+        self.assertEqual((st, h["Location"]), (302, "/dang-nhap?chua-co-quyen-ework=1"))
+        # API nội bộ vẫn trả JSON 403 để app xử lý.
+        st, h, b = self.req("/api/ework/drive?id=x&kieu=csv", "c9d0e1f2")
+        self.assertEqual(st, 403)
+        self.assertIn("chưa được cấp quyền ADC eWork", b.decode())
 
     def test_admin_vao_duoc_va_trang_co_sso(self):
         st, h, data = self.req("/ework/", "a1b2c3d4")
@@ -70,7 +77,27 @@ class EworkRoutes(unittest.TestCase):
         html = data.decode()
         self.assertIn('window.EWORK_SSO={"so": 1234, "ten": "Quản trị", "email": "admin@example.com", "vt": "admin"}', html)
         self.assertLess(html.index("tai-khoan.js"), html.index("ework-vps.js"))
+        self.assertNotIn('class="stt b-ok"', html)
+        self.assertNotIn('class="stt b-warn"', html)
         self.assertEqual(self.req("/ework", "a1b2c3d4")[0], 301)
+
+    def test_page_tu_bo_badge_san_sang_khung(self):
+        # Kể cả khi file đóng gói chứa lại badge (build lại từ repo eWork gốc),
+        # máy chủ AVANTA tự gỡ trước khi phục vụ trang.
+        import tempfile
+        sample = ('<script src="lam-viec-apps/tai-khoan.js"></script>'
+                  "const ready=['tong-quan','cong-tac'];"
+                  "x=`${ready.includes(m.id)?'<span class=\"stt b-ok\">Sẵn sàng</span>':'<span class=\"stt b-warn\">Khung</span>'}`;")
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "index.html")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(sample)
+            html = ework_service.page(p, USERS[0]).decode("utf-8")
+        self.assertNotIn("ready.includes", html)
+        self.assertNotIn('class="stt b-ok"', html)
+        self.assertNotIn('class="stt b-warn"', html)
+        self.assertIn("window.EWORK_SSO=", html)
+        self.assertIn("ework-vps.js", html)
 
     def test_nhan_vien_dung_ten_nv_ban_hang(self):
         st, _, data = self.req("/ework/", "e5f6a7b8")

@@ -124,6 +124,9 @@ if (resetToken) {
 } else if (new URLSearchParams(location.search).get('chua-co-tab')) {
   show('Tài khoản của bạn chưa được admin cấp quyền xem tab nào. Liên hệ admin, hoặc đăng nhập tài khoản khác.');
   fetch('/api/auth?action=dang-xuat', { method: 'POST' });
+} else if (new URLSearchParams(location.search).get('chua-co-quyen-ework')) {
+  show('Tài khoản chưa được cấp quyền ADC eWork. Liên hệ admin để mở quyền trong Quản trị AVANTA, hoặc đăng nhập tài khoản khác.');
+  fetch('/api/auth?action=dang-xuat', { method: 'POST' });
 } else fetch('/api/auth?action=toi').then(r => { if (r.ok) go(); }).catch(() => {});
 </script>
 </body>
