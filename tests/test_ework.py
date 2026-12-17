@@ -110,7 +110,7 @@ class EworkRoutes(unittest.TestCase):
         self.assertIn(".gtstick{position:sticky;top:88px", b.decode())
         st, h, b = self.req("/ework/lam-viec-apps/uq-thau.js", "a1b2c3d4")
         self.assertEqual(st, 200)
-        self.assertIn("gtStickFix", b.decode())
+        self.assertIn('return `<div class="gtstick">', b.decode())
         st, h, b = self.req("/ework/lam-viec-apps/nhat-ky.html", "a1b2c3d4")
         self.assertEqual(st, 200)
         self.assertIn('data-theme="light"', b.decode())

@@ -188,9 +188,6 @@ Chúng tôi cam kết cung cấp đủ hàng hóa, tài liệu kỹ thuật và 
   openDrawer();
 }
 
-/* đo chiều cao khối ghim (.gtstick) để hàng tiêu đề bảng ghim ngay dưới nó */
-function gtStickFix(){const s=document.querySelector('.gtstick');if(!s){document.documentElement.style.removeProperty('--gtth');return}document.documentElement.style.setProperty('--gtth',(88+s.offsetHeight)+'px')}
-addEventListener('resize',()=>setTimeout(gtStickFix,0));
 function pgUqThau(sub){
   if(sub===1)return pgHsdt();
   if(sub===2)return pgKqThau();
@@ -203,7 +200,6 @@ function pgUqThau(sub){
   if(gtF.nhom.size){cnt._=0;GT.goi.forEach(p=>p.hang_hoa.forEach(h=>{if(cnt[h.nhom]==null)cnt[h.nhom]=0}))}
   const opt=(k,arr,t)=>`<select class="sel" onchange="gtSet('${k}',this.value)"><option value="">${t}</option>${arr.map(([v,l])=>`<option value="${escH(v)}"${gtF[k]===v?' selected':''}>${escH(l)}</option>`).join('')}</select>`;
   const tgN=all.filter(x=>gtTg(x.p).n).length;
-  setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
   return `<div class="gtstick">${head}<div class="kpis">
     <div class="kpi"><div>Gói đang mở thầu</div><div class="n">${mo.length}</div></div>
     <div class="kpi warn"><div>Sắp đóng thầu (7 ngày)</div><div class="n">${mo.filter(x=>x.d<=7).length}</div></div>
@@ -319,7 +315,6 @@ function pgHsdt(){
   if(!GT){gtNap();return head+`<div class="empty"><div class="ic">${svg('uq',34,1.6)}</div><h2>${gtLoi?'Không tải được dữ liệu gói thầu':'Đang tải…'}</h2></div>`}
   const ds=GT.goi.filter(p=>!(UQ[p.ma]||{}).xoa&&gtTg(p).n).map(p=>({p,d:gtCon(p.han)})),v=hsdLoc();
   const st=x=>hsdTT(x.p,x.d)[0];
-  setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
   return `<div class="gtstick">${head}<div class="kpis">
     <div class="kpi warn"><div>Đang chuẩn bị</div><div class="n">${ds.filter(x=>st(x)==='Đang chuẩn bị').length}</div></div>
     <div class="kpi bad"><div>Đóng thầu ≤ 3 ngày, chưa cấp UQ</div><div class="n">${ds.filter(x=>st(x)==='Đang chuẩn bị'&&x.d<=3).length}</div></div>
@@ -427,7 +422,6 @@ function pgKqThau(){
     if(!TTN){kqNapTT();return head+`<div class="empty"><div class="ic">${svg('uq',34,1.6)}</div><h2>${ttnLoi?'Không tải được kết quả trúng thầu':'Đang tải kết quả trúng thầu…'}</h2><p>${escH(ttnLoi)}</p></div>`}
     const v=kqLocTT(),all=kqDsHang().filter(kqNvOk),hangs=[...new Set(TTN.ds.flatMap(o=>[...o.hang]))].sort();
     const gt=all.reduce((s,o)=>s+o.gt,0),csyt=new Set(all.flatMap(o=>[...o.cdt]));
-    setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
     return `<div class="gtstick">${head}<div class="kpis">
       <div class="kpi"><div>Công ty trúng thầu bằng hàng của mình${kqF.nv?' – '+escH(kqF.nv==='-'?'chưa có NV':kqF.nv):''}</div><div class="n">${all.length}</div></div>
       <div class="kpi warn"><div>Trong đó chưa là khách hàng</div><div class="n">${all.filter(o=>!o.nv).length}</div></div>
@@ -447,7 +441,6 @@ function pgKqThau(){
   if(!GT){gtNap();return head+`<div class="empty"><div class="ic">${svg('uq',34,1.6)}</div><h2>${gtLoi?'Không tải được dữ liệu gói thầu':'Đang tải…'}</h2></div>`}
   const v=kqLocUq(),all=GT.goi.filter(p=>!(UQ[p.ma]||{}).xoa&&gtTg(p).n&&(UQ[p.ma]||{}).hs?.st!=='Không cấp UQ');
   let tr=0,tt=0,gt=0,cho=0;all.forEach(p=>{const t=kqTong(p);tr+=t.tr;tt+=t.tt;gt+=t.gt;if(kqTT(p,gtCon(p.han))[0]==='Chờ kết quả')cho++});
-  setTimeout(gtStickFix,0);setTimeout(gtStickFix,300);
   return `<div class="gtstick">${head}<div class="kpis">
     <div class="kpi warn"><div>Gói chờ kết quả</div><div class="n">${cho}</div></div>
     <div class="kpi ok"><div>Hạng mục trúng</div><div class="n">${tr}</div></div>
