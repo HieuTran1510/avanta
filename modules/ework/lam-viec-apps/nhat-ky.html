@@ -169,7 +169,7 @@ button:disabled{opacity:.6;cursor:wait}
 </style>
 <script>window.API_URL="https://script.google.com/macros/s/AKfycbwBNWbRd0qU713XE3sohAnRiu77h6NoqdSvWdN7ohMgZUy0TRCvHjYWoEq0gG2p9Uq7nQ/exec"</script>
 <script src="kh-ds.js"></script>
-<script src="mock.js"></script>
+<script>window.EWORK_SSO_PAGE=true</script>
 <meta name="theme-color" content="#0b1f4b">
 <meta name="apple-mobile-web-app-title" content="Nhật ký">
 <!-- nhúng trong app ADC eWork (iframe): ẩn dải tiêu đề, chỉ giữ tên người dùng + Đăng xuất -->
@@ -253,7 +253,8 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 
 // gọi máy chủ Apps Script (hoặc bản giả lập khi mở file ngoài Apps Script)
 const api=(fn,...a)=>new Promise((ok,no)=>{
-  if(window.API_URL) fetch(window.API_URL,{method:'POST',body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(r=>r.ok?ok(r.data):no(new Error(r.error)),()=>no(new Error('Mất kết nối, thử lại sau')));
+  if(window.EWORK_SSO_PAGE) fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args:a.slice(1)})}).then(async r=>{const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||j.loi||'Yêu cầu thất bại');return j.data}).then(ok,no);
+  else if(window.API_URL) fetch(window.API_URL,{method:'POST',body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(r=>r.ok?ok(r.data):no(new Error(r.error)),()=>no(new Error('Mất kết nối, thử lại sau')));
   else if(window.google&&google.script&&google.script.run) google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e))[fn](...a);
   else window.MOCK[fn](...a).then(ok,no);
 });
@@ -261,7 +262,7 @@ const msg=e=>String(e&&e.message||e).replace(/^Error:\s*/,'');
 
 let token=window.MOCK_TOKEN||store.get('nk-token'),user=null,dm=null,khach=[],rows=[],editId=null,maTuDong=true,last=null;
 
-const show=v=>{$('lg').hidden=v!=='login';$('app').hidden=v!=='app';$('loading').hidden=v!=='loading';$('who').hidden=v!=='app'};
+const show=v=>{$('lg').hidden=v!=='login'||window.EWORK_SSO_PAGE;$('app').hidden=v!=='app';$('loading').hidden=v!=='loading';$('who').hidden=v!=='app'};
 const fail=e=>{if(msg(e)==='HET_PHIEN'){token=null;store.set('nk-token',null);show('login');$('lerr').textContent='Phiên đăng nhập đã hết, vui lòng đăng nhập lại.'}else toast('Lỗi: '+msg(e))};
 
 // ---- đăng nhập
@@ -269,7 +270,7 @@ $('lma').value=store.get('nk-ma')||'';
 $('lg').onsubmit=async e=>{e.preventDefault();$('lbtn').disabled=true;$('lerr').textContent='';
   try{const r=await api('dangNhap',$('lma').value,$('lpin').value);token=r.token;store.set('nk-token',token);store.set('nk-ma',$('lma').value.trim().toLowerCase());$('lpin').value='';await load()}
   catch(err){$('lerr').textContent=msg(err)}finally{$('lbtn').disabled=false}};
-$('logout').onclick=()=>{api('dangXuat',token).catch(()=>{});token=null;store.set('nk-token',null);show('login')};
+$('logout').onclick=()=>{if(window.EWORK_SSO_PAGE){location.href='/api/auth?action=dang-xuat';return}api('dangXuat',token).catch(()=>{});token=null;store.set('nk-token',null);show('login')};
 
 const opts=(id,arr)=>{$(id).innerHTML='<option value="">-</option>'+arr.map(v=>`<option>${esc(v)}</option>`).join('')};
 async function load(){
@@ -411,7 +412,7 @@ function baoCao(v){
 
 let tm;function toast(m,u){$('tmsg').textContent=m;$('undo').hidden=!u;$('toast').classList.add('show');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('show'),6000)}
 
-if(token)load();else show('login');
+if(window.EWORK_SSO_PAGE){token=true;$('lg').hidden=true;$('logout').hidden=true;load()}else if(token)load();else show('login');
 }
 </script>
 </body>

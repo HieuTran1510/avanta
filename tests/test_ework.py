@@ -122,6 +122,8 @@ class EworkRoutes(unittest.TestCase):
         st, h, b = self.req("/ework/lam-viec-apps/nhat-ky.html", "a1b2c3d4")
         self.assertEqual(st, 200)
         self.assertIn('data-theme="light"', b.decode())
+        self.assertIn("/api/nhat-ky-sheet", b.decode())
+        self.assertNotIn('<script src="mock.js"></script>', b.decode())
         st, h, b = self.req("/nhat-ky-sheet/cong-tac/", "a1b2c3d4")
         self.assertEqual(st, 200)
         self.assertIn("/api/nhat-ky-sheet", b.decode())
