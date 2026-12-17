@@ -241,6 +241,62 @@
   }
   if(SSO)setTimeout(ewTuDongBh,0);
 
+  /* Trợ lý AI: thay bản demo cứng (pgTroLy/ask trong index.html) bằng bản gọi Gemini thật
+     qua /api/ework/ai của máy chủ, kèm ngữ cảnh dữ liệu bán hàng đã tải trong trang.
+     Chưa cấu hình GEMINI_API_KEY thì máy chủ trả lỗi rõ ràng, trợ lý hiện đúng thông báo đó. */
+  function ewTroLyCtx(){
+    var dong=[];
+    try{
+      dong.push('Người dùng: '+((CUR&&CUR.ten)||'')+' (vai trò '+((CUR&&CUR.vt)||'')+')');
+      if(typeof BH_NGUON!=='undefined'&&BH_NGUON)dong.push('Dữ liệu bán hàng: '+(BH_NGUON.dong||'')+' dòng, cập nhật '+(BH_NGUON.ngay||''));
+      if(typeof BH_DATA!=='undefined'&&BH_DATA&&BH_DATA.k){
+        dong.push('Số khách hàng trong dữ liệu: '+BH_DATA.k.length);
+        var th=(BH_DATA.t||[]).slice().sort();
+        if(th.length)dong.push('Tháng có dữ liệu: '+th[0]+' đến '+th[th.length-1]);
+        var tong={};
+        if(BH_DATA.r){for(var i=0;i<BH_DATA.r.length;i+=5){var ki=BH_DATA.r[i];if(BH_DATA.k[ki])tong[BH_DATA.k[ki]]=(tong[BH_DATA.k[ki]]||0)+(+BH_DATA.r[i+4]||0);}}
+        var top=Object.keys(tong).sort(function(a,b){return tong[b]-tong[a];}).slice(0,10);
+        if(top.length)dong.push('Top khách theo doanh số: '+top.map(function(k){return k+' ('+Math.round(tong[k]).toLocaleString('vi-VN')+'đ)';}).join('; '));
+      }
+      if(typeof KH_DS!=='undefined'&&KH_DS)dong.push('Danh mục khách hàng đang mở: '+KH_DS.length+' khách');
+    }catch(e){}
+    return dong.join('\n');
+  }
+  async function ewAsk(q){
+    q=String(q||'').trim();if(!q)return;
+    var c=document.getElementById('chat');if(!c)return;
+    c.insertAdjacentHTML('beforeend','<div style="align-self:flex-end;background:var(--brand);color:#fff;border-radius:10px;padding:8px 12px;max-width:70%">'+ewEsc(q)+'</div>');
+    var wid='ewChatWait'+Date.now();
+    c.insertAdjacentHTML('beforeend','<div style="display:flex;gap:10px"><div class="bot" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px">AI</div><div style="background:#f4f5f8;border-radius:10px;padding:10px 12px;line-height:1.6"><span id="'+wid+'">Đang suy nghĩ…</span></div></div>');
+    var wait=document.getElementById(wid);
+    try{
+      var prompt='Bạn là trợ lý AI làm việc phòng kinh doanh thiết bị y tế. Trả lời tiếng Việt, ngắn gọn, chỉ dựa trên dữ liệu sau đây, thiếu dữ liệu thì nói rõ là chưa có, không bịa số liệu.\nDỮ LIỆU:\n'+ewTroLyCtx()+'\n\nCÂU HỎI: '+q+'\n\nChỉ trả về JSON đúng dạng {"trả_lời": "..."} với nội dung câu trả lời.';
+      var d=await goi('/api/ework/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,images:[]})});
+      var kq=d&&d.ket_qua;
+      var ans=(kq&&typeof kq==='object')?(kq['trả_lời']||kq.tra_loi||kq.text||kq.answer||kq.nội_dung||JSON.stringify(kq,null,2)):String(kq||'');
+      if(wait)wait.innerHTML=ewEsc(ans).replace(/\n/g,'<br>');
+    }catch(e){
+      if(wait)wait.innerHTML=ewEsc(e.message||'Chưa gọi được AI.');
+    }
+    var i=document.getElementById('askI');if(i)i.value='';
+  }
+  if(SSO){
+    window.ask=ewAsk;
+    window.pgTroLy=function(){
+      var ten=(CUR&&CUR.ten)||'bạn';
+      var ngay=(typeof BH_NGUON!=='undefined'&&BH_NGUON&&BH_NGUON.ngay)?BH_NGUON.ngay:'';
+      var soKh=(typeof BH_DATA!=='undefined'&&BH_DATA&&BH_DATA.k)?BH_DATA.k.length:0;
+      return '<div class="ph"><h1>Trợ lý AI</h1><span class="stamp">Gemini qua máy chủ AVANTA</span></div>'
+        +'<div class="card" style="max-width:820px">'
+        +'<div id="chat" style="display:flex;flex-direction:column;gap:10px;min-height:260px">'
+        +'<div style="display:flex;gap:10px"><div class="bot" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px">AI</div>'
+        +'<div style="background:#f4f5f8;border-radius:10px;padding:10px 12px;line-height:1.6">Chào '+ewEsc(ten)+' 👋 '+(soKh?('Dữ liệu bán hàng hiện có '+soKh+' khách hàng'+(ngay?(' · cập nhật '+ngay):'')+'. '):'')+'Anh/chị muốn em hỗ trợ gì?</div></div></div>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+['Tóm tắt việc tuần này','Khách hàng lâu chưa chăm sóc','Gói thầu sắp đóng','Soạn email báo giá'].map(function(q){return '<button class="btn" onclick="ask(\''+q+'\')">'+q+'</button>';}).join('')+'</div>'
+        +'<div style="display:flex;gap:8px"><label class="inp" style="flex:1"><input id="askI" placeholder="Hỏi trợ lý…" onkeydown="if(event.key===\'Enter\')ask(this.value)"></label><button class="btn pri" onclick="ask(document.getElementById(\'askI\').value)">Gửi</button></div>'
+        +'</div>';
+    };
+  }
+
   window.claude={use:function(ten){
     if(ten==='mcp')return Promise.resolve(mcp);
     if(ten==='sample')return Promise.resolve(sample);

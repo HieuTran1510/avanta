@@ -96,6 +96,8 @@ class EworkRoutes(unittest.TestCase):
         self.assertNotIn("Đã cấp eWork", b.decode())
         self.assertIn("/api/ework/bh", b.decode())
         self.assertIn("ewTuDongBh", b.decode())
+        self.assertIn("window.pgTroLy", b.decode())
+        self.assertIn("ewAsk", b.decode())
         st, h, b = self.req("/ework/lam-viec-apps/nhat-ky.html", "a1b2c3d4")
         self.assertEqual(st, 200)
         self.assertIn('data-theme="light"', b.decode())
