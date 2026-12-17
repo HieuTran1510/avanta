@@ -111,6 +111,8 @@ class EworkRoutes(unittest.TestCase):
         self.assertIn("CATALOG VÀ HỒ SƠ SẢN PHẨM", b.decode())
         self.assertIn("ewLocCtxThem", b.decode())
         self.assertIn("isTender||isCrm", b.decode())
+        self.assertIn("ctTai/ctLuu/ctDuyet/ctTraLai/ctBaoCao", b.decode())
+        self.assertIn("window.pgCongTac", b.decode())
         self.assertIn("width:min(100%,1000px);margin:0 auto", b.decode())
         st, h, b = self.req("/ework/", "a1b2c3d4")
         self.assertEqual(st, 200)

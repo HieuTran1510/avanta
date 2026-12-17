@@ -738,7 +738,7 @@ function draw(keepFocus){
   // đổi module / tab con thì các trang Báo giá, TSKT quay về danh sách
   if(draw._k!==id+'/'+sub){if(draw._k&&!keepView){bgV={v:'list'};tsV={v:'list'};hdV={v:'list'};spV={v:'list'};hsV={v:'list'}}draw._k=id+'/'+sub;keepView=0}
   const app=(SPEC[id]||{}).app;
-  const html=id!=='tro-ly'&&!quyen(id)?pgKhongQuyen(m):id==='tai-khoan'?pgTaiKhoan(sub):id==='bao-gia'?pgBaoGia(sub):id==='hop-dong'?pgHopDong(sub):id==='san-pham'?pgSanPham(sub):id==='uq-thau'&&(sub||0)<3?pgUqThau(sub):id==='bao-cao'?pgBaoCao(sub):id==='khach-hang'&&sub===1?pgKeHoach():id==='tro-ly'?pgTroLy():app?(sub&&sub<SPEC[id].tabs.length?built():pgApp(m)):built?(sub?pgSubFrame(m,sub):built()):pgFrame(m,sub);
+   const html=id!=='tro-ly'&&!quyen(id)?pgKhongQuyen(m):id==='tai-khoan'?pgTaiKhoan(sub):id==='bao-gia'?pgBaoGia(sub):id==='hop-dong'?pgHopDong(sub):id==='san-pham'?pgSanPham(sub):id==='uq-thau'&&(sub||0)<3?pgUqThau(sub):id==='bao-cao'?pgBaoCao(sub):id==='khach-hang'&&sub===1?pgKeHoach():id==='cong-tac'&&typeof window.pgCongTac==='function'?window.pgCongTac():id==='tro-ly'?pgTroLy():app?(sub&&sub<SPEC[id].tabs.length?built():pgApp(m)):built?(sub?pgSubFrame(m,sub):built()):pgFrame(m,sub);
   $('#page').classList.toggle('full',!!app&&!sub);
   $('#page').innerHTML=html;
   if(keepFocus){const i=$('#khQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
