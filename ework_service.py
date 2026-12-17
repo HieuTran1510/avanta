@@ -32,11 +32,9 @@ ANCHOR = '<script src="lam-viec-apps/tai-khoan.js"></script>'
 
 
 def allowed(user):
-    """Admin, hoặc được tick module ADC eWork trong Quản trị AVANTA."""
-    if not user:
-        return False
-    return (user.get("vai_tro") == "admin" or TAB in (user.get("tabs") or [])
-            or (user.get("module_roles") or {}).get(TAB) in ("user", "admin"))
+    """Mọi tài khoản AVANTA đã đăng nhập (đã duyệt, đang hoạt động) đều vào được eWork mặc định.
+    Phạm vi dữ liệu tính theo vai trò ở sso(); Quản trị hệ thống thật vẫn chỉ Admin (API /api/auth)."""
+    return bool(user)
 
 
 def sso(user):

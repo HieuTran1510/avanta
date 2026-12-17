@@ -19,10 +19,11 @@ UQ thầu, Báo cáo, Sản phẩm…) được phục vụ bởi chính `app.py
 ## Quyền truy cập
 
 - Chưa đăng nhập → chuyển về `/dang-nhap`; API trả 401.
-- Vào được: `vai_tro = admin`, hoặc được tick module **ADC eWork** trong Quản trị (`tabs` chứa `ework` hoặc `module_roles.ework`).
+- Vào được: mọi tài khoản AVANTA đã đăng nhập, đã duyệt và đang hoạt động (eWork là trang mặc định) — không cần tick module ADC eWork để vào eWork.
 - Vai trò trong eWork: admin → Admin; quan_ly → Trưởng phòng; nhan_vien → Nhân viên (chỉ thấy khách của mình).
+- Quản trị tài khoản chỉ còn ở Quản trị hệ thống trong eWork (`#tai-khoan`, nối dữ liệu thật qua `/api/auth`; chỉ Admin/quan_tri thao tác được). `/quan-tri` cũ chuyển hướng sang đó.
 - Tên dùng trong eWork = `kq_nv` (hoặc `cv_nv`) của người dùng, tức **tên NV bán hàng trong sheet BÁN HÀNG**, để lọc "khách của tôi"
-  đúng. Hãy điền ô này trong Quản trị cho từng nhân viên kinh doanh.
+  đúng. Hãy điền ô này trong Quản trị hệ thống của eWork cho từng nhân viên kinh doanh.
 - Đăng xuất trong eWork = đăng xuất AVANTA.
 
 ## Cấu hình

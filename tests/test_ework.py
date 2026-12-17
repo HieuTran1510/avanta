@@ -58,16 +58,16 @@ class EworkRoutes(unittest.TestCase):
         self.assertEqual(self.req("/ework/", "khong-ton-tai")[0], 302)
         self.assertEqual(self.req("/ework/", "0a1b2c3d")[0], 302)
 
-    def test_khong_co_quyen_module(self):
-        # Vào thẳng bằng trình duyệt: chuyển về giao diện đăng nhập kèm thông báo, không hiện JSON thô.
-        st, h, _ = self.req("/ework/", "c9d0e1f2")
-        self.assertEqual((st, h["Location"]), (302, "/dang-nhap?chua-co-quyen-ework=1"))
+    def test_chua_tick_ework_van_vao_duoc(self):
+        # Mặc định mọi người đều vào eWork: chưa tick ADC eWork vẫn vào được (vai trò nv).
+        st, h, b = self.req("/ework/", "c9d0e1f2")
+        self.assertEqual(st, 200)
+        self.assertIn('"vt": "nv"', b.decode())
         st, h, _ = self.req("/ework/lam-viec-apps/ban-hang.js", "c9d0e1f2")
-        self.assertEqual((st, h["Location"]), (302, "/dang-nhap?chua-co-quyen-ework=1"))
-        # API nội bộ vẫn trả JSON 403 để app xử lý.
+        self.assertEqual(st, 200)
+        # API vẫn kiểm tra đầu vào như cũ (qua được cổng vào thì dính lỗi tham số).
         st, h, b = self.req("/api/ework/drive?id=x&kieu=csv", "c9d0e1f2")
-        self.assertEqual(st, 403)
-        self.assertIn("chưa được cấp quyền ADC eWork", b.decode())
+        self.assertEqual(st, 400)
 
     def test_admin_vao_duoc_va_trang_co_sso(self):
         st, h, data = self.req("/ework/", "a1b2c3d4")
@@ -92,6 +92,8 @@ class EworkRoutes(unittest.TestCase):
         self.assertIn("khach-nv", b.decode())
         self.assertIn("ewf_vt_r", b.decode())
         self.assertNotIn("Ban Lãnh Đạo", b.decode())
+        self.assertNotIn("ewf_ew", b.decode())
+        self.assertNotIn("Đã cấp eWork", b.decode())
 
     def test_sso_quan_tri_thanh_admin(self):
         self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "quan_tri": True, "ten": "A"})["vt"], "admin")
