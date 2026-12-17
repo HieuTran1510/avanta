@@ -224,6 +224,23 @@
     };
   }
 
+  /* Tự động lấy dữ liệu bán hàng mới nhất từ cache máy chủ (máy chủ tự đồng bộ sheet BÁN HÀNG
+     theo chu kỳ) thay cho bản đóng gói cũ trong ban-hang.js. Lỗi thì giữ nguyên bản đóng gói. */
+  async function ewTuDongBh(){
+    for(var i=0;i<40&&typeof bhTuBang!=='function';i++)await new Promise(function(r){setTimeout(r,300);});
+    if(typeof bhTuBang!=='function'||typeof docCsv!=='function')return;
+    try{
+      var d=await goi('/api/ework/bh');
+      if(!d||!d.csv)return;
+      var dd=bhTuBang(docCsv(d.csv));
+      if(!dd||!dd.dong)return;
+      BH_DATA=dd;BH_BAN=bhBan(dd);window.BH_DATA=BH_DATA;window.BH_BAN=BH_BAN;
+      BH_NGUON={link:d.link||BH_NGUON.link,ten:'BÁN HÀNG',ngay:d.ngay||BH_NGUON.ngay,ng:'tự động',dong:dd.dong};
+      if(typeof draw==='function')draw();
+    }catch(e){}
+  }
+  if(SSO)setTimeout(ewTuDongBh,0);
+
   window.claude={use:function(ten){
     if(ten==='mcp')return Promise.resolve(mcp);
     if(ten==='sample')return Promise.resolve(sample);

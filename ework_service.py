@@ -2,13 +2,16 @@
 
 Mã giao diện nằm ở modules/ework/ (đóng gói từ kho eWork bằng ework-vps/build.sh, không sửa tay).
 File này chỉ: chọn file tĩnh an toàn, chèn người đăng nhập vào trang, đọc Google Sheet/Drive công khai
-theo link và gọi Gemini cho các nút AI. Không lưu dữ liệu.
+theo link và gọi Gemini cho các nút AI; tự đồng bộ dữ liệu bán hàng (sheet BÁN HÀNG) vào cache
+data/ework_bh.csv để mọi người cùng dùng số mới nhất mà không phải bấm lấy lại từ Sheet bằng tay.
 """
 import base64
 import json
 import mimetypes
 import os
 import re
+import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -133,6 +136,86 @@ def drive(file_id, kieu, ssl_ctx=None):
     else:
         raise EworkError(400, "Kiểu tải không hợp lệ.")
     return {"resource": {"blob": base64.b64encode(data).decode()}}
+
+
+BH_CSV = os.path.join(HERE, "data", "ework_bh.csv")
+BH_META = os.path.join(HERE, "data", "ework_bh.meta.json")
+BH_FALLBACK_ID = "1nU2pKC4wl86IbQYB8YD4t6jYu5mKKoKRVQaWBIL5BGo"
+
+
+def bh_link_id():
+    """Mã sheet BÁN HÀNG: cấu hình ework_bh_link trong .local_config.json nếu có,
+    ngược lại link BH_SHEET đóng gói trong ban-hang.js, cuối cùng mã mặc định."""
+    link = ""
+    try:
+        with open(os.path.join(HERE, ".local_config.json"), encoding="utf-8") as f:
+            link = str((json.load(f) or {}).get("ework_bh_link") or "")
+    except (OSError, ValueError):
+        pass
+    if not link:
+        try:
+            with open(os.path.join(EWORK_DIR, "lam-viec-apps", "ban-hang.js"), encoding="utf-8") as f:
+                m = re.search(r"BH_SHEET='([^']+)'", f.read(4096))
+            link = m.group(1) if m else ""
+        except OSError:
+            pass
+    m = re.search(r"/spreadsheets/d/([\w-]+)", link or "")
+    return m.group(1) if m else BH_FALLBACK_ID
+
+
+def bh_refresh(ssl_ctx=None):
+    """Tải lại sheet BÁN HÀNG (CSV) vào cache data/ework_bh.csv + meta ngày lấy."""
+    fid = bh_link_id()
+    text = drive(fid, "csv", ssl_ctx)["resource"]["text"]
+    if not text or "\n" not in text:
+        raise EworkError(502, "Sheet BÁN HÀNG trống hoặc không phải bảng tính.")
+    meta = {"link": f"https://docs.google.com/spreadsheets/d/{fid}/edit",
+            "ngay": time.strftime("%Y-%m-%d"), "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "dong": max(0, len(text.splitlines()) - 1)}
+    os.makedirs(os.path.dirname(BH_CSV), exist_ok=True)
+    tmp = BH_CSV + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, BH_CSV)
+    tmp = BH_META + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False)
+    os.replace(tmp, BH_META)
+    return meta
+
+
+def bh_cache():
+    """Cache bán hàng gần nhất {csv, ngay, fetched_at, dong, link} hoặc None."""
+    try:
+        with open(BH_META, encoding="utf-8") as f:
+            meta = json.load(f)
+        with open(BH_CSV, encoding="utf-8-sig") as f:
+            text = f.read()
+    except (OSError, ValueError):
+        return None
+    if not text:
+        return None
+    return {**meta, "csv": text}
+
+
+def bh_updater(ssl_ctx=None):
+    """Luồng nền: đồng bộ sheet BÁN HÀNG vào cache mỗi EWORK_BH_INTERVAL phút (mặc định 30)."""
+    if ssl_ctx is None:
+        try:
+            import vimda_scraper as _v
+            ssl_ctx = getattr(_v, "SSL_CTX", None)
+        except Exception:
+            ssl_ctx = None
+    try:
+        chu_ky = max(1, int(os.environ.get("EWORK_BH_INTERVAL", "30")))
+    except ValueError:
+        chu_ky = 30
+    while True:
+        try:
+            bh_refresh(ssl_ctx)
+        except Exception as e:
+            print(f"Đồng bộ dữ liệu bán hàng eWork lỗi: {e}", file=sys.stderr, flush=True)
+        time.sleep(chu_ky * 60)
 
 
 def _json_tu_chu(text):

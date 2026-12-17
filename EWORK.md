@@ -30,6 +30,7 @@ UQ thầu, Báo cáo, Sản phẩm…) được phục vụ bởi chính `app.py
 
 - `GEMINI_API_KEY` (đã có trong `.env`) cho 2 nút AI: "AI lọc thông tin" (Hợp đồng) và "AI đọc giấy tờ" (Sản phẩm).
   Không có khoá thì app tự dùng bộ tách theo nhãn / điền tay. `GEMINI_MODEL` tùy chọn.
+- Dữ liệu bán hàng (Tổng quan/Báo cáo/Khách hàng): máy chủ tự tải sheet BÁN HÀNG (link `BH_SHEET` đóng gói, hoặc `ework_bh_link` trong `.local_config.json`) mỗi `EWORK_BH_INTERVAL` phút (mặc định 30, luồng nền `bh_updater` khởi động ở `app.py`) vào cache `data/ework_bh.csv` (đã gitignore), phục vụ qua `GET /api/ework/bh`; eWork tự áp dụng khi mở trang nên ngày/tháng hiển thị luôn là bản đồng bộ mới nhất. Nút "↻ Lấy lại từ Sheet" vẫn lấy trực tiếp tại chỗ như dự phòng.
 - Nút "↻ Lấy lại từ Sheet" (danh mục SP, KH↔NV, Kế hoạch, BÁN HÀNG) và "lấy mẫu hợp đồng từ link Drive" đọc qua
   `/api/ework/drive`: **chỉ đọc được file chia sẻ "Bất kỳ ai có đường liên kết"** (giống `read_google_tab` đang dùng).
 - Không cần thêm container, cổng hay thư viện. Dockerfile `COPY . /app` đã gồm `modules/ework/`.

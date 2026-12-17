@@ -36,12 +36,14 @@ import css_service
 import settings
 from http_app import Handler
 from vimda_service import compact_cache, refresh_info, updater
+import ework_service
 
 
 def main():
     refresh_info()
     css_service.start_css_backend()
     threading.Thread(target=updater, daemon=True).start()
+    threading.Thread(target=ework_service.bh_updater, daemon=True).start()
     url = (f"http://localhost:{settings.PORT}/dang-nhap"
            if settings.LOCAL_ADMIN else f"http://localhost:{settings.PORT}/")
     print(f"Mở trình duyệt: {url}  (Ctrl+C để dừng)", file=sys.stderr, flush=True)

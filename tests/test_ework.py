@@ -94,6 +94,8 @@ class EworkRoutes(unittest.TestCase):
         self.assertNotIn("Ban Lãnh Đạo", b.decode())
         self.assertNotIn("ewf_ew", b.decode())
         self.assertNotIn("Đã cấp eWork", b.decode())
+        self.assertIn("/api/ework/bh", b.decode())
+        self.assertIn("ewTuDongBh", b.decode())
 
     def test_sso_quan_tri_thanh_admin(self):
         self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "quan_tri": True, "ten": "A"})["vt"], "admin")
@@ -109,6 +111,42 @@ class EworkRoutes(unittest.TestCase):
         self.assertEqual(st, 401)
         st, _, _ = self.req("/api/auth?action=sua", "e5f6a7b8", method="POST", body=json.dumps({"id": "e5f6a7b8", "vai_tro": "admin"}))
         self.assertEqual(st, 403)
+
+    def test_bh_cache_va_endpoint(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            csvp = os.path.join(d, "bh.csv")
+            metap = os.path.join(d, "bh.json")
+            with open(csvp, "w", encoding="utf-8") as f:
+                f.write("Tên khách hàng,Mã hàng\nKH1,SP1\n")
+            with open(metap, "w", encoding="utf-8") as f:
+                json.dump({"ngay": "2026-12-17", "link": "L", "dong": 1}, f)
+            with mock.patch.object(ework_service, "BH_CSV", csvp), \
+                    mock.patch.object(ework_service, "BH_META", metap):
+                st, h, b = self.req("/api/ework/bh", "a1b2c3d4")
+                self.assertEqual(st, 200)
+                d2 = json.loads(b)
+                self.assertEqual(d2["ngay"], "2026-12-17")
+                self.assertIn("KH1", d2["csv"])
+                st, h, b = self.req("/api/ework/bh")
+                self.assertEqual(st, 401)
+
+    def test_bh_refresh_ghi_cache(self):
+        import tempfile
+        self.assertTrue(ework_service.bh_link_id().startswith("1nU2"))
+        with tempfile.TemporaryDirectory() as d:
+            csvp = os.path.join(d, "bh.csv")
+            metap = os.path.join(d, "bh.json")
+            fake = lambda fid, kieu, ssl=None: {"resource": {"text": "a,b\n1,2\n"}}
+            with mock.patch.object(ework_service, "BH_CSV", csvp), \
+                    mock.patch.object(ework_service, "BH_META", metap), \
+                    mock.patch.object(ework_service, "drive", fake), \
+                    mock.patch.object(ework_service, "bh_link_id", lambda: "FILEID1234567890"):
+                meta = ework_service.bh_refresh()
+                self.assertIn("ngay", meta)
+                kq = ework_service.bh_cache()
+                self.assertEqual(kq["csv"], "a,b\n1,2\n")
+                self.assertEqual(kq["ngay"], meta["ngay"])
 
     def test_page_tu_bo_badge_san_sang_khung(self):
         # Kể cả khi file đóng gói chứa lại badge (build lại từ repo eWork gốc),

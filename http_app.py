@@ -235,6 +235,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._ework_send(403, {"loi": "Tài khoản chưa được cấp quyền ADC eWork trong Quản trị AVANTA."},
                                     "application/json; charset=utf-8")
         try:
+            if u.path == "/api/ework/bh" and self.command == "GET":
+                kq = ework_service.bh_cache()
+                if not kq:
+                    try:
+                        ework_service.bh_refresh(getattr(v, "SSL_CTX", None))
+                        kq = ework_service.bh_cache()
+                    except Exception:
+                        kq = None
+                if not kq:
+                    return self._ework_send(503, {"loi": "Chưa lấy được dữ liệu bán hàng từ Sheet BÁN HÀNG."}, "application/json; charset=utf-8")
+                return self._ework_send(200, kq, "application/json; charset=utf-8")
             if u.path == "/api/ework/drive" and self.command == "GET":
                 kq = ework_service.drive(p.get("id", ""), p.get("kieu", ""), getattr(v, "SSL_CTX", None))
                 return self._ework_send(200, kq, "application/json; charset=utf-8")
