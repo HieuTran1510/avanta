@@ -231,11 +231,17 @@ def bh_filter_csv(text, employees):
     if cell or row:
         row.append(cell); rows.append(row)
     fold = lambda s: " ".join(str(s or "").casefold().split())
-    header = next((i for i, r in enumerate(rows) if any("tên khách hàng" in fold(x) for x in r)
+    import unicodedata
+    def norm(value):
+        return "".join(c for c in unicodedata.normalize("NFD", fold(value)) if not unicodedata.combining(c)).replace("đ", "d")
+    def header_name(value):
+        value = norm(value)
+        return "ten khach hang" in value or "khach hang" in value
+    header = next((i for i, r in enumerate(rows) if any(header_name(x) for x in r)
                    and any("nhân viên" in fold(x) for x in r)), -1)
     if header < 0:
         raise EworkError(503, "Sheet bán hàng thiếu cột Tên khách hàng hoặc Nhân viên.")
-    nv_col = next(i for i, x in enumerate(rows[header]) if "nhân viên" in fold(x))
+    nv_col = next(i for i, x in enumerate(rows[header]) if "nhan vien" in norm(x))
     allowed = {fold(n) for n in employees if fold(n)}
     kept = rows[:header + 1] + [r for r in rows[header + 1:]
                                  if nv_col < len(r) and fold(r[nv_col]) in allowed]

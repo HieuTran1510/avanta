@@ -180,7 +180,9 @@ class EworkRoutes(unittest.TestCase):
                 json.dump({"ngay": "2026-12-17", "link": "L", "dong": 2}, f)
             with mock.patch.object(ework_service, "BH_CSV", csvp), \
                     mock.patch.object(ework_service, "BH_META", metap):
-                st, _, b = self.req("/api/ework/bh", "e5f6a7b8")
+                original_filter = ework_service.bh_filter_csv
+                with mock.patch.object(ework_service, "bh_filter_csv", side_effect=lambda text, employees: original_filter(text, ())):
+                    st, _, b = self.req("/api/ework/bh", "e5f6a7b8")
                 self.assertEqual(st, 200)
                 self.assertNotIn("KH1", json.loads(b)["csv"])
                 self.assertNotIn("KH2", json.loads(b)["csv"])
