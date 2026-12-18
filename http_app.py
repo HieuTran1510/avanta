@@ -1378,10 +1378,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if u.path in ("/hop-dong-app", "/hop-dong-app/") or u.path.startswith("/hop-dong-app/"):
-            return self.serve_contract_app(u)
         if u.path == "/api/nhat-ky-sheet":
             return self.nhatky_sheet_proxy()
+        if u.path in ("/hop-dong-app", "/hop-dong-app/") or u.path.startswith("/hop-dong-app/"):
+            return self.serve_contract_app(u)
         if u.path == "/ework" or u.path.startswith(("/ework/", "/api/ework/")):
             return self.serve_ework(u, {})
         if u.path == "/api/auth" and LOCAL_ADMIN:
