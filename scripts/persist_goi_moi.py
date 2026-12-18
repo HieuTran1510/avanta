@@ -38,6 +38,26 @@ def merge(current, additions, blocked):
     return current
 
 
+def sync_ework(source_path, target_path):
+    """Refresh eWork tender feed; preserve its per-tender UQ notes and stale local-only rows."""
+    source = read(source_path)
+    target = read(target_path)
+    old = {row["ma"]: row for row in target.get("goi", [])}
+    merged = []
+    for row in source.get("goi", []):
+        row = dict(row)
+        if row.get("ma") in old:
+            for key in ("uq", "tg_hd"):
+                if key in old[row["ma"]]:
+                    row[key] = old[row["ma"]][key]
+        merged.append(row)
+    source_ids = {row.get("ma") for row in merged}
+    merged.extend(row for code, row in old.items() if code not in source_ids)
+    source["goi"] = sorted(merged, key=lambda row: row.get("han", ""))
+    source["cap_nhat"] = max(source.get("cap_nhat", ""), source.get("phat_hien_moi", ""))
+    Path(target_path).write_text(json.dumps(source, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 if __name__ == "__main__":
     command, filename = sys.argv[1:]
     output = "data/goi_thau.json"
@@ -55,5 +75,7 @@ if __name__ == "__main__":
         current_state = read(state)
         current_state.update(changes["state"])
         Path(state).write_text(json.dumps(current_state, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    elif command == "sync-ework":
+        sync_ework(output, "modules/ework/lam-viec-apps/goi-thau.json")
     else:
         raise ValueError("Expected prepare or merge")
