@@ -239,7 +239,7 @@ function hdTao(){
   if(loi.length){toast('Chưa đủ: '+loi.join(', '));return}
   const h=JSON.parse(JSON.stringify(d));delete h.dan;
   if(h.items)h.items=h.items.filter(x=>x.ma);if(h.cam)h.cam=h.cam.filter(x=>x.ma);
-  Object.assign(h,{so,nv:ME,st:ST_HD[L.k][0]});HDS.push(h);
+  Object.assign(h,{so,nv:ME,st:ST_HD[L.k][0]});HDS.push(h);donLuuSync('hd',h);
   if(!CUST.some(c=>noD(c[1])===noD(d.b.ten)))CUST.unshift(['KH'+String(CUST.length+1).padStart(3,'0'),d.b.ten,'—','Tư nhân',ME,d.b.dien_thoai||'—',0,'Đang giao dịch',dmy(T0)]);
   hdD=null;hdV={v:'view',i:HDS.length-1};draw();scrollTo(0,0);toast('Đã tạo hợp đồng '+so);
 }
@@ -313,7 +313,7 @@ function hdDoc(h){
 function hdTai(i){const h=HDS[i];return mbXuat('hd'+h.loai,h,`${loaiOf(h).hau.slice(1,5)} ${h.so.split('-')[0]} - ${h.b.ten}`)}
 function hdText(h){const b=h.b,L=loaiOf(h),gt=hdGiaTri(h);return `${L.full} ${h.so} – ký ngày ${dmy(h.ngay)}\nBên B: ${b.ten}\nĐịa chỉ: ${b.dia_chi}\nMST: ${b.mst}\nĐại diện: ${b.dai_dien} – ${b.chuc_vu}${b.dien_thoai?'\nĐiện thoại: '+b.dien_thoai:''}${b.email?'\nEmail: '+b.email:''}
 ${h.loai==='nt'?'':'Nội dung: '+hdNoiDung(h)+'\n'}${gt?GT_NHAN[h.loai]+': '+vnd(gt)+' đ\n':''}${HAN_NHAN[h.loai]}: ${dmy(hdHan(h))}`}
-function hdSetSt(i,st){HDS[i].st=st;draw();toast('Đã chuyển: '+st)}
+function hdSetSt(i,st){HDS[i].st=st;donLuuSync('hd',HDS[i]);draw();toast('Đã chuyển: '+st)}
 function hdView(i){
   const h=HDS[i],L=loaiOf(h),gt=hdGiaTri(h);
   return `<div class="ph"><button class="btn" onclick="hdV={v:'list'};draw()">‹ Danh sách</button><h1>${escH(h.so)}</h1><span class="badge ${stCls(h.st)}">${escH(h.st)}</span><span class="stamp">${escH(h.b.ten)}</span></div>

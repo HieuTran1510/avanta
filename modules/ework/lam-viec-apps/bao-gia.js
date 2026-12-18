@@ -64,6 +64,27 @@ const TS_ST=['Nháp','Đã gửi'],/* TSKT không qua duyệt */TS_C={'Nháp':'b
 let bgV={v:'list'},bgQ='',bgSt='',bgD=null,tsV={v:'list'},tsQ='',tsSt='',tsD=null;
 const bgTien=b=>{const c=b.items.reduce((s,i)=>s+(+i.sl||0)*(+i.gia||0),0),v=Math.round(c*(+b.vat||0)/100);return{c,v,t:c+v}};
 const badge=(s,map)=>`<span class="badge ${map[s]||'b-mute'}">${escH(s)}</span>`;
+/* Đồng bộ Báo giá/TSKT/Hợp đồng lên Sheet qua Apps Script (donTai/donLuu).
+   localStorage chỉ còn là cache hiển thị; lỗi đồng bộ phải báo rõ cho người dùng. */
+const donCoSSO=()=>typeof window!=='undefined'&&!!(window.EWORK_SSO||window.EWORK_SSO_PAGE);
+async function donApi(fn,...args){const r=await fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||j.loi||('HTTP '+r.status));return j.data}
+function donLuuSync(loai,rec){
+  if(!donCoSSO()||!rec)return Promise.resolve(null);
+  const payload=Object.assign({},rec,{id:rec._donId||''});delete payload._donId;
+  return donApi('donLuu',loai,payload).then(res=>{if(res&&res.id)rec._donId=res.id;return res})
+    .catch(e=>{try{toast('Chưa đồng bộ lên Sheet: '+e.message)}catch(_){}return null});
+}
+async function donNapTuSheet(){
+  if(!donCoSSO())return;
+  try{
+    const ve=rows=>(rows||[]).map(o=>Object.assign({},o.d,{_donId:o.id}));
+    const bg=await donApi('donTai','bg'); if(bg&&Array.isArray(bg.rows))BGS=ve(bg.rows);
+    const ts=await donApi('donTai','ts'); if(ts&&Array.isArray(ts.rows))TSK=ve(ts.rows);
+    try{const hd=await donApi('donTai','hd'); if(hd&&Array.isArray(hd.rows)&&typeof HDS!=='undefined')HDS=ve(hd.rows);}catch(e){}
+    try{const h=(location.hash||'');if(h.startsWith('#bao-gia')||h.startsWith('#hop-dong'))draw();}catch(e){}
+  }catch(e){try{toast('Chưa tải được đơn từ Sheet: '+e.message)}catch(_){}}
+}
+setTimeout(donNapTuSheet,0);
 /* Chọn khách hàng: theo danh sách khách hàng – nhân viên phụ trách (KH_DS, từ Google Sheet) hoặc tự điền.
    Nhân viên chỉ thấy khách của mình; các vai trò khác chọn nhân viên phụ trách (hoặc Tất cả). */
 const khNvCo=()=>{const ds=[...newSetGuardKHDS()];return CUR.vt==='nv'?ds.filter(n=>n===CUR.ten):ds};
@@ -192,9 +213,10 @@ function bgSave(gui){
   b.ls=b.ls||[];b.ls.push({t:nowS(),ai:ME,ct:bgV.i<0?'Tạo báo giá':'Sửa báo giá'});
   if(gui){b.st='Đã gửi';b.ls.push({t:nowS(),ai:ME,ct:'Gửi khách'})}
   let i=bgV.i;if(i<0){BGS.push(b);i=BGS.length-1}else BGS[i]=b;
+  donLuuSync('bg',b);
   bgD=null;bgV={v:'view',i};draw();scrollTo(0,0);toast(gui?'Đã lưu – đánh dấu đã gửi khách':'Đã lưu nháp');
 }
-function bgSetSt(i,st,ct){const b=BGS[i];b.st=st;b.ls.push({t:nowS(),ai:ME,ct:ct||st});draw();toast(ct||st)}
+function bgSetSt(i,st,ct){const b=BGS[i];b.st=st;b.ls.push({t:nowS(),ai:ME,ct:ct||st});donLuuSync('bg',b);draw();toast(ct||st)}
 function bgTsktOf(ma,kh){const k=TSK.filter(t=>t.items.some(x=>x.ma===ma)).sort((a,b)=>(b.kh===kh)-(a.kh===kh)||b.ngay.localeCompare(a.ngay))[0];return k?{so:k.so,ts:k.items.find(x=>x.ma===ma).ts}:null}
 function bgDoc(b){
   const t=bgTien(b),[y,m,d]=b.ngay.split('-');
@@ -312,6 +334,7 @@ function tsSave(duyet){
   if(!t.kh.trim()){toast('Chưa nhập khách hàng');return}
   if(!t.items.length){toast('Chưa chọn sản phẩm nào – tìm và tích chọn sản phẩm');return}
   if(duyet)t.st='Đã gửi';let i=tsV.i;if(i<0){TSK.push(t);i=TSK.length-1}else TSK[i]=t;
+  donLuuSync('ts',t);
   tsD=null;tsV={v:'view',i};draw();scrollTo(0,0);toast(duyet?'Đã lưu TSKT – đánh dấu đã gửi khách, đang tự tạo link Drive':'Đã lưu nháp TSKT – đang tự tạo link Drive');
 }
 const tsBr=v=>escH(v).replace(/\n/g,'<br>');
@@ -400,7 +423,7 @@ function tsDriveHtml(i){const t=TSK[i],d=t.drive;
     <div class="acts"><button class="btn pri" onclick="copyText(TSK[${i}].drive.link)">Sao chép link</button><button class="btn" onclick="tsDrive(${i})">Tạo lại file mới</button></div>`
   :t.driveLoi&&!tsDang?`<p style="color:var(--bad);font-size:12.5px;margin:0 0 8px">Chưa tạo được link: ${escH(t.driveLoi)}</p><div class="acts"><button class="btn pri" onclick="tsDrive(${i})">Thử lại</button></div>`
   :`<p style="color:var(--muted);font-size:13px;margin:0">⏳ Đang tự tạo link Drive…</p>`}`}
-function tsSetSt(i,st){TSK[i].st=st;draw();toast('Đã chuyển sang “'+st+'”')}
+function tsSetSt(i,st){TSK[i].st=st;donLuuSync('ts',TSK[i]);draw();toast('Đã chuyển sang “'+st+'”')}
 function tsView(i){
   const t=TSK[i],A=[];
   if(t.st==='Nháp'||t.st==='Đã duyệt')A.push(`<button class="btn pri" onclick="tsSetSt(${i},'Đã gửi')">Đánh dấu đã gửi khách</button>`,`<button class="btn" onclick="tsEdit(${i})">Sửa</button>`);
