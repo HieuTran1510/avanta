@@ -1,5 +1,5 @@
 """Lớp HTTP: routing, xác thực local, proxy Phòng CSS. Không chứa logic nghiệp vụ."""
-import csv, hmac, json, os, re, secrets, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import csv, hashlib, hmac, json, os, re, secrets, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 import io
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
@@ -239,13 +239,15 @@ class Handler(BaseHTTPRequestHandler):
             return {**local_user(), "vai_tro": "admin"}
         return next((x for x in _local_users() if str(x.get("id")) == value and x.get("trang_thai") == "hoat_dong"), None)
 
-    def _ework_send(self, code, body, ctype):
+    def _ework_send(self, code, body, ctype, etag=None, cache_control=None):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         try:
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", cache_control or "no-cache")
+            if etag:
+                self.send_header("ETag", etag)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Robots-Tag", "noindex, nofollow")
             self.send_header("Referrer-Policy", "same-origin")
@@ -279,6 +281,17 @@ class Handler(BaseHTTPRequestHandler):
                                     "application/json; charset=utf-8")
         try:
             if u.path == "/api/ework/bh" and self.command == "GET":
+                is_all = user.get("vai_tro") in ("admin", "quan_ly") or user.get("quan_tri")
+                names = [] if is_all else [x for x in (user.get("kq_nv"), user.get("cv_nv")) if x]
+                try:
+                    st = os.stat(ework_service.BH_CSV)
+                    bh_ver = f"{st.st_mtime_ns}:{st.st_size}"
+                except OSError:
+                    bh_ver = ""
+                bh_etag = '"' + hashlib.sha256(f"{'all' if is_all else 'emp:' + ','.join(names)}|{bh_ver}".encode()).hexdigest()[:32] + '"'
+                bh_cache_ctl = "private, max-age=0, must-revalidate"
+                if bh_ver and bh_etag in (self.headers.get("If-None-Match", "") or ""):
+                    return self._ework_send(304, b"", "application/json; charset=utf-8", etag=bh_etag, cache_control=bh_cache_ctl)
                 kq = ework_service.bh_cache()
                 if not kq:
                     try:
@@ -288,10 +301,9 @@ class Handler(BaseHTTPRequestHandler):
                         kq = None
                 if not kq:
                     return self._ework_send(503, {"loi": "Chưa lấy được dữ liệu bán hàng từ Sheet BÁN HÀNG."}, "application/json; charset=utf-8")
-                if user.get("vai_tro") not in ("admin", "quan_ly") and not user.get("quan_tri"):
-                    names = [x for x in (user.get("kq_nv"), user.get("cv_nv")) if x]
+                if not is_all:
                     kq = {**kq, "csv": ework_service.bh_filter_csv(kq["csv"], names or ())}
-                return self._ework_send(200, kq, "application/json; charset=utf-8")
+                return self._ework_send(200, kq, "application/json; charset=utf-8", etag=bh_etag, cache_control=bh_cache_ctl)
             if u.path == "/api/ework/drive" and self.command == "GET":
                 kq = ework_service.drive(p.get("id", ""), p.get("kieu", ""), getattr(v, "SSL_CTX", None))
                 return self._ework_send(200, kq, "application/json; charset=utf-8")

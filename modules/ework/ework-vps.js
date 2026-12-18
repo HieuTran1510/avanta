@@ -289,7 +289,17 @@
       if(!dd||!dd.dong)return;
       BH_DATA=dd;BH_BAN=bhBan(dd);window.BH_DATA=BH_DATA;window.BH_BAN=BH_BAN;
       BH_NGUON={link:d.link||BH_NGUON.link,ten:'BÁN HÀNG',ngay:d.ngay||BH_NGUON.ngay,ng:'tự động',dong:dd.dong};
-      if(typeof draw==='function')draw();
+      /* draw() dựng lại cả trang: nếu đang ở module iframe (Khách hàng/Công việc)
+         thì nó sẽ tải lại iframe và gọi lại khTai/khach-hang.html lần nữa — rất chậm;
+         còn ở Công tác thì nó dựng lại host và gọi ctTai lần nữa (~3 giây/lần).
+         Cập nhật thanh thông tin bán hàng tại chỗ thay vì vẽ lại trang. */
+      var bhBar=document.querySelector('.bhbar .bhsrc');
+      var bhSkipDraw=!!bhBar||!!document.querySelector('iframe.appf')||!!document.getElementById('ewCtHost');
+      if(bhBar){
+        var bhLink=BH_NGUON.link||'',bhNgay=BH_NGUON.ngay||'',bhDong=(+BH_NGUON.dong||0).toLocaleString('vi-VN');
+        var bhDmy=bhNgay?bhNgay.split('-').reverse().join('/'):'';
+        bhBar.innerHTML='📊 Doanh số gắn theo khách hàng từ sheet '+(bhLink?'<a href="'+bhLink.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">BÁN HÀNG</a>':'BÁN HÀNG')+' · '+bhDong+' dòng · cập nhật '+bhDmy;
+      }else if(!bhSkipDraw&&typeof draw==='function')draw();
     }catch(e){}
   }
   if(SSO)setTimeout(ewTuDongBh,0);

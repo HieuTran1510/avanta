@@ -203,8 +203,25 @@ def bh_refresh(ssl_ctx=None):
     return meta
 
 
+_BH_MEM = {}
+
+
 def bh_cache():
-    """Cache bán hàng gần nhất {csv, ngay, fetched_at, dong, link} hoặc None."""
+    """Cache bán hàng gần nhất {csv, ngay, fetched_at, dong, link} hoặc None.
+
+    Đọc file CSV ~7 MB mỗi request rất tốn; giữ bản trong RAM theo
+    (đường dẫn, mtime_ns, size) của cả CSV lẫn meta, chỉ đọc lại khi file đổi
+    (bh_refresh ghi file mới sẽ làm mtime/size thay đổi)."""
+    try:
+        st_csv = os.stat(BH_CSV)
+        st_meta = os.stat(BH_META)
+    except OSError:
+        return None
+    key = (os.path.abspath(BH_CSV), st_csv.st_mtime_ns, st_csv.st_size,
+           os.path.abspath(BH_META), st_meta.st_mtime_ns, st_meta.st_size)
+    hit = _BH_MEM.get("kq")
+    if hit is not None and _BH_MEM.get("key") == key:
+        return hit
     try:
         with open(BH_META, encoding="utf-8") as f:
             meta = json.load(f)
@@ -214,7 +231,9 @@ def bh_cache():
         return None
     if not text:
         return None
-    return {**meta, "csv": text}
+    kq = {**meta, "csv": text}
+    _BH_MEM.update(key=key, kq=kq)
+    return kq
 
 
 def bh_filter_csv(text, employees):
