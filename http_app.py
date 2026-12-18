@@ -128,6 +128,9 @@ class Handler(BaseHTTPRequestHandler):
             with urllib.request.urlopen(req, timeout=60, context=v.SSL_CTX) as response:
                 result = json.loads(response.read().decode("utf-8", "replace"))
             self.send(200 if result.get("ok") else 502, result)
+        except urllib.error.HTTPError as error:
+            detail = error.read(1000).decode("utf-8", "replace").strip()
+            self.send(502, {"ok": False, "error": f"Apps Script trả HTTP {error.code}" + (f": {detail}" if detail else "")})
         except (ValueError, TypeError, urllib.error.URLError) as error:
             self.send(502, {"ok": False, "error": f"Không kết nối được Apps Script: {error}"})
         except Exception as error:
