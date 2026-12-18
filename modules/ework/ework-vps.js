@@ -209,7 +209,7 @@
     }catch(e){ewThongBaoLoi(box,e);}
   }
   if(SSO){
-    window.pgCongTac=function(){return '<iframe title="Quản lý công tác" src="/ework/?module=cong-tac" style="display:block;width:100%;height:calc(100vh - 118px);min-height:720px;border:0;background:#eef1f7"></iframe>';};
+    window.pgCongTac=function(){return '<iframe title="Quản lý công tác" src="/nhat-ky-sheet/cong-tac/?embed=ework" style="display:block;width:100%;height:calc(100vh - 118px);min-height:720px;border:0;background:#eef1f7"></iframe>';};
     window.pgTkDs=function(){
       setTimeout(ewTaiDsLoad,0);
       return '<div class="ph"><h1>Tài khoản hệ thống</h1><span class="stamp">Dữ liệu thật từ AVANTA</span><div class="sp"></div><button class="btn pri" onclick="__ewTkThem()">+ Tạo tài khoản</button></div>'

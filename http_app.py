@@ -15,17 +15,6 @@ from local_data import (read_google_tab, local_user, build_local_sales_work, crm
 from vimda_service import (fetch, detail, search, latest, run_update, index_info)
 import ework_service
 
-# eWork source checkout; falls back to packaged UI when source folder is absent.
-EWORK_SOURCE = os.path.join(os.path.dirname(HERE), "ework")
-
-
-def _ework_source_page(rel):
-    path = os.path.realpath(os.path.join(EWORK_SOURCE, rel))
-    base = os.path.realpath(EWORK_SOURCE) + os.sep
-    if not path.startswith(base) or not os.path.isfile(path):
-        return None
-    return open(path, "rb").read()
-
 
 def _local_users():
     """Bản local chỉ có danh sách người dùng trong .local_auth.json."""
@@ -283,14 +272,7 @@ class Handler(BaseHTTPRequestHandler):
             path = ework_service.resolve(u.path[len("/ework/"):])
             if not path:
                 return self._ework_send(404, "Không tìm thấy".encode(), "text/plain; charset=utf-8")
-            data = ework_service.page(path, user)
-            if os.path.basename(path) == "index.html" and urllib.parse.parse_qs(u.query).get("module") == ["cong-tac"]:
-                source = _ework_source_page("lam-viec-apps/cong-tac.js")
-                if source:
-                    anchor = b'<script src="lam-viec-apps/bao-cao.js"></script>'
-                    data = data.replace(anchor, anchor + b'\n<script src="/nhat-ky-sheet/lam-viec-apps/cong-tac.js"></script>', 1)
-                    data = data.replace(b"id!=='tro-ly'&&!quyen(id)?pgKhongQuyen(m):", b"id!=='tro-ly'&&id!=='cong-tac'&&!quyen(id)?pgKhongQuyen(m):", 1)
-            return self._ework_send(200, data, ework_service.content_type(path))
+            return self._ework_send(200, ework_service.page(path, user), ework_service.content_type(path))
         except ework_service.EworkError as e:
             return self._ework_send(e.code, {"loi": e.msg}, "application/json; charset=utf-8")
 
@@ -1295,19 +1277,8 @@ class Handler(BaseHTTPRequestHandler):
                 page = page.replace(b'window.EWORK_SSO_PAGE=true', b'window.EWORK_SSO_PAGE=false')
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/nhat-ky-sheet/cong-tac/":
-                page = _ework_source_page("index.html")
-                if page is None:
-                    page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "cong-tac", "index.html"), "rb").read()
+                page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "cong-tac", "index.html"), "rb").read()
                 self.send(200, page, "text/html; charset=utf-8")
-            elif u.path.startswith("/nhat-ky-sheet/lam-viec-apps/"):
-                rel = u.path[len("/nhat-ky-sheet/"):]
-                if ".." in rel.replace("\\", "/").split("/"):
-                    return self.send(404, {"error": "Không tìm thấy"})
-                page = _ework_source_page(rel)
-                if page is None:
-                    return self.send(404, {"error": "Không tìm thấy tài nguyên công tác"})
-                mime = "text/javascript; charset=utf-8" if rel.endswith(".js") else "application/json; charset=utf-8"
-                self.send(200, page, mime)
             elif u.path == "/nhat-ky-sheet/khach-hang/":
                 page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "khach-hang", "index.html"), "rb").read()
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
