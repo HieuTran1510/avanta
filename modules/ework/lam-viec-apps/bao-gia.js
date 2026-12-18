@@ -67,7 +67,7 @@ const badge=(s,map)=>`<span class="badge ${map[s]||'b-mute'}">${escH(s)}</span>`
 /* Chọn khách hàng: theo danh sách khách hàng – nhân viên phụ trách (KH_DS, từ Google Sheet) hoặc tự điền.
    Nhân viên chỉ thấy khách của mình; các vai trò khác chọn nhân viên phụ trách (hoặc Tất cả). */
 const khNvCo=()=>{const ds=[...new Set(KH_DS.map(c=>c.nv))];return CUR.vt==='nv'?ds.filter(n=>n===CUR.ten):ds};
-const khCuaNv=nv=>KH_DS.filter(c=>!nv||c.nv===nv);
+const khCuaNv=nv=>KH_DS.filter(c=>CUR.vt==='nv'?c.nv===CUR.ten:(!nv||c.nv===nv));
 const khOpts=nv=>{const seen=new Set();return khCuaNv(nv).filter(c=>!seen.has(c.ten)&&seen.add(c.ten)).map(c=>`<option value="${escH(c.ten)}"${nv?'':` label="${escH(c.nv)}"`}>`).join('')};
 // o: bgD / tsD; v: tên biến ('bgD'); id: tiền tố id
 function khPick(o,v,id){
@@ -83,7 +83,7 @@ function khPickGhi(o){const nvs=khNvCo(),n=CUR.vt==='nv'&&!nvs.length?0:new Set(
   co=o.kh&&KH_DS.some(c=>c.ten===o.kh.trim());
   return (n?`${n} khách hàng${o.nvpt?' của '+escH(o.nvpt):''} trong danh sách`:'Tài khoản này chưa có khách hàng trong danh sách')+' · '+(o.kh?(co?'<b style="color:var(--ok,#16a34a)">✓ có trong danh sách</b>':'khách hàng tự điền'):'có thể tự điền tên khách hàng mới')}
 function khPickDs(v,id){const o=window[v]||eval(v);const d=$('#'+id+'L');if(d)d.innerHTML=khOpts(o.nvpt);const g=$('#'+id+'N');if(g)g.innerHTML=khPickGhi(o)}
-function khPickNv(v){const o=eval(v),c=KH_DS.find(c=>c.ten===String(o.kh).trim());const id=v==='bgD'?'bgKh':'tsKh';
+function khPickNv(v){const o=eval(v),c=KH_DS.find(c=>c.ten===String(o.kh).trim()&&(CUR.vt!=='nv'||c.nv===CUR.ten));const id=v==='bgD'?'bgKh':'tsKh';
   if(c&&!o.nvpt&&CUR.vt!=='nv'){o.nvpt=c.nv;const se=$('#'+id+'S');if(se)se.value=c.nv}
   const g=$('#'+id+'N');if(g)g.innerHTML=khPickGhi(o)}
 function pgBaoGia(sub){return sub===1?pgTskt():pgBg()}

@@ -96,6 +96,14 @@ class Handler(BaseHTTPRequestHandler):
                        "ctTai", "ctLuu", "ctDuyet", "ctTraLai", "ctXoa", "ctBaoCao", "khTai", "khLuu"}
             if fn not in allowed or not isinstance(args, list) or len(args) > 10:
                 return self.send(400, {"ok": False, "error": "Yêu cầu Apps Script không hợp lệ."})
+            if fn == "ctLuu" and (not isinstance(args[0], dict) or not isinstance(args[1], bool)):
+                return self.send(400, {"ok": False, "error": "Dữ liệu tờ trình không hợp lệ."})
+            if fn in ("ctDuyet", "ctXoa") and not isinstance(args[0], str):
+                return self.send(400, {"ok": False, "error": "Mã tờ trình không hợp lệ."})
+            if fn == "ctTraLai" and any(not isinstance(x, str) for x in args):
+                return self.send(400, {"ok": False, "error": "Thông tin trả lại không hợp lệ."})
+            if fn == "ctBaoCao" and (not isinstance(args[0], str) or not isinstance(args[1], str) or not isinstance(args[2], dict)):
+                return self.send(400, {"ok": False, "error": "Báo cáo công tác không hợp lệ."})
             limits = {"taiDuLieu": 0, "goiYMa": 3, "luu": 1, "capNhatTrangThai": 3, "xoa": 1,
                       "khoiPhuc": 1, "ctTai": 0, "ctLuu": 2, "ctDuyet": 1, "ctTraLai": 2,
                       "ctXoa": 1, "ctBaoCao": 3, "khTai": 0, "khLuu": 6}
@@ -248,6 +256,9 @@ class Handler(BaseHTTPRequestHandler):
                         kq = None
                 if not kq:
                     return self._ework_send(503, {"loi": "Chưa lấy được dữ liệu bán hàng từ Sheet BÁN HÀNG."}, "application/json; charset=utf-8")
+                if user.get("vai_tro") not in ("admin", "quan_ly") and not user.get("quan_tri"):
+                    names = [x for x in (user.get("kq_nv"), user.get("cv_nv"), user.get("ten")) if x]
+                    kq = {**kq, "csv": ework_service.bh_filter_csv(kq["csv"], names)}
                 return self._ework_send(200, kq, "application/json; charset=utf-8")
             if u.path == "/api/ework/drive" and self.command == "GET":
                 kq = ework_service.drive(p.get("id", ""), p.get("kieu", ""), getattr(v, "SSL_CTX", None))

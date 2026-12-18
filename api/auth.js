@@ -26,6 +26,12 @@ const STATUS = ["cho_duyet", "hoat_dong", "khoa"];
 const kqOf = u => u.vai_tro === "admin" || ["trung-thau", "duong-huyet", "so-sanh"].some(t => moduleRolesOf(u)[t] === "admin") ? "" : String(u.kq_nv || "");
 // kq_nv có thể gồm nhiều nhân viên, cách nhau dấu phẩy ("A, B"): xem khách của bất kỳ ai trong số đó
 const kqList = u => kqOf(u).split(/\s*[,;]\s*/).filter(Boolean);
+async function customerNames(u) {
+  if (["admin", "quan_ly"].includes(u.vai_tro) || canManageUsers(u)) return null;
+  const rows = await sql("SELECT ten, nv FROM mc_khach_nv");
+  const ids = new Set(kqList(u).map(kfold).filter(Boolean));
+  return new Set(rows.filter(x => ids.size && fixNv(x.nv).split(", ").some(n => ids.has(kfold(n)))).map(x => x.ten));
+}
 const moduleRolesOf = u => {
   let roles = u.module_roles || {};
   if (typeof roles === "string") { try { roles = JSON.parse(roles); } catch { roles = {}; } }
@@ -147,6 +153,7 @@ const pub = u => ({ id: u.id, ten: u.ten, email: u.email, sdt: u.sdt, vai_tro: u
   ten_vai_tro: (ROLES[u.vai_tro] || {}).ten || u.vai_tro, trang_thai: u.trang_thai, tabs: tabsOf(u), module_roles: moduleRolesOf(u), kq_nv: kqOf(u), cv_nv: u.cv_nv || "",
   ngon_ngu: u.ngon_ngu || "vi",
   tao_luc: u.tao_luc, duyet_luc: u.duyet_luc, dang_nhap_cuoi: u.dang_nhap_cuoi });
+module.exports.customerNames = customerNames;
 
 function body(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -378,7 +385,9 @@ module.exports = async (req, res) => {
       if (link && (!luc || Date.now() - Date.parse(luc) > SYNC_MIN * 60000)) {
         try { await syncKhach(link); } catch (e) { loi = e.message; }  // lỗi thì dùng danh sách lần trước
       }
-      const ds = (await sql("SELECT ten, nv FROM mc_khach_nv ORDER BY ten")).map(x => ({ ten: x.ten, nv: fixNv(x.nv) }));
+      let ds = (await sql("SELECT ten, nv FROM mc_khach_nv ORDER BY ten")).map(x => ({ ten: x.ten, nv: fixNv(x.nv) }));
+      const mine = await customerNames(me);
+      if (mine) ds = ds.filter(x => mine.has(x.ten));
       return send(res, 200, { ds, link: me.vai_tro === "admin" ? link : undefined, luc: await cfg("khach_nv_luc"), loi: loi || undefined });
     }
     if (action === "doanh-so-sheet" || action === "doanh-so") {

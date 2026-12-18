@@ -24,9 +24,11 @@ function khMaInfo(){if(khMaInfo.c)return khMaInfo.c;const o={};
 const khTen=ma=>{const s=typeof spOf==='function'?spOf(ma):{};const m=khMaInfo()[ma];return s.ttm||(m&&m.ten?((m.ten.match(/\[([^\]]+)\]/)||[])[1]||m.ten):'')||s.ten||''};
 function khGia(r){if(r[5])return {g:r[5],nguon:'Giá bán kế hoạch'};const b=khBan(r[0],r[1]);if(b.sl>0&&b.ds>0)return {g:b.ds/b.sl,nguon:'Giá TB khách này 2026'};
   const m=khMaInfo()[r[1]];if(m&&m.sl>0&&m.ds>0)return {g:m.ds/m.sl,nguon:'Giá TB mã này 2026'};const s=typeof spOf==='function'?spOf(r[1]).gia:0;return {g:s||0,nguon:s?'Giá catalog':'Chưa có giá'}}
-function khRows(){const q=noD(khF.q.trim()),toi=typeof CUR!=='undefined'&&CUR&&CUR.vt==='nv'?CUR.ten:'';
+function khNvToi(){return typeof CUR!=='undefined'&&CUR&&CUR.vt==='nv'?CUR.ten:''}
+function khDuocGiao(kh){const ten=khNvToi();if(!ten)return true;return KH_DS.some(c=>c.nv===ten&&bhChuan(c.ten)===bhChuan(kh))}
+function khRows(){const q=noD(khF.q.trim());
   return KHH_DATA.map(r=>{const b=khBan(r[0],r[1]),g=khGia(r);return {r,kh:r[0],ma:r[1],hang:r[2],nv:r[3],mt:r[4],sl26:b.sl,ds26:b.ds,gia:g.g,gn:g.nguon,gt:r[4]*g.g,th:r[6]||[]}})
-    .filter(x=>(!toi||x.nv===toi)&&(!khF.nv||x.nv===khF.nv)&&(!khF.hang||x.hang===khF.hang)&&(!q||noD(x.kh+' '+x.ma+' '+khTen(x.ma)+' '+x.nv).includes(q)))}
+    .filter(x=>khDuocGiao(x.kh)&&(!khNvToi()||!khF.nv||x.nv===khF.nv)&&(!khF.hang||x.hang===khF.hang)&&(!q||noD(x.kh+' '+x.ma+' '+khTen(x.ma)+' '+x.nv).includes(q)))}
 function khNhom(rows,key){const g={};rows.forEach(x=>{const k=x[key],o=g[k]||(g[k]={k,ds:[],mt:0,sl26:0,gt:0,ds26:0,kh:new Set(),ma:new Set(),nv:new Set()});o.ds.push(x);o.mt+=x.mt;o.sl26+=x.sl26;o.gt+=x.gt;o.ds26+=x.ds26;o.kh.add(x.kh);o.ma.add(x.ma);o.nv.add(x.nv)});
   return Object.values(g).sort((a,b)=>b.gt-a.gt||b.mt-a.mt)}
 const khTang=(mt,sl)=>!sl?'<span class="gts">mới</span>':(()=>{const p=Math.round((mt/sl-1)*100);return `<span style="color:${p>=0?'#15803d':'#b91c1c'};font-weight:600">${p>=0?'+':''}${p}%</span>`})();
@@ -51,7 +53,7 @@ function pgKeHoach(){
   const all=khRows(),toi=CUR&&CUR.vt==='nv';
   const T={mt:0,sl:0,gt:0,ds26:0};all.forEach(x=>{T.mt+=x.mt;if(x.sl26){T.sl+=x.sl26}T.gt+=x.gt;T.ds26+=x.ds26});
   const mtCo=all.filter(x=>x.sl26).reduce((s,x)=>s+x.mt,0);
-  const nvs=[...new Set(KHH_DATA.map(r=>r[3]).filter(Boolean))].sort(),hangs=[...new Set(KHH_DATA.map(r=>r[2]).filter(Boolean))].sort();
+  const nvs=[...new Set(KHH_DATA.map(r=>r[3]).filter(Boolean))].sort(),hangs=[...new Set(KHH_DATA.map(r=>r[2]).filter(Boolean))].sort(),ad=laAdmin();
   const view={kh:['kh','Khách hàng'],ma:['ma','Mã hàng'],nv:['nv','Nhân viên']}[khF.v],ds=khNhom(all,view[0]);
   const tim=`<label class="inp" style="flex:1;min-width:220px">${svg('search',15)}<input id="khQ2" value="${escH(khF.q)}" placeholder="Tìm khách hàng, mã hàng, tên thương mại…" oninput="khF.q=this.value;khF.n=50;clearTimeout(window._khT);window._khT=setTimeout(()=>{draw();const e=document.getElementById('khQ2');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},300)"></label>`;
   const sel=(k,arr,t)=>`<select class="sel" onchange="khF.${k}=this.value;khF.n=50;draw()"><option value="">${t}</option>${arr.map(v=>`<option${khF[k]===v?' selected':''}>${escH(v)}</option>`).join('')}</select>`;
@@ -68,8 +70,8 @@ function pgKeHoach(){
     <div class="kpi ok"><div>Mục tiêu 2027 (số lượng)</div><div class="n">${khT(T.mt)}</div></div>
     <div class="kpi warn"><div>So với SL bán 2026 (cùng khách, cùng mã)</div><div class="n">${T.sl?((mtCo/T.sl-1)*100>=0?'+':'')+Math.round((mtCo/T.sl-1)*100)+'%':'—'}</div></div>
     <div class="kpi bad"><div>Giá trị kế hoạch ước tính (tỷ đ)</div><div class="n">${(T.gt/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})}</div></div></div>
-  <div class="toolbar"><div class="seg">${[['kh','Theo khách hàng'],['ma','Theo mã hàng'],['nv','Theo nhân viên']].map(([k,l])=>`<button class="${khF.v===k?'on':''}" onclick="khF.v='${k}';khF.n=50;draw()">${l}</button>`).join('')}</div>
-    ${tim}${toi?'':sel('nv',nvs,'NV phụ trách: Tất cả')}${sel('hang',hangs,'Hãng: Tất cả')}</div>
+  <div class="toolbar"><div class="seg">${[['kh','Theo khách hàng'],['ma','Theo mã hàng'],...(!ad?[]:[['nv','Theo nhân viên']])].map(([k,l])=>`<button class="${khF.v===k?'on':''}" onclick="khF.v='${k}';khF.n=50;draw()">${l}</button>`).join('')}</div>
+    ${tim}${ad?sel('nv',nvs,'NV phụ trách: Tất cả'):''}${sel('hang',hangs,'Hãng: Tất cả')}</div>
   <div class="gtsum"><b>${ds.length}</b> ${view[1].toLowerCase()} · bấm để xem chi tiết từng mã / khách · SL 2026 lấy từ sheet BÁN HÀNG (T1–T11/2026)</div>
   <div class="tbl-wrap gtl"><table><thead><tr><th>${view[1]}</th><th style="width:${khF.v==='kh'?'14%':'16%'}">${khF.v==='kh'?'NV phụ trách':khF.v==='ma'?'Khách hàng':'Phạm vi'}</th><th class="c" style="width:70px">${khF.v==='kh'?'Số mã':khF.v==='ma'?'':'Dòng'}</th><th class="r" style="width:120px">Mục tiêu 2027</th><th class="r" style="width:110px">SL 2026</th><th class="r" style="width:95px">Tăng trưởng</th><th class="r" style="width:140px">Giá trị KH (đ)</th><th class="r" style="width:140px">Doanh số 2026 (đ)</th></tr></thead>
     <tbody>${ds.slice(0,khF.n).map(dong).join('')}</tbody></table></div>

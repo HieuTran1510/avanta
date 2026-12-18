@@ -133,6 +133,13 @@ class EworkRoutes(unittest.TestCase):
         self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "quan_tri": True, "ten": "A"})["vt"], "admin")
         self.assertEqual(ework_service.sso({"vai_tro": "nhan_vien", "ten": "A"})["vt"], "nv")
 
+    def test_bh_filter_csv_only_keeps_assigned_employee_rows(self):
+        csv = 'Ngày,Tên khách hàng,Nhân viên,Thành tiền\n1,"Công ty, A",Kim Anh,10\n2,Bệnh viện B,Khác,20\n'
+        got = ework_service.bh_filter_csv(csv, ["Kim Anh"])
+        self.assertIn('"Công ty, A"', got)
+        self.assertNotIn("Bệnh viện B", got)
+        self.assertIn("Tên khách hàng", got)
+
     def test_api_tai_khoan_chi_admin(self):
         st, _, _ = self.req("/api/auth?action=ds", "e5f6a7b8")
         self.assertEqual(st, 403)
@@ -162,6 +169,21 @@ class EworkRoutes(unittest.TestCase):
                 self.assertIn("KH1", d2["csv"])
                 st, h, b = self.req("/api/ework/bh")
                 self.assertEqual(st, 401)
+
+    def test_bh_endpoint_employee_without_assignment_gets_header_only(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            csvp, metap = os.path.join(d, "bh.csv"), os.path.join(d, "bh.json")
+            with open(csvp, "w", encoding="utf-8") as f:
+                f.write("Tên khách hàng,Mã hàng,Nhân viên\nKH1,SP1,Kim Anh\nKH2,SP2,Khác\n")
+            with open(metap, "w", encoding="utf-8") as f:
+                json.dump({"ngay": "2026-12-17", "link": "L", "dong": 2}, f)
+            with mock.patch.object(ework_service, "BH_CSV", csvp), \
+                    mock.patch.object(ework_service, "BH_META", metap):
+                st, _, b = self.req("/api/ework/bh", "e5f6a7b8")
+                self.assertEqual(st, 200)
+                self.assertNotIn("KH1", json.loads(b)["csv"])
+                self.assertNotIn("KH2", json.loads(b)["csv"])
 
     def test_bh_refresh_ghi_cache(self):
         import tempfile

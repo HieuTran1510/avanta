@@ -207,6 +207,45 @@ def bh_cache():
     return {**meta, "csv": text}
 
 
+def bh_filter_csv(text, employees):
+    """Return sales CSV rows assigned to employee names; preserve header and other rows."""
+    rows = []
+    row, cell, quoted = [], "", False
+    for i, ch in enumerate(text):
+        if quoted:
+            if ch == '"':
+                if i + 1 < len(text) and text[i + 1] == '"':
+                    cell += '"'
+                else:
+                    quoted = False
+            else:
+                cell += ch
+        elif ch == '"':
+            quoted = True
+        elif ch == ',':
+            row.append(cell); cell = ""
+        elif ch in "\r\n":
+            row.append(cell); rows.append(row); row, cell = [], ""
+        else:
+            cell += ch
+    if cell or row:
+        row.append(cell); rows.append(row)
+    fold = lambda s: " ".join(str(s or "").casefold().split())
+    header = next((i for i, r in enumerate(rows) if any("tên khách hàng" in fold(x) for x in r)
+                   and any("nhân viên" in fold(x) for x in r)), -1)
+    if header < 0:
+        raise EworkError(503, "Sheet bán hàng thiếu cột Tên khách hàng hoặc Nhân viên.")
+    nv_col = next(i for i, x in enumerate(rows[header]) if "nhân viên" in fold(x))
+    allowed = {fold(n) for n in employees if fold(n)}
+    kept = rows[:header + 1] + [r for r in rows[header + 1:]
+                                 if nv_col < len(r) and fold(r[nv_col]) in allowed]
+    import csv
+    from io import StringIO
+    out = StringIO(newline="")
+    csv.writer(out, lineterminator="\n").writerows(kept)
+    return out.getvalue()
+
+
 def bh_updater(ssl_ctx=None):
     """Luồng nền: đồng bộ sheet BÁN HÀNG vào cache mỗi EWORK_BH_INTERVAL phút (mặc định 30)."""
     if ssl_ctx is None:

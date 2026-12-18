@@ -6,6 +6,7 @@ const bcSo=n=>n==null||isNaN(n)?'':Math.round(n).toLocaleString('vi-VN');
 const bcTy=n=>(n/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2});
 const bcPt=(a,b)=>b?Math.round(a/b*100):null;
 const bcToi=()=>typeof CUR!=='undefined'&&CUR&&CUR.vt==='nv'?CUR.ten:'';
+const bcNvDuocGiao=()=>bcToi()?new Set(KH_DS.filter(c=>c.nv===bcToi()).map(c=>bhChuan(c.ten))):null;
 /* khách (tên chuẩn hoá) → NV phụ trách: danh sách KH↔NV, thiếu thì NV bán nhiều nhất trong sheet bán hàng */
 function bcNvMap(){if(bcNvMap.c&&bcNvMap.d===BH_DATA)return bcNvMap.c;const m={};
   try{bhKhNv(BH_DATA).forEach(o=>{if(o.nv)m[bhChuan(o.ten)]=o.nv})}catch(e){}
@@ -19,8 +20,8 @@ const bcHieu=(th,ma)=>typeof tqHieu==='function'?tqHieu(th,ma):(th||'Chưa phân
 const bcTenTM=t=>{t=String(t||'');const m=t.match(/\[([^\[\]]+)\]/);return (m?m[1]:t).trim()};
 const bcSp=ma=>{const s=(typeof SP!=='undefined'?SP:[]).find(x=>x.ma===ma||x.model===ma);return s||null};
 /* dòng bán hàng phẳng: {k, nv, ma, h, t, sl, ds} – chỉ khách được phép xem */
-function bcDong(){const toi=bcToi(),nvm=bcNvMap(),R=[];
-  Object.entries(typeof BH_BAN!=='undefined'?BH_BAN:{}).forEach(([k,o])=>{const nv=nvm[k]||'Chưa phân công';if(toi&&nv!==toi)return;
+function bcDong(){const toi=bcToi(),nvm=bcNvMap(),R=[],allowed=bcNvDuocGiao();
+  Object.entries(typeof BH_BAN!=='undefined'?BH_BAN:{}).forEach(([k,o])=>{const nv=nvm[k]||'Chưa phân công';if(allowed&&!allowed.has(k))return;
     Object.entries(o).forEach(([ma,x])=>{const h=bcHieu(x.th,ma);Object.entries(x.m).forEach(([t,[sl,ds]])=>R.push({k,nv,ma,h,t,sl,ds,sp:x.sp}))})});
   return R}
 const bcKey=(r,nh)=>nh==='nv'?r.nv:nh==='kh'?r.k:nh==='hieu'?r.h:r.ma;
@@ -39,7 +40,7 @@ function bcXuat(){if(!BC_XUAT){toast('Không có dữ liệu để xuất');retu
 /* ===== 1. Thực hiện kế hoạch ===== */
 function bcKeHoach(){const nam='2027',namTr=String(nam-1),toi=bcToi(),nh=bcF.nhom==='kh'||bcF.nhom==='hieu'||bcF.nhom==='ma'?bcF.nhom:'nv';
   const thMoi=bcThangMoi(),denMd=thMoi.startsWith(nam)?+thMoi.slice(5):12,den=+bcF.den||denMd;
-  const kh=(typeof KHH_DATA!=='undefined'?KHH_DATA:[]).filter(r=>(!toi||r[3]===toi)&&(!bcF.nv||r[3]===bcF.nv));
+  const allowed=bcNvDuocGiao(),kh=(typeof KHH_DATA!=='undefined'?KHH_DATA:[]).filter(r=>(!allowed||allowed.has(bhChuan(r[0])))&&(!bcF.nv||r[3]===bcF.nv));
   const g={},o=k=>g[k]||(g[k]={k,kn:0,klk:0,gt:0,th:0,ds:0,tr:0,trlk:0,dsTr:0,n:0});
   const thangKh=r=>{const t=(r[6]||[]).map(Number);return t.some(Boolean)?t:Array(12).fill((+r[4]||0)/12)};
   const keyKh=r=>nh==='nv'?r[3]:nh==='kh'?bhChuan(r[0]):nh==='hieu'?r[2]:r[1];

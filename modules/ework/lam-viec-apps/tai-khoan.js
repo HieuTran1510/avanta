@@ -75,6 +75,12 @@ function veNguoiDung(){
 function moMenuND(){
   let m=document.getElementById('umenu');if(m){m.remove();return}
   m=document.createElement('div');m.id='umenu';m.className='umenu';
+  if(window.EWORK_SSO){
+    m.innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:14px 14px 12px">${avaHtml(CUR,40)}<div style="min-width:0"><b>${escH(CUR.ten)}</b><div style="color:var(--muted);font-size:12px">${escH(CUR.email)}</div><div style="margin-top:4px">${vtBadge(CUR.vt)} <span style="color:var(--muted);font-size:12px">${escH(CUR.phong)}</span></div></div></div>
+      ${quyen('tai-khoan')?'<a href="#tai-khoan" onclick="dongMenuND()">⚙ Quản trị hệ thống</a>':''}
+      <a href="javascript:dangXuat()">⎋ Đăng xuất</a>`;
+    document.body.appendChild(m);return;
+  }
   const mau=VT.map(v=>TK.find(t=>t.vt===v.k&&t.tt==='Hoạt động')).filter(Boolean);
   m.innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:14px 14px 12px">${avaHtml(CUR,40)}<div style="min-width:0"><b>${escH(CUR.ten)}</b><div style="color:var(--muted);font-size:12px">${escH(CUR.email)}</div><div style="margin-top:4px">${vtBadge(CUR.vt)} <span style="color:var(--muted);font-size:12px">${escH(CUR.phong)}</span></div></div></div>
     ${mau.length>1?`<div class="umh">Xem như vai trò khác (bản demo)</div>

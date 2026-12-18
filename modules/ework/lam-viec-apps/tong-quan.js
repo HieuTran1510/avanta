@@ -81,9 +81,10 @@ function tqTT(t){if(t.st==='done')return['Đã xong','tq-ok'];if(tqIso(t.due)<T0
 
 /* 5. Công việc cần xử lý */
 function tqViec(){const ds=TASKS.filter(t=>t.st!=='done').sort((a,b)=>tqIso(a.due).localeCompare(tqIso(b.due)));
+  const toi=tqNvToi(),kh=toi?tqKhCua(toi):null,visible=kh?ds.filter(t=>kh.has(bhChuan(t.kh))):ds;
   const than=`<div class="tqw"><table><colgroup><col style="width:34%"><col style="width:20%"><col style="width:18%"><col></colgroup>
     <thead><tr><th>Khách hàng</th><th>Loại công việc</th><th>Thời hạn</th><th>Trạng thái</th></tr></thead><tbody>${
-    ds.map(t=>{const [n,c]=tqTT(t);return `<tr class="tqa" title="${escH(t.t)}" onclick="location.hash='cong-viec'"><td>${escH(t.kh==='—'?'Nội bộ':t.kh)}</td><td>${tqLoai(t)}</td><td>${t.due}</td><td><span class="tqst ${c}">${n}</span></td></tr>`}).join('')||tqRong(4,'Không có việc tồn')}</tbody></table></div>`;
+    visible.map(t=>{const [n,c]=tqTT(t);return `<tr class="tqa" title="${escH(t.t)}" onclick="location.hash='cong-viec'"><td>${escH(t.kh==='—'?'Nội bộ':t.kh)}</td><td>${tqLoai(t)}</td><td>${t.due}</td><td><span class="tqst ${c}">${n}</span></td></tr>`}).join('')||tqRong(4,'Không có việc tồn')}</tbody></table></div>`;
   return tqThe('cv','Công việc cần xử lý','<span class="tqn">Giao bởi cấp trên · chọn dòng để mở phân hệ</span>',than)}
 
 /* 6. Bảng tin nội bộ – lưu trên máy (localStorage), quản trị thêm / xoá */
