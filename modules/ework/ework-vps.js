@@ -209,7 +209,7 @@
     }catch(e){ewThongBaoLoi(box,e);}
   }
   if(SSO){
-    window.pgCongTac=function(){var toast=document.createElement('div');toast.textContent='Đang tải dữ liệu công tác…';toast.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#26315d;color:#fff;border-radius:8px;padding:10px 16px;z-index:1000;font-size:13px';document.body.appendChild(toast);fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn:'ctTai',args:[]})}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw Error(j.error||j.loi||('HTTP '+r.status));return j})}).then(function(j){toast.textContent='Đã kết nối Apps Script · '+((j.data&&j.data.rows)||[]).length+' tờ trình';setTimeout(function(){toast.remove()},2600)}).catch(function(e){toast.textContent='Lỗi công tác: '+e.message;setTimeout(function(){toast.remove()},10000)});return '<div id="ewCtApp" style="min-height:calc(100vh - 150px);background:#eef1f7"></div>';};
+    window.pgCongTac=function(){return '<iframe title="Quản lý công tác" src="/nhat-ky-sheet/cong-tac/?embed=ework" style="display:block;width:100%;height:calc(100vh - 118px);min-height:720px;border:0;background:#eef1f7"></iframe>';};
     window.pgTkDs=function(){
       setTimeout(ewTaiDsLoad,0);
       return '<div class="ph"><h1>Tài khoản hệ thống</h1><span class="stamp">Dữ liệu thật từ AVANTA</span><div class="sp"></div><button class="btn pri" onclick="__ewTkThem()">+ Tạo tài khoản</button></div>'
