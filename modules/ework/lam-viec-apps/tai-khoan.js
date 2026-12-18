@@ -1,7 +1,6 @@
 /* ========== QUẢN TRỊ HỆ THỐNG – tài khoản & phân quyền 4 cấp ==========
    Ban Lãnh Đạo · Admin · Trưởng phòng · Nhân viên.
-   Mỗi vai trò có phạm vi dữ liệu theo từng nghiệp vụ (Không / Của tôi / Của phòng / Toàn công ty / Toàn quyền) và các quyền đặc biệt.
-   Bản demo: dữ liệu trong bộ nhớ; menu ảnh đại diện có "Xem như" để thử từng vai trò. */
+   Mỗi vai trò có phạm vi dữ liệu theo từng nghiệp vụ (Không / Của tôi / Của phòng / Toàn công ty / Toàn quyền) và các quyền đặc biệt. */
 const VT=[
   {k:'bld',ten:'Ban Lãnh Đạo',c:'#7c3aed',bg:'#f3eefe',mo:'Xem toàn bộ dữ liệu công ty, báo cáo tổng hợp; phê duyệt cấp cao (báo giá, hợp đồng, đề nghị). Không quản trị tài khoản.'},
   {k:'admin',ten:'Admin',c:'#dc2626',bg:'#fdecec',mo:'Quản trị hệ thống: tạo / khóa tài khoản, phân quyền, phòng ban, danh mục. Toàn quyền dữ liệu.'},
@@ -64,7 +63,7 @@ const avaHtml=(t,z=30)=>`<span class="ava2" style="width:${z}px;height:${z}px;fo
 const vtBadge=k=>{const v=vtOf(k);return `<span class="badge" style="background:${v.bg};color:${v.c}">${v.ten}</span>`};
 let tkQ='',tkVt='',tkPh='';
 
-/* ---------- thanh trên: ảnh đại diện + menu "Xem như" ---------- */
+/* ---------- thanh trên: ảnh đại diện + menu tài khoản ---------- */
 function veNguoiDung(){
   const a=document.querySelector('.top .avatar');if(!a)return;
   a.textContent=viet2(CUR.ten);a.style.background=vtOf(CUR.vt).c;a.title=CUR.ten+' – '+vtOf(CUR.vt).ten;a.style.cursor='pointer';a.onclick=e=>{e.stopPropagation();moMenuND()};
@@ -75,30 +74,13 @@ function veNguoiDung(){
 function moMenuND(){
   let m=document.getElementById('umenu');if(m){m.remove();return}
   m=document.createElement('div');m.id='umenu';m.className='umenu';
-  if(window.EWORK_SSO){
-    m.innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:14px 14px 12px">${avaHtml(CUR,40)}<div style="min-width:0"><b>${escH(CUR.ten)}</b><div style="color:var(--muted);font-size:12px">${escH(CUR.email)}</div><div style="margin-top:4px">${vtBadge(CUR.vt)} <span style="color:var(--muted);font-size:12px">${escH(CUR.phong)}</span></div></div></div>
-      ${quyen('tai-khoan')?'<a href="#tai-khoan" onclick="dongMenuND()">⚙ Quản trị hệ thống</a>':''}
-      <a href="javascript:dangXuat()">⎋ Đăng xuất</a>`;
-    document.body.appendChild(m);return;
-  }
-  const mau=VT.map(v=>TK.find(t=>t.vt===v.k&&t.tt==='Hoạt động')).filter(Boolean);
   m.innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:14px 14px 12px">${avaHtml(CUR,40)}<div style="min-width:0"><b>${escH(CUR.ten)}</b><div style="color:var(--muted);font-size:12px">${escH(CUR.email)}</div><div style="margin-top:4px">${vtBadge(CUR.vt)} <span style="color:var(--muted);font-size:12px">${escH(CUR.phong)}</span></div></div></div>
-    ${mau.length>1?`<div class="umh">Xem như vai trò khác (bản demo)</div>
-    ${mau.map(t=>`<a href="javascript:xemNhu(${t.id})" class="${t.id===CUR.id?'on':''}">${avaHtml(t,26)}<span style="flex:1;min-width:0"><b style="font-weight:600">${escH(t.ten)}</b><br><span style="color:var(--muted);font-size:12px">${vtOf(t.vt).ten} · ${escH(t.phong)}</span></span>${t.id===CUR.id?'✓':''}</a>`).join('')}`:''}
-    <div class="umh" style="border-top:1px solid var(--line)"></div>
     ${quyen('tai-khoan')?'<a href="#tai-khoan" onclick="dongMenuND()">⚙ Quản trị hệ thống</a>':''}
     <a href="javascript:dangXuat()">⎋ Đăng xuất</a>`;
   document.body.appendChild(m);
 }
 function dongMenuND(){const m=document.getElementById('umenu');if(m)m.remove()}
 addEventListener('click',e=>{if(!e.target.closest('#umenu'))dongMenuND()});
-function xemNhu(id){
-  CUR=TK.find(t=>t.id===id);try{localStorage.setItem('ew-cur',id)}catch(e){}
-  dongMenuND();veNguoiDung();
-  const cur=(location.hash.slice(1)||'tong-quan').replace(/-t\d+$/,'');
-  if(!quyen(cur))location.hash='tong-quan';else draw();
-  toast(`Đang xem như ${CUR.ten} – ${vtOf(CUR.vt).ten}`);
-}
 function pgKhongQuyen(m){return `<div class="card" style="max-width:520px;margin:60px auto;text-align:center;padding:36px">
   <div style="font-size:40px">🔒</div><h2 style="margin:10px 0 6px">Không có quyền truy cập</h2>
   <p style="color:var(--muted)">Vai trò <b>${vtOf(CUR.vt).ten}</b> chưa được cấp quyền vào <b>${escH(m?m.n:'mục này')}</b>. Liên hệ Admin để được cấp quyền.</p>

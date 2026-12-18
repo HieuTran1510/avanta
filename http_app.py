@@ -106,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(400, {"ok": False, "error": "Báo cáo công tác không hợp lệ."})
             limits = {"taiDuLieu": 0, "goiYMa": 3, "luu": 1, "capNhatTrangThai": 3, "xoa": 1,
                       "khoiPhuc": 1, "ctTai": 0, "ctLuu": 2, "ctDuyet": 1, "ctTraLai": 2,
-                      "ctXoa": 1, "ctBaoCao": 3, "khTai": 0, "khLuu": 6}
+                      "ctXoa": 1, "ctBaoCao": 3, "khTai": 0, "khLuu": 5}
             if len(args) != limits[fn]:
                 return self.send(400, {"ok": False, "error": "Số tham số yêu cầu không hợp lệ."})
             try:
@@ -1295,12 +1295,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path.startswith("/nhat-ky-sheet/lam-viec-apps/"):
                 rel = u.path.rsplit("/", 1)[-1]
-                if rel not in ("kh-ds.js", "mock.js"):
+                if rel != "kh-ds.js":
                     return self.send(404, {"error": "Không tìm thấy tài nguyên"})
                 asset_path = os.path.join(HERE, "modules", "ework", "lam-viec-apps", rel)
                 asset = open(asset_path, "rb").read()
-                if rel == "mock.js":
-                    return self.send(404, {"error": "Mock bị tắt trong eWork"})
                 self.send(200, asset, "text/javascript; charset=utf-8")
             elif u.path.startswith("/static/nhat-ky-sheet/"):
                 asset = os.path.basename(u.path)

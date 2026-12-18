@@ -217,6 +217,21 @@ class EworkRoutes(unittest.TestCase):
         self.assertIn('<html data-theme="light" lang="vi">', html)
         self.assertNotIn("tr.grp td{color:#b9c4e4}", html)
 
+    def test_khach_hang_frame_co_sso_khong_mock(self):
+        st, _, b = self.req("/ework/lam-viec-apps/khach-hang.html", "e5f6a7b8")
+        self.assertEqual(st, 200)
+        html = b.decode()
+        self.assertIn("window.EWORK_SSO=", html)
+        self.assertIn('"vt": "nv"', html)
+        self.assertIn("classList.add('sso-nv');</script>", html)
+        self.assertIn("/api/nhat-ky-sheet", html)
+        self.assertNotIn("mock.js", html)
+        self.assertEqual(self.req("/ework/lam-viec-apps/mock.js", "e5f6a7b8")[0], 404)
+        st, _, b = self.req("/ework/lam-viec-apps/khach-hang.html", "a1b2c3d4")
+        self.assertEqual(st, 200)
+        self.assertIn('"vt": "admin"', b.decode())
+        self.assertNotIn("classList.add('sso-nv');</script>", b.decode())
+
     def test_page_tu_bo_badge_san_sang_khung(self):
         # Kể cả khi file đóng gói chứa lại badge (build lại từ repo eWork gốc),
         # máy chủ AVANTA tự gỡ trước khi phục vụ trang.

@@ -65,6 +65,8 @@ def resolve(rel):
     path = os.path.realpath(os.path.join(base, rel))
     if not path.startswith(base + os.sep) or not os.path.isfile(path):
         return None
+    if os.path.basename(path) == "mock.js":  # bản demo đã bỏ: eWork chỉ dùng dữ liệu thật
+        return None
     return path
 
 
@@ -85,6 +87,14 @@ def page(path, user):
             html = re.sub(r"<html(?=[\s>])", '<html data-theme="light"', html, count=1)
         html = html.replace("@media(prefers-color-scheme:dark){tr.grp td{color:#b9c4e4}}", "")
         html = html.replace("@media(prefers-color-scheme:dark){.gh{color:#b9c4e4}}", "")
+        if os.path.basename(path) == "khach-hang.html":
+            # Chèn SSO ngay vào tài liệu khung (trước mọi script khác) để khung tự biết
+            # vai trò/tên NV đăng nhập AVANTA, không phụ thuộc property của cửa sổ cha.
+            info = sso(user)
+            js = json.dumps(info, ensure_ascii=False).replace("<", "\\u003c")
+            cls = "document.documentElement.classList.add('sso-nv');" if info.get("vt") == "nv" else ""
+            script = f"<script>window.EWORK_SSO={js};{cls}</script>"
+            html = re.sub(r"<head[^>]*>", lambda m: m.group(0) + script, html, count=1)
         return html.encode("utf-8")
     if os.path.basename(path) != "index.html":
         return data

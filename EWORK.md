@@ -55,8 +55,8 @@ bash /duong-dan/TRA-C-U-TTBYT/ework-vps/build.sh /duong-dan/avanta/modules/ework
    `luuDL()`, `uqLuu()`, `tqTinLuu()`.
 2. **Tạo file Google Drive cho TSKT** (`create_file`, `share_file`, `update_spreadsheet`) cần service account Google, hiện báo
    "liên hệ IT để bật".
-3. Trang Quản lý KH / Nhật ký nhúng trong eWork (`lam-viec-apps/khach-hang.html`, `nhat-ky.html`) đang dùng dữ liệu mẫu (`mock.js`).
-   Có thể trỏ về `/nhat-ky-sheet/` đang có của AVANTA.
+3. Trang Quản lý KH nhúng trong eWork (`lam-viec-apps/khach-hang.html`) dùng dữ liệu thật từ Apps Script
+   (`khTai`); SSO AVANTA được máy chủ chèn thẳng vào tài liệu khung để lọc khách theo NV và ẩn bộ lọc nhân viên.
 4. Bộ dữ liệu doanh số / KH / kế hoạch nằm trong file JS tĩnh (cập nhật khi build lại). Nếu muốn số liệu tự động, cho API đọc sheet.
 
 ## Lưu ý bảo mật phát hiện khi đọc mã (không thuộc eWork, cần xử lý trước khi mở public)
