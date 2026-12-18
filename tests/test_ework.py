@@ -231,6 +231,18 @@ class EworkRoutes(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertIn('"vt": "admin"', b.decode())
         self.assertNotIn("classList.add('sso-nv');</script>", b.decode())
+        self.assertIn("kh-cache:", html)
+
+    def test_kh_cache_het_han_va_xoa(self):
+        http_app._kh_cache_clear()
+        self.assertIsNone(http_app._kh_cache_get("kd01"))
+        http_app._kh_cache_put("kd01", {"ok": True})
+        self.assertEqual(http_app._kh_cache_get("kd01"), {"ok": True})
+        http_app._KH_TAI_CACHE["kd01"] = (0, {"ok": True})
+        self.assertIsNone(http_app._kh_cache_get("kd01"))
+        http_app._kh_cache_put("kd02", {"ok": True})
+        http_app._kh_cache_clear()
+        self.assertIsNone(http_app._kh_cache_get("kd02"))
 
     def test_page_tu_bo_badge_san_sang_khung(self):
         # Kể cả khi file đóng gói chứa lại badge (build lại từ repo eWork gốc),

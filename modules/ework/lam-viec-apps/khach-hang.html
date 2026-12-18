@@ -383,16 +383,36 @@ function dbTT(ten,tay){
   return Object.entries(g).filter(([cdt])=>!co.has(ttChuan(cdt))).sort((a,b)=>(b[1].ta>0)-(a[1].ta>0)||b[1].ds-a[1].ds)
     .map(([cdt,x])=>({ten:cdt,tinh:x.tinh,kenh:'ETC',ta:x.ta>0,tt:`Trúng thầu ${TT.nam}${x.ld?' (liên danh)':''}: ${x.n} mặt hàng · ${fmt(Math.round(x.ds))} đ${x.ta?` · HÀNG TA ${x.ta} mặt hàng (${[...x.tah].join(', ')})`:' · chưa có hàng ta'} · hãng: ${[...x.hang].filter(Boolean).join(', ')} · gần nhất ${x.ngay}`}));
 }
-async function tai(){
-  if(!token&&!window.EWORK_SSO_PAGE)return hienLogin();
-  $('#login').hidden=true;$('#app').hidden=false;
-  try{S=await api('khTai');if(window.EWORK_SSO){const sso=window.EWORK_SSO;S.user.ten=sso.ten;const isNv=sso.vt!=='admin'&&sso.vt!=='tp';S.user.ql=!isNv;if(isNv){document.documentElement.classList.add('sso-nv');const names=new Set(String(sso.ten||'').split(/[,;]/).map(x=>khongDau(x)).filter(Boolean));S.khach=(S.khach||[]).filter(k=>{const nvs=Array.isArray(k.nv)?k.nv:String(k.nv||'').split(',');return nvs.some(n=>names.has(khongDau(n)))})}}}catch(e){return loi(e)}
+function locTheoSSO(d){
+  if(!window.EWORK_SSO)return d;
+  const sso=window.EWORK_SSO;d.user=d.user||{};d.user.ten=sso.ten;
+  const isNv=sso.vt!=='admin'&&sso.vt!=='tp';d.user.ql=!isNv;
+  if(isNv){document.documentElement.classList.add('sso-nv');
+    const names=new Set(String(sso.ten||'').split(/[,;]/).map(x=>khongDau(x)).filter(Boolean));
+    d.khach=(d.khach||[]).filter(k=>{const nvs=Array.isArray(k.nv)?k.nv:String(k.nv||'').split(',');return nvs.some(n=>names.has(khongDau(n)))});
+    const ten=new Set(d.khach.map(k=>k.ten));
+    if(Array.isArray(d.rec))d.rec=d.rec.filter(r=>ten.has(r.khach));
+    if(Array.isArray(d.nk))d.nk=d.nk.filter(n=>ten.has(n.kh));
+    if(d.ban)d.ban=Object.fromEntries(Object.entries(d.ban).filter(([k])=>ten.has(k)));}
+  return d;
+}
+function hienTai(){
   homNay=S.homNay;
   $('#who').hidden=false;$('#kpis').hidden=false;$('#uten').textContent=S.user.ten;$('#dangTai').hidden=true;$('#secI').hidden=false;
   if(S.user.ql){$('#nvWrap').hidden=false;const cu=$('#nv').value;
     $('#nv').innerHTML='<option value="">Tất cả nhân viên</option>'+S.nv.map(n=>`<option>${esc(n)}</option>`).join('');$('#nv').value=S.nv.includes(cu)?cu:''}
   if(!$('#tu').value)datKhung('quy');
   bung();ve();taiTT();
+}
+async function tai(){
+  if(!token&&!window.EWORK_SSO_PAGE)return hienLogin();
+  $('#login').hidden=true;$('#app').hidden=false;
+  const cacheKey=window.EWORK_SSO_PAGE?'kh-cache:'+window.EWORK_SSO.ten:'';
+  let coCache=false;
+  if(cacheKey)try{const c=JSON.parse(localStorage.getItem(cacheKey)||'null');if(c&&Array.isArray(c.khach)){S=locTheoSSO(c);hienTai();coCache=true}}catch(e){}
+  try{const moi=locTheoSSO(await api('khTai'));S=moi;
+    if(cacheKey)try{localStorage.setItem(cacheKey,JSON.stringify(S))}catch(e){try{localStorage.removeItem(cacheKey)}catch(_){}}
+    hienTai()}catch(e){if(!coCache)return loi(e)}
 }
 // dữ liệu máy chủ → cấu trúc hiển thị
 function bung(){

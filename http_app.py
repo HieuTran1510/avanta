@@ -50,6 +50,29 @@ def _signed_in(headers):
                for x in _local_users())
 
 
+_KH_TAI_CACHE = {}
+_KH_TAI_TTL = 120
+
+
+def _kh_cache_get(ma):
+    ent = _KH_TAI_CACHE.get(str(ma))
+    if not ent:
+        return None
+    t, val = ent
+    if time.time() - t > _KH_TAI_TTL:
+        _KH_TAI_CACHE.pop(str(ma), None)
+        return None
+    return val
+
+
+def _kh_cache_put(ma, val):
+    _KH_TAI_CACHE[str(ma)] = (time.time(), val)
+
+
+def _kh_cache_clear():
+    _KH_TAI_CACHE.clear()
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json; charset=utf-8"):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
@@ -131,10 +154,19 @@ class Handler(BaseHTTPRequestHandler):
                 if not NHATKY_PROXY_SECRET:
                     return self.send(503, {"ok": False, "error": "Chưa cấu hình secret kết nối Apps Script."})
                 envelope = {"fn": "avantaCall", "args": [NHATKY_PROXY_SECRET, str(ma_nv), fn, args]}
+            if fn == "khTai":
+                cached = _kh_cache_get(ma_nv)
+                if cached is not None:
+                    return self.send(200, cached)
             req = urllib.request.Request(NHATKY_SCRIPT_URL, data=json.dumps(envelope, ensure_ascii=False).encode(),
                                          headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=60, context=v.SSL_CTX) as response:
                 result = json.loads(response.read().decode("utf-8", "replace"))
+            if result.get("ok"):
+                if fn == "khTai":
+                    _kh_cache_put(ma_nv, result)
+                elif fn == "khLuu":
+                    _kh_cache_clear()
             self.send(200 if result.get("ok") else 502, result)
         except urllib.error.HTTPError as error:
             detail = error.read(1000).decode("utf-8", "replace").strip()
