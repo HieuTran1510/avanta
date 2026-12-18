@@ -109,13 +109,13 @@ td input:hover{border-color:var(--line)}
   <section class="card pane" id="pane"></section>
 </main>
 <script>
-const KY=['Ng╞░ß╗¥i lß║¡p','Tr╞░ß╗ƒng Bß╗Ö phß║¡n','TCKT','Ph├¬ duyß╗çt'];
-const KP=[['ve','V├⌐ m├íy bay/─æi lß║íi'],['ks','Kh├ích sß║ín'],['an','─én'],['tk','Tiß║┐p kh├ích'],['khac','Chi ph├¡ kh├íc']];
+const KY=['Người lập','Trưởng Bộ phận','TCKT','Phê duyệt'];
+const KP=[['ve','Vé máy bay/đi lại'],['ks','Khách sạn'],['an','Ăn'],['tk','Tiếp khách'],['khac','Chi phí khác']];
 const $=s=>document.querySelector(s);
 const EMBED=new URLSearchParams(location.search).has('embed');
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dmy=s=>s?s.split('-').reverse().join('/'):'ΓÇª/ΓÇª/ΓÇªΓÇª';
+const dmy=s=>s?s.split('-').reverse().join('/'):'…/…/……';
 const tien=n=>(+n||0).toLocaleString('vi-VN');
 const soTien=v=>+String(v||'').replace(/[^\d]/g,'')||0;
 const tong=o=>KP.reduce((a,[k])=>a+(+o?.[k]||0),0);
@@ -128,7 +128,7 @@ const loi=e=>{hienLogin(e.message);$('#lhead').textContent=/phi.|đăng nhập/i
 async function tai(giuChon){
  $('#login').hidden=true;$('#app').hidden=false;if(!D)$('#pane').innerHTML='<p class="loading">─Éang tß║úiΓÇª</p>';
   try{D=await api('ctTai');if(!D||!D.user||!Array.isArray(D.rows))throw new Error('Phản hồi ctTai không đúng cấu trúc.')}catch(e){return loi(e)}
- $('#who').hidden=false;$('#uten').textContent=D.user.ten;$('#uq').textContent=D.user.quyen.length?'┬╖ duyß╗çt: '+D.user.quyen.join(', '):'';
+  $('#who').hidden=false;$('#uten').textContent=D.user.ten;$('#uq').textContent=D.user.quyen.length?'· duyệt: '+D.user.quyen.join(', '):'';
  if(!giuChon||!D.rows.some(r=>r.id===chon))chon=null;
  if(!chon&&tab==='tat'&&D.rows.some(canXuLy))tab='viec';
  ve()}
@@ -136,8 +136,8 @@ async function goi(nut,fn,...args){const bs=document.querySelectorAll('.bar butt
  try{return await api(fn,...args)}catch(e){loi(e);return null}finally{bs.forEach(b=>b.disabled=false)}}
 
 function nhan(r){return r.trangThai==='Chß╗¥ duyß╗çt'?['Chß╗¥ '+KY[r.buoc],'s-cho']:{'Nh├íp':['Nh├íp','s-nhap'],'Bß╗ï trß║ú lß║íi':['Bß╗ï trß║ú lß║íi','s-tra'],'─É├ú duyß╗çt':['─É├ú duyß╗çt','s-duyet'],'─É├ú quyß║┐t to├ín':['─É├ú quyß║┐t to├ín','s-qt']}[r.trangThai]||[r.trangThai,'']}
-const canXuLy=r=>r.duocDuyet||(r.laChu&&['Nh├íp','Bß╗ï trß║ú lß║íi'].includes(r.trangThai))||(r.laChu&&r.trangThai==='─É├ú duyß╗çt'&&r.den<D.homNay);
-const TABS=[['tat','Tß║Ñt cß║ú',()=>1],['viec','Cß║ºn t├┤i xß╗¡ l├╜',canXuLy],['cho','─Éang chß╗¥ duyß╗çt',r=>r.trangThai==='Chß╗¥ duyß╗çt'],['duyet','─É├ú duyß╗çt',r=>['─É├ú duyß╗çt','─É├ú quyß║┐t to├ín'].includes(r.trangThai)]];
+const canXuLy=r=>r.duocDuyet||(r.laChu&&['Nháp','Bị trả lại'].includes(r.trangThai))||(r.laChu&&r.trangThai==='Đã duyệt'&&r.den<D.homNay);
+const TABS=[['tat','Tất cả',()=>1],['viec','Cần tôi xử lý',canXuLy],['cho','Đang chờ duyệt',r=>r.trangThai==='Chờ duyệt'],['duyet','Đã duyệt',r=>['Đã duyệt','Đã quyết toán'].includes(r.trangThai)]];
 
 function veDs(){
  $('#tabs').innerHTML=TABS.map(([k,t,f])=>`<button class="${k===tab?'on':''}" data-t="${k}">${t} (${D.rows.filter(f).length})</button>`).join('');
