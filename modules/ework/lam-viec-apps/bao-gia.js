@@ -66,7 +66,22 @@ const bgTien=b=>{const c=b.items.reduce((s,i)=>s+(+i.sl||0)*(+i.gia||0),0),v=Mat
 const badge=(s,map)=>`<span class="badge ${map[s]||'b-mute'}">${escH(s)}</span>`;
 /* Chọn khách hàng: theo danh sách khách hàng – nhân viên phụ trách (KH_DS, từ Google Sheet) hoặc tự điền.
    Nhân viên chỉ thấy khách của mình; các vai trò khác chọn nhân viên phụ trách (hoặc Tất cả). */
-const khNvCo=()=>{const ds=[...new Set(KH_DS.map(c=>c.nv))];return CUR.vt==='nv'?ds.filter(n=>n===CUR.ten):ds};
+const khNvCo=()=>{const ds=[...newSetGuardKHDS()];return CUR.vt==='nv'?ds.filter(n=>n===CUR.ten):ds};
+const ewTenChuan=s=>noD(String(s||'').trim().replace(/\s+/g,' '));
+const ewToiTen=()=>ewTenChuan(typeof CUR!=='undefined'&&CUR?CUR.ten:'');
+function newSetGuardKHDS(){try{return new Set((typeof KH_DS!=='undefined'?KH_DS:[]).map(c=>c&&c.nv).filter(Boolean))}catch(e){return new Set()}}
+const ewKhTenSet=()=>{const ten=ewToiTen(),s=new Set();if(!ten||typeof KH_DS==='undefined')return s;(KH_DS||[]).forEach(c=>{if(c&&ewTenChuan(c.nv)===ten)s.add(ewTenChuan(c.ten))});return s};
+/* Phạm vi xem Báo giá/Hợp đồng (và TSKT): mức "Toàn công ty/Toàn quyền" xem hết;
+   còn lại chỉ thấy đơn do mình lập/phụ trách hoặc khách hàng được giao cho mình
+   (Trưởng phòng: thêm đơn của cùng phòng nếu tra được từ danh sách tài khoản). */
+const ewDuocXem=(mod,kh,owners)=>{
+  try{if(typeof quyen==='function'&&quyen(mod)>=3)return true}catch(e){}
+  if(typeof CUR!=='undefined'&&CUR&&(CUR.vt==='admin'||CUR.vt==='bld'))return true;
+  const ten=ewToiTen();if(!ten)return false;
+  if((owners||[]).some(o=>ewTenChuan(o)===ten))return true;
+  const k=ewTenChuan(kh);if(k&&ewKhTenSet().has(k))return true;
+  try{if(CUR.vt==='tp'&&CUR.phong&&typeof TK!=='undefined')return (owners||[]).some(o=>{const t=TK.find(x=>ewTenChuan(x.ten)===ewTenChuan(o));return t&&t.phong===CUR.phong})}catch(e){}
+  return false};
 const khCuaNv=nv=>KH_DS.filter(c=>CUR.vt==='nv'?c.nv===CUR.ten:(!nv||c.nv===nv));
 const khOpts=nv=>{const seen=new Set();return khCuaNv(nv).filter(c=>!seen.has(c.ten)&&seen.add(c.ten)).map(c=>`<option value="${escH(c.ten)}"${nv?'':` label="${escH(c.nv)}"`}>`).join('')};
 // o: bgD / tsD; v: tên biến ('bgD'); id: tiền tố id
@@ -90,13 +105,16 @@ function pgBaoGia(sub){return sub===1?pgTskt():pgBg()}
 function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép nội dung'),()=>toast('Trình duyệt không cho sao chép'))}catch(e){toast('Trình duyệt không cho sao chép')}}
 
 /* ================= BÁO GIÁ ================= */
+const bgXemDuoc=b=>ewDuocXem('bao-gia',b&&b.kh,[b&&b.nl,b&&b.nvpt]);
 function pgBg(){
+  if(bgV.v==='view'&&BGS[bgV.i]&&!bgXemDuoc(BGS[bgV.i]))bgV={v:'list'};
   if(bgV.v==='edit')return bgEditor();
   if(bgV.v==='view'&&BGS[bgV.i])return bgView(bgV.i);
-  const th=T0.slice(0,7),thang=BGS.filter(b=>b.ngay.startsWith(th));
-  const gui=BGS.filter(b=>['Đã gửi','Trúng / ký HĐ'].includes(b.st)),tr=BGS.filter(b=>b.st==='Trúng / ký HĐ').length,tt=BGS.filter(b=>b.st==='Không trúng').length;
-  const cnt=s=>BGS.filter(b=>b.st===s).length;
-  return `<div class="ph"><h1>Báo giá</h1><span class="stamp">${BGS.length} báo giá</span><div class="sp"></div>
+  const BGX=BGS.filter(bgXemDuoc);
+  const th=T0.slice(0,7),thang=BGX.filter(b=>b.ngay.startsWith(th));
+  const gui=BGX.filter(b=>['Đã gửi','Trúng / ký HĐ'].includes(b.st)),tr=BGX.filter(b=>b.st==='Trúng / ký HĐ').length,tt=BGX.filter(b=>b.st==='Không trúng').length;
+  const cnt=s=>BGX.filter(b=>b.st===s).length;
+  return `<div class="ph"><h1>Báo giá</h1><span class="stamp">${BGX.length} báo giá</span><div class="sp"></div>
     <button class="btn pri" onclick="bgNew()">${svg('plus',15,2.2)} Tạo báo giá</button></div>
   <div class="kpis">
     <div class="kpi"><div>Báo giá tháng này</div><div class="n">${thang.length}</div></div>
@@ -105,13 +123,13 @@ function pgBg(){
     <div class="kpi bad"><div>Tỷ lệ trúng</div><div class="n">${tr+tt?Math.round(tr/(tr+tt)*100):0}%</div></div>
   </div>
   <div class="toolbar"><label class="inp" style="min-width:min(420px,100%)">${svg('search',15)}<input placeholder="Tìm số báo giá, khách hàng, sản phẩm…" value="${escH(bgQ)}" oninput="bgQ=this.value;$('#bgTb').innerHTML=bgRows()"></label></div>
-  <div class="chips">${['',...BG_ST].map(s=>`<span class="chip ${s===bgSt?'on':''}" onclick="bgSt='${s}';draw()">${s||'Tất cả'} <b>${s?cnt(s):BGS.length}</b></span>`).join('')}</div>
+  <div class="chips">${['',...BG_ST].map(s=>`<span class="chip ${s===bgSt?'on':''}" onclick="bgSt='${s}';draw()">${s||'Tất cả'} <b>${s?cnt(s):BGX.length}</b></span>`).join('')}</div>
   <div class="tbl-wrap"><table><thead><tr><th>Số báo giá</th><th>Ngày</th><th>Khách hàng</th><th>Mặt hàng</th><th style="text-align:right">Số mặt hàng</th><th>Hiệu lực đến</th><th>Người lập</th><th>Trạng thái</th><th></th></tr></thead>
   <tbody id="bgTb">${bgRows()}</tbody></table></div>`;
 }
 function bgRows(){
   const q=noD(bgQ);
-  const l=BGS.map((b,i)=>({b,i})).filter(({b})=>(!bgSt||b.st===bgSt)&&(!q||noD(b.so+' '+b.kh+' '+b.items.map(x=>spOf(x.ma).ten).join(' ')).includes(q)))
+  const l=BGS.map((b,i)=>({b,i})).filter(({b})=>bgXemDuoc(b)&&(!bgSt||b.st===bgSt)&&(!q||noD(b.so+' '+b.kh+' '+b.items.map(x=>spOf(x.ma).ten).join(' ')).includes(q)))
     .sort((x,y)=>y.b.ngay.localeCompare(x.b.ngay)||y.b.so.localeCompare(x.b.so));
   return l.map(({b,i})=>{const hh=addD(b.ngay,+b.hl||0),het=hh<T0&&['Nháp','Chờ duyệt','Đã gửi'].includes(b.st);
     return `<tr style="cursor:pointer" onclick="bgOpen(${i})"><td><a>${escH(b.so)}</a></td><td>${dmy(b.ngay)}</td><td><b style="font-weight:600">${escH(b.kh)}</b></td>
@@ -124,8 +142,8 @@ const bgNextSo=()=>{const y=T0.slice(0,4),n=Math.max(0,...BGS.filter(b=>b.so.inc
 function bgOpen(i){bgV={v:'view',i};draw();scrollTo(0,0)}
 function bgBack(){bgV={v:'list'};draw()}
 function bgNew(){spcQ={bg:'',ts:''};bgD={so:bgNextSo(),ngay:T0,kh:'',nn:'',hl:30,vat:5,items:[],dk:DK0(),kem:false,st:'Nháp',nl:ME,ls:[]};bgV={v:'edit',i:-1};draw();scrollTo(0,0)}
-function bgEdit(i){spcQ={bg:'',ts:''};bgD=JSON.parse(JSON.stringify(BGS[i]));bgV={v:'edit',i};draw();scrollTo(0,0)}
-function bgDup(i){spcQ={bg:'',ts:''};bgD=JSON.parse(JSON.stringify(BGS[i]));Object.assign(bgD,{so:bgNextSo(),ngay:T0,st:'Nháp',ls:[]});bgV={v:'edit',i:-1};draw();toast('Đã nhân bản – sửa rồi lưu');scrollTo(0,0)}
+function bgEdit(i){if(!bgXemDuoc(BGS[i])){toast('Báo giá này không thuộc phạm vi của bạn');return}spcQ={bg:'',ts:''};bgD=JSON.parse(JSON.stringify(BGS[i]));bgV={v:'edit',i};draw();scrollTo(0,0)}
+function bgDup(i){if(!bgXemDuoc(BGS[i])){toast('Báo giá này không thuộc phạm vi của bạn');return}spcQ={bg:'',ts:''};bgD=JSON.parse(JSON.stringify(BGS[i]));Object.assign(bgD,{so:bgNextSo(),ngay:T0,st:'Nháp',ls:[]});bgV={v:'edit',i:-1};draw();toast('Đã nhân bản – sửa rồi lưu');scrollTo(0,0)}
 
 function bgEditor(){
   const b=bgD;
@@ -223,26 +241,29 @@ function bgView(i){
    Làm giống báo giá: chọn nhiều sản phẩm, mỗi dòng lấy sẵn thông tin + cột "Cấu hình, tính năng kỹ thuật cơ bản"
    từ sheet TSKT (sửa được), ghi cho CSYT nào và ghi chú, rồi gửi khách hàng. */
 const tsSpec=ma=>{const s=spOf(ma);return String(s.cauhinh||s.specs.map(r=>r[2]).join('\n')||'').trim()};
+const tsXemDuoc=t=>ewDuocXem('bao-gia',t&&t.kh,[t&&t.nl,t&&t.nvpt]);
 function pgTskt(){
+  if(tsV.v==='view'&&TSK[tsV.i]&&!tsXemDuoc(TSK[tsV.i]))tsV={v:'list'};
   if(tsV.v==='edit')return tsEditor();
   if(tsV.v==='view'&&TSK[tsV.i])return tsView(tsV.i);
-  const th=T0.slice(0,7),cnt=s=>TSK.filter(t=>t.st===s).length;
-  return `<div class="ph"><h1>Thông số kỹ thuật (TSKT)</h1><span class="stamp">${TSK.length} bảng TSKT</span><div class="sp"></div>
+  const TSX=TSK.filter(tsXemDuoc);
+  const th=T0.slice(0,7),cnt=s=>TSX.filter(t=>t.st===s).length;
+  return `<div class="ph"><h1>Thông số kỹ thuật (TSKT)</h1><span class="stamp">${TSX.length} bảng TSKT</span><div class="sp"></div>
     <button class="btn pri" onclick="tsNew('')">${svg('plus',15,2.2)} Tạo TSKT</button></div>
   <div class="kpis">
-    <div class="kpi"><div>Bảng TSKT</div><div class="n">${TSK.length}</div></div>
+    <div class="kpi"><div>Bảng TSKT</div><div class="n">${TSX.length}</div></div>
     <div class="kpi warn"><div>Nháp – chưa gửi</div><div class="n">${cnt('Nháp')+cnt('Đã duyệt')}</div></div>
-    <div class="kpi ok"><div>Khách hàng có TSKT</div><div class="n">${new Set(TSK.map(t=>t.kh).filter(Boolean)).size}</div></div>
-    <div class="kpi bad"><div>Đã gửi tháng này</div><div class="n">${TSK.filter(t=>t.st==='Đã gửi'&&t.ngay.startsWith(th)).length}</div></div>
+    <div class="kpi ok"><div>Khách hàng có TSKT</div><div class="n">${new Set(TSX.map(t=>t.kh).filter(Boolean)).size}</div></div>
+    <div class="kpi bad"><div>Đã gửi tháng này</div><div class="n">${TSX.filter(t=>t.st==='Đã gửi'&&t.ngay.startsWith(th)).length}</div></div>
   </div>
   <div class="toolbar"><label class="inp" style="min-width:min(420px,100%)">${svg('search',15)}<input placeholder="Tìm mã TSKT, khách hàng, cơ sở y tế, sản phẩm…" value="${escH(tsQ)}" oninput="tsQ=this.value;$('#tsTb').innerHTML=tsRows()"></label></div>
-  <div class="chips">${['',...TS_ST].map(s=>`<span class="chip ${s===tsSt?'on':''}" onclick="tsSt='${s}';draw()">${s||'Tất cả'} <b>${s?cnt(s):TSK.length}</b></span>`).join('')}</div>
+  <div class="chips">${['',...TS_ST].map(s=>`<span class="chip ${s===tsSt?'on':''}" onclick="tsSt='${s}';draw()">${s||'Tất cả'} <b>${s?cnt(s):TSX.length}</b></span>`).join('')}</div>
   <div class="tbl-wrap"><table><thead><tr><th>Mã TSKT</th><th>Ngày</th><th>Khách hàng / Cơ sở y tế</th><th>Mặt hàng</th><th style="text-align:right">Số mặt hàng</th><th>Ghi chú</th><th>Người lập</th><th>Trạng thái</th><th></th></tr></thead>
   <tbody id="tsTb">${tsRows()}</tbody></table></div>`;
 }
 function tsRows(){
   const q=noD(tsQ);
-  return TSK.map((t,i)=>({t,i})).filter(({t})=>(!tsSt||t.st===tsSt)&&(!q||noD([t.so,t.kh,t.csyt,t.gc,...t.items.map(x=>{const s=spOf(x.ma);return s.ma+' '+s.model+' '+s.ten})].join(' ')).includes(q)))
+  return TSK.map((t,i)=>({t,i})).filter(({t})=>tsXemDuoc(t)&&(!tsSt||t.st===tsSt)&&(!q||noD([t.so,t.kh,t.csyt,t.gc,...t.items.map(x=>{const s=spOf(x.ma);return s.ma+' '+s.model+' '+s.ten})].join(' ')).includes(q)))
     .sort((a,b)=>b.t.ngay.localeCompare(a.t.ngay)||b.t.so.localeCompare(a.t.so))
     .map(({t,i})=>`<tr style="cursor:pointer" onclick="tsOpen(${i})"><td><a>${escH(t.so)}</a></td><td>${dmy(t.ngay)}</td><td style="white-space:normal;min-width:180px"><b style="font-weight:600">${escH(t.kh)}</b>${t.csyt?`<br><span style="color:var(--muted)">CSYT: ${escH(t.csyt)}</span>`:''}</td>
       <td style="white-space:normal;min-width:200px">${t.items.map(x=>escH(spOf(x.ma).ten)).join(', ')}</td><td class="num"><b>${t.items.length}</b></td>
@@ -254,8 +275,8 @@ const tsNextSo=()=>{const y=T0.slice(0,4),n=Math.max(0,...TSK.filter(t=>t.so.inc
 function tsOpen(i){tsV={v:'view',i};draw();scrollTo(0,0)}
 function tsBack(){tsV={v:'list'};draw()}
 function tsNew(ma){spcQ={bg:'',ts:''};tsD={so:tsNextSo(),ngay:T0,kh:'',csyt:'',gc:'',st:'Nháp',nl:ME,items:ma?[{ma,ts:tsSpec(ma)}]:[]};tsV={v:'edit',i:-1};draw();scrollTo(0,0)}
-function tsEdit(i){spcQ={bg:'',ts:''};tsD=JSON.parse(JSON.stringify(TSK[i]));tsV={v:'edit',i};draw();scrollTo(0,0)}
-function tsDup(i){spcQ={bg:'',ts:''};tsD=JSON.parse(JSON.stringify(TSK[i]));Object.assign(tsD,{so:tsNextSo(),ngay:T0,kh:'',csyt:'',st:'Nháp',drive:null});tsV={v:'edit',i:-1};draw();toast('Đã nhân bản – chọn khách hàng / CSYT mới rồi lưu');scrollTo(0,0)}
+function tsEdit(i){if(!tsXemDuoc(TSK[i])){toast('TSKT này không thuộc phạm vi của bạn');return}spcQ={bg:'',ts:''};tsD=JSON.parse(JSON.stringify(TSK[i]));tsV={v:'edit',i};draw();scrollTo(0,0)}
+function tsDup(i){if(!tsXemDuoc(TSK[i])){toast('TSKT này không thuộc phạm vi của bạn');return}spcQ={bg:'',ts:''};tsD=JSON.parse(JSON.stringify(TSK[i]));Object.assign(tsD,{so:tsNextSo(),ngay:T0,kh:'',csyt:'',st:'Nháp',drive:null});tsV={v:'edit',i:-1};draw();toast('Đã nhân bản – chọn khách hàng / CSYT mới rồi lưu');scrollTo(0,0)}
 function tsEditor(){
   const t=tsD;
   return `<div class="ph"><button class="btn" onclick="tsBack()">‹ Danh sách</button><h1>${tsV.i<0?'Tạo bảng TSKT':'Sửa bảng TSKT'}</h1><span class="stamp">${escH(t.so)}</span>${badge(t.st,TS_C)}<div class="sp"></div>

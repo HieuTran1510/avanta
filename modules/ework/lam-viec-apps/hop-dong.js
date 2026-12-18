@@ -41,11 +41,13 @@ const HAN_NHAN={nt:'Hiệu lực đến',mb:'Hạn thanh toán (dự kiến)',dm
 const GT_NHAN={nt:'',mb:'Giá trị (gồm VAT)',dm:'Cam kết hóa chất / tháng',tm:'Giá trị tài sản tặng'};
 const stCls=st=>/Hủy|thu hồi|chấm dứt/.test(st)?'b-bad':/Chờ|Đang thực/.test(st)?'b-warn':'b-ok';
 
+const hdXemDuoc=h=>ewDuocXem('hop-dong',h&&h.b&&h.b.ten,[h&&h.nv]);
 function pgHopDong(sub){
   hdLoai=Math.min(+sub||0,LOAI_HD.length-1);const L=LOAI_HD[hdLoai];
+  if(hdV.v==='view'&&HDS[hdV.i]&&!hdXemDuoc(HDS[hdV.i]))hdV={v:'list'};
   if(hdV.v==='edit')return hdEditor();
   if(hdV.v==='view'&&HDS[hdV.i])return hdView(hdV.i);
-  const ds=HDS.filter(h=>h.loai===L.k),th=T0.slice(0,7),gt=ds.reduce((s,h)=>s+hdGiaTri(h),0);
+  const ds=HDS.filter(h=>h.loai===L.k&&hdXemDuoc(h)),th=T0.slice(0,7),gt=ds.reduce((s,h)=>s+hdGiaTri(h),0);
   const k3={nt:['Tự gia hạn trong 30 ngày',ds.filter(h=>{const x=hdHan(h);return x>=T0&&x<=addD(T0,30)}).length],
     mb:['Tổng giá trị (gồm VAT)',vnd(gt)],dm:['Máy đang đặt',ds.filter(h=>h.st==='Đang đặt máy').reduce((s,h)=>s+(+h.may.sl||0),0)],
     tm:['Giá trị đã / sẽ tặng',vnd(gt)]}[L.k];
@@ -68,7 +70,7 @@ function pgHopDong(sub){
 }
 function hdRows(){
   const q=noD(hdQ),L=LOAI_HD[hdLoai];
-  return HDS.map((h,i)=>({h,i})).filter(({h})=>h.loai===L.k&&(!q||noD([h.so,h.b.ten,h.b.mst,h.b.dai_dien].join(' ')).includes(q))).sort((a,b)=>b.h.ngay.localeCompare(a.h.ngay))
+  return HDS.map((h,i)=>({h,i})).filter(({h})=>h.loai===L.k&&hdXemDuoc(h)&&(!q||noD([h.so,h.b.ten,h.b.mst,h.b.dai_dien].join(' ')).includes(q))).sort((a,b)=>b.h.ngay.localeCompare(a.h.ngay))
     .map(({h,i})=>`<tr style="cursor:pointer" onclick="hdV={v:'view',i:${i}};draw();scrollTo(0,0)"><td><a>${escH(h.so)}</a></td><td>${dmy(h.ngay)}</td><td><b style="font-weight:600">${escH(h.b.ten)}</b></td>
       <td>${L.k==='nt'?escH(h.b.mst):`<span style="display:inline-block;max-width:260px;white-space:normal">${escH(hdNoiDung(h))}</span>`}</td>
       ${GT_NHAN[L.k]?`<td class="num">${vnd(hdGiaTri(h))}</td>`:`<td>${escH(h.b.dai_dien)}</td>`}
