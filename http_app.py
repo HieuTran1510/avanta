@@ -1270,7 +1270,8 @@ class Handler(BaseHTTPRequestHandler):
                 page = open(PAGE_FILE["nhat_ky.html"], "rb").read()
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path in ("/nhat-ky-sheet", "/nhat-ky-sheet/"):
-                page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "index.html"), "rb").read()
+                page = open(os.path.join(HERE, "modules", "ework", "lam-viec-apps", "nhat-ky.html"), "rb").read()
+                page = page.replace(b'window.EWORK_SSO_PAGE=true', b'window.EWORK_SSO_PAGE=false')
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
             elif u.path == "/nhat-ky-sheet/cong-tac/":
                 page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "cong-tac", "index.html"), "rb").read()
@@ -1278,6 +1279,15 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/nhat-ky-sheet/khach-hang/":
                 page = open(os.path.join(HERE, "modules", "nhat-ky-sheet", "khach-hang", "index.html"), "rb").read()
                 self.send(200, self.hide_sales_sidebar(page), "text/html; charset=utf-8")
+            elif u.path.startswith("/nhat-ky-sheet/lam-viec-apps/"):
+                rel = u.path.rsplit("/", 1)[-1]
+                if rel not in ("kh-ds.js", "mock.js"):
+                    return self.send(404, {"error": "Không tìm thấy tài nguyên"})
+                asset_path = os.path.join(HERE, "modules", "ework", "lam-viec-apps", rel)
+                asset = open(asset_path, "rb").read()
+                if rel == "mock.js":
+                    return self.send(404, {"error": "Mock bị tắt trong eWork"})
+                self.send(200, asset, "text/javascript; charset=utf-8")
             elif u.path.startswith("/static/nhat-ky-sheet/"):
                 asset = os.path.basename(u.path)
                 if asset not in ("manifest.webmanifest", "icon-192.png", "icon-512.png"):

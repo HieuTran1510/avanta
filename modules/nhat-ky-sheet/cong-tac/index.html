@@ -1,18 +1,18 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kế hoạch công tác</title>
+<title>Kß║┐ hoß║ích c├┤ng t├íc</title>
 <link rel="manifest" href="/static/nhat-ky-sheet/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#0b1f4b">
-<meta name="apple-mobile-web-app-title" content="Công tác">
+<meta name="apple-mobile-web-app-title" content="C├┤ng t├íc">
 <style>
 [hidden]{display:none!important}
-/* Cùng phong cách app Nhật ký: dải xanh oxford, panel trắng, nút chính hồng cánh sen, phông hệ thống.
-   Trái: danh sách tờ trình; phải: form / bản xem tờ trình FOM318. Dữ liệu ở Google Sheet (tab CongTac) qua API Apps Script. */
+/* C├╣ng phong c├ích app Nhß║¡t k├╜: dß║úi xanh oxford, panel trß║»ng, n├║t ch├¡nh hß╗ông c├ính sen, ph├┤ng hß╗ç thß╗æng.
+   Tr├íi: danh s├ích tß╗¥ tr├¼nh; phß║úi: form / bß║ún xem tß╗¥ tr├¼nh FOM318. Dß╗» liß╗çu ß╗ƒ Google Sheet (tab CongTac) qua API Apps Script. */
 :root{color-scheme:light;--bg:#eef1f7;--panel:#fff;--ink:#0b1630;--mute:#5a6683;--line:#d9deea;--band:#0b1f4b;--acc:#e0115f;--field:#f7f8fc;--chip:#e8ecf7;--blue:#1a56db;--ok:#0f7b4a;--warn:#b45309;--bad:#c0262d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -90,128 +90,129 @@ td input:hover{border-color:var(--line)}
 <body>
 <header class="band">
   <div class="top">
-    <div><h1>Kế hoạch công tác</h1><p class="sub">Tờ trình công tác FOM318 · lập, trình duyệt 4 cấp, báo cáo và quyết toán</p></div>
-    <div class="who" id="who" hidden><span>Xin chào <b id="uten"></b> <span id="uq"></span></span><a href="/nhat-ky-sheet/">Nhật ký công việc</a><button class="sm" id="out">Đăng xuất</button></div>
+    <div><h1>Kß║┐ hoß║ích c├┤ng t├íc</h1><p class="sub">Tß╗¥ tr├¼nh c├┤ng t├íc FOM318 ┬╖ lß║¡p, tr├¼nh duyß╗çt 4 cß║Ñp, b├ío c├ío v├á quyß║┐t to├ín</p></div>
+    <div class="who" id="who" hidden><span>Xin ch├áo <b id="uten"></b> <span id="uq"></span></span><a href="/nhat-ky-sheet/">Nhß║¡t k├╜ c├┤ng viß╗çc</a><button class="sm" id="out">─É─âng xuß║Ñt</button></div>
   </div>
 </header>
 <form class="card" id="login" hidden>
-  <h2 style="margin-bottom:12px">Đăng nhập</h2>
-  <p id="lerr">Đang xác thực bằng phiên đăng nhập AVANTA…</p>
+  <h2 id="lhead" style="margin-bottom:12px">Không thể tải dữ liệu công tác</h2>
+  <p id="lerr">─Éang x├íc thß╗▒c bß║▒ng phi├¬n ─æ─âng nhß║¡p AVANTAΓÇª</p>
+  <button id="retry" class="pri sm" type="button">Thử lại</button>
 </form>
 <main id="app" hidden>
   <section class="card list">
-    <div class="lh"><h2>Tờ trình</h2><button class="pri sm" id="moi">+ Tạo tờ trình</button></div>
+    <div class="lh"><h2>Tß╗¥ tr├¼nh</h2><button class="pri sm" id="moi">+ Tß║ío tß╗¥ tr├¼nh</button></div>
     <div class="tabs" id="tabs"></div>
-    <input id="tim" type="search" placeholder="Tìm địa điểm, người lập, số tờ trình…">
+    <input id="tim" type="search" placeholder="T├¼m ─æß╗ïa ─æiß╗âm, ng╞░ß╗¥i lß║¡p, sß╗æ tß╗¥ tr├¼nhΓÇª">
     <div id="ds"></div>
   </section>
   <section class="card pane" id="pane"></section>
 </main>
 <script>
-const KY=['Người lập','Trưởng Bộ phận','TCKT','Phê duyệt'];
-const KP=[['ve','Vé máy bay/đi lại'],['ks','Khách sạn'],['an','Ăn'],['tk','Tiếp khách'],['khac','Chi phí khác']];
+const KY=['Ng╞░ß╗¥i lß║¡p','Tr╞░ß╗ƒng Bß╗Ö phß║¡n','TCKT','Ph├¬ duyß╗çt'];
+const KP=[['ve','V├⌐ m├íy bay/─æi lß║íi'],['ks','Kh├ích sß║ín'],['an','─én'],['tk','Tiß║┐p kh├ích'],['khac','Chi ph├¡ kh├íc']];
 const $=s=>document.querySelector(s);
 const EMBED=new URLSearchParams(location.search).has('embed');
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dmy=s=>s?s.split('-').reverse().join('/'):'…/…/……';
+const dmy=s=>s?s.split('-').reverse().join('/'):'ΓÇª/ΓÇª/ΓÇªΓÇª';
 const tien=n=>(+n||0).toLocaleString('vi-VN');
 const soTien=v=>+String(v||'').replace(/[^\d]/g,'')||0;
 const tong=o=>KP.reduce((a,[k])=>a+(+o?.[k]||0),0);
 const ngayCong=(a,b)=>a&&b?Math.round((new Date(b)-new Date(a))/864e5)+1:0;
 let token=true,D=null,tab='tat',chon=null,sua=null,tim='';
 
-async function api(fn,...args){const r=await fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||j.loi||'Yêu cầu thất bại');return j.data}
+async function api(fn,...args){const r=await fetch('/api/nhat-ky-sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||j.loi||'Y├¬u cß║ºu thß║Ñt bß║íi');return j.data}
 function hienLogin(m){$('#login').hidden=false;$('#app').hidden=true;$('#who').hidden=true;$('#lerr').textContent=m||''}
-const loi=e=>{if(/phiên|đăng nhập/i.test(e.message))hienLogin(e.message);else toast('Lỗi: '+e.message)};
+const loi=e=>{hienLogin(e.message);$('#lhead').textContent=/phi.|đăng nhập/i.test(e.message)?'Phiên đăng nhập AVANTA không hợp lệ':'Không thể tải dữ liệu công tác';$('#retry').hidden=false};
 async function tai(giuChon){
- $('#login').hidden=true;$('#app').hidden=false;if(!D)$('#pane').innerHTML='<p class="loading">Đang tải…</p>';
- try{D=await api('ctTai')}catch(e){return loi(e)}
- $('#who').hidden=false;$('#uten').textContent=D.user.ten;$('#uq').textContent=D.user.quyen.length?'· duyệt: '+D.user.quyen.join(', '):'';
+ $('#login').hidden=true;$('#app').hidden=false;if(!D)$('#pane').innerHTML='<p class="loading">─Éang tß║úiΓÇª</p>';
+  try{D=await api('ctTai');if(!D||!D.user||!Array.isArray(D.rows))throw new Error('Phản hồi ctTai không đúng cấu trúc.')}catch(e){return loi(e)}
+ $('#who').hidden=false;$('#uten').textContent=D.user.ten;$('#uq').textContent=D.user.quyen.length?'┬╖ duyß╗çt: '+D.user.quyen.join(', '):'';
  if(!giuChon||!D.rows.some(r=>r.id===chon))chon=null;
  if(!chon&&tab==='tat'&&D.rows.some(canXuLy))tab='viec';
  ve()}
 async function goi(nut,fn,...args){const bs=document.querySelectorAll('.bar button');bs.forEach(b=>b.disabled=true);
  try{return await api(fn,...args)}catch(e){loi(e);return null}finally{bs.forEach(b=>b.disabled=false)}}
 
-function nhan(r){return r.trangThai==='Chờ duyệt'?['Chờ '+KY[r.buoc],'s-cho']:{'Nháp':['Nháp','s-nhap'],'Bị trả lại':['Bị trả lại','s-tra'],'Đã duyệt':['Đã duyệt','s-duyet'],'Đã quyết toán':['Đã quyết toán','s-qt']}[r.trangThai]||[r.trangThai,'']}
-const canXuLy=r=>r.duocDuyet||(r.laChu&&['Nháp','Bị trả lại'].includes(r.trangThai))||(r.laChu&&r.trangThai==='Đã duyệt'&&r.den<D.homNay);
-const TABS=[['tat','Tất cả',()=>1],['viec','Cần tôi xử lý',canXuLy],['cho','Đang chờ duyệt',r=>r.trangThai==='Chờ duyệt'],['duyet','Đã duyệt',r=>['Đã duyệt','Đã quyết toán'].includes(r.trangThai)]];
+function nhan(r){return r.trangThai==='Chß╗¥ duyß╗çt'?['Chß╗¥ '+KY[r.buoc],'s-cho']:{'Nh├íp':['Nh├íp','s-nhap'],'Bß╗ï trß║ú lß║íi':['Bß╗ï trß║ú lß║íi','s-tra'],'─É├ú duyß╗çt':['─É├ú duyß╗çt','s-duyet'],'─É├ú quyß║┐t to├ín':['─É├ú quyß║┐t to├ín','s-qt']}[r.trangThai]||[r.trangThai,'']}
+const canXuLy=r=>r.duocDuyet||(r.laChu&&['Nh├íp','Bß╗ï trß║ú lß║íi'].includes(r.trangThai))||(r.laChu&&r.trangThai==='─É├ú duyß╗çt'&&r.den<D.homNay);
+const TABS=[['tat','Tß║Ñt cß║ú',()=>1],['viec','Cß║ºn t├┤i xß╗¡ l├╜',canXuLy],['cho','─Éang chß╗¥ duyß╗çt',r=>r.trangThai==='Chß╗¥ duyß╗çt'],['duyet','─É├ú duyß╗çt',r=>['─É├ú duyß╗çt','─É├ú quyß║┐t to├ín'].includes(r.trangThai)]];
 
 function veDs(){
  $('#tabs').innerHTML=TABS.map(([k,t,f])=>`<button class="${k===tab?'on':''}" data-t="${k}">${t} (${D.rows.filter(f).length})</button>`).join('');
  const f=TABS.find(x=>x[0]===tab)[2],q=tim.toLowerCase();
  const ds=D.rows.filter(f).filter(r=>!q||[r.id,r.diaDiem,r.nguoiLap,r.phuTrach,r.mucDich].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.id.localeCompare(a.id));
  $('#ds').innerHTML=ds.length?ds.map(r=>{const[n,c]=nhan(r);return `<button class="item ${r.id===chon?'on':''}" data-id="${r.id}">
-  <span class="chip ${c}">${n}</span> <span class="m">${r.id}</span><b>${esc(r.diaDiem||'(chưa nhập địa điểm)')}</b>
-  <span class="m">${dmy(r.tu)} → ${dmy(r.den)} · ${esc(r.phuTrach||r.nguoiLap)} · ${tien(tong(r.kinhPhi))} đ</span></button>`}).join(''):'<p class="empty">Không có tờ trình nào.</p>';
+  <span class="chip ${c}">${n}</span> <span class="m">${r.id}</span><b>${esc(r.diaDiem||'(ch╞░a nhß║¡p ─æß╗ïa ─æiß╗âm)')}</b>
+  <span class="m">${dmy(r.tu)} ΓåÆ ${dmy(r.den)} ┬╖ ${esc(r.phuTrach||r.nguoiLap)} ┬╖ ${tien(tong(r.kinhPhi))} ─æ</span></button>`}).join(''):'<p class="empty">Kh├┤ng c├│ tß╗¥ tr├¼nh n├áo.</p>';
 }
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;veDs()}};
 $('#tim').oninput=e=>{tim=e.target.value;veDs()};
 $('#ds').onclick=e=>{const b=e.target.closest('[data-id]');if(b){chon=b.dataset.id;sua=null;ve();if(innerWidth<900)$('#pane').scrollIntoView({behavior:'smooth'})}};
 
-function buocHtml(r){return '<div class="steps">'+KY.map((k,i)=>{const s=r.ky[i];let cls='',t='Chưa đến lượt';
- if(s){cls='done';t='Đã ký '+dmy(s.ngay)}else if(r.trangThai==='Bị trả lại'&&r.tuChoi?.buoc===i){cls='no';t='Trả lại'}else if(r.trangThai==='Chờ duyệt'&&r.buoc===i){cls='now';t='Đang chờ'}
+function buocHtml(r){return '<div class="steps">'+KY.map((k,i)=>{const s=r.ky[i];let cls='',t='Ch╞░a ─æß║┐n l╞░ß╗út';
+ if(s){cls='done';t='─É├ú k├╜ '+dmy(s.ngay)}else if(r.trangThai==='Bß╗ï trß║ú lß║íi'&&r.tuChoi?.buoc===i){cls='no';t='Trß║ú lß║íi'}else if(r.trangThai==='Chß╗¥ duyß╗çt'&&r.buoc===i){cls='now';t='─Éang chß╗¥'}
  return `<div class="step ${cls}"><b>${i+1}. ${k}</b>${t}</div>`}).join('')+'</div>'}
 
 function xem(r){
  const[n,c]=nhan(r),kp=r.kinhPhi||{},bc=r.baoCao;
  let act='';
- if(r.duocDuyet)act=`<button class="bad" data-a="tra">Trả lại</button><button class="ok" data-a="duyet">Ký duyệt (${KY[r.buoc]})</button>`;
- else if(r.laChu&&['Nháp','Bị trả lại'].includes(r.trangThai))act=`<button class="bad" data-a="xoa">Xoá</button><button data-a="sua">Sửa</button><button class="pri" data-a="gui">Gửi duyệt</button>`;
- else if(r.laChu&&r.trangThai==='Đã duyệt')act=`<button class="pri" data-a="bc">Báo cáo kết quả & quyết toán</button>`;
- else if(r.laChu&&r.trangThai==='Đã quyết toán')act=`<button data-a="bc">Sửa báo cáo quyết toán</button>`;
- if(!act&&D.user.ql&&r.trangThai!=='Chờ duyệt'&&!r.laChu)act=`<button class="bad" data-a="xoa">Xoá</button>`;
+ if(r.duocDuyet)act=`<button class="bad" data-a="tra">Trß║ú lß║íi</button><button class="ok" data-a="duyet">K├╜ duyß╗çt (${KY[r.buoc]})</button>`;
+ else if(r.laChu&&['Nh├íp','Bß╗ï trß║ú lß║íi'].includes(r.trangThai))act=`<button class="bad" data-a="xoa">Xo├í</button><button data-a="sua">Sß╗¡a</button><button class="pri" data-a="gui">Gß╗¡i duyß╗çt</button>`;
+ else if(r.laChu&&r.trangThai==='─É├ú duyß╗çt')act=`<button class="pri" data-a="bc">B├ío c├ío kß║┐t quß║ú & quyß║┐t to├ín</button>`;
+ else if(r.laChu&&r.trangThai==='─É├ú quyß║┐t to├ín')act=`<button data-a="bc">Sß╗¡a b├ío c├ío quyß║┐t to├ín</button>`;
+ if(!act&&D.user.ql&&r.trangThai!=='Chß╗¥ duyß╗çt'&&!r.laChu)act=`<button class="bad" data-a="xoa">Xo├í</button>`;
  $('#pane').innerHTML=`${buocHtml(r)}
- ${r.trangThai==='Bị trả lại'&&r.tuChoi?`<div class="note bad"><b>${KY[r.tuChoi.buoc]} trả lại:</b> ${esc(r.tuChoi.lyDo)}</div>`:''}
- ${r.duocDuyet?`<div class="note">Tờ trình đang chờ <b>${KY[r.buoc]}</b> ký duyệt — đó là anh/chị.</div>`:''}
+ ${r.trangThai==='Bß╗ï trß║ú lß║íi'&&r.tuChoi?`<div class="note bad"><b>${KY[r.tuChoi.buoc]} trß║ú lß║íi:</b> ${esc(r.tuChoi.lyDo)}</div>`:''}
+ ${r.duocDuyet?`<div class="note">Tß╗¥ tr├¼nh ─æang chß╗¥ <b>${KY[r.buoc]}</b> k├╜ duyß╗çt ΓÇö ─æ├│ l├á anh/chß╗ï.</div>`:''}
  <div class="doc">
-  <div class="head"><div><h2>TỜ TRÌNH CÔNG TÁC</h2><span class="chip ${c}">${n}</span></div><div class="ma">Số: ${r.id}<br>FOM318 · A01</div></div>
-  <h3>1. Thông tin công tác</h3>
-  <p><span class="lbl">Thời gian:</span> Từ ngày <b>${dmy(r.tu)}</b> đến <b>${dmy(r.den)}</b>${r.tu&&r.den?` (${ngayCong(r.tu,r.den)} ngày)`:''}</p>
-  <p><span class="lbl">Địa điểm:</span> ${esc(r.diaDiem)||'…'}</p>
-  <p><span class="lbl">Bộ phận thực hiện:</span> ${esc(r.boPhan)} &nbsp; · &nbsp;<span class="lbl">Người phụ trách:</span> <b>${esc(r.phuTrach)}</b></p>
-  <h3>2. Thành phần tham gia</h3>
-  <table><tr><th style="width:44px">TT</th><th>Họ tên</th><th>Bộ phận</th></tr>${r.thanhPhan.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.ten)}</td><td>${esc(p.bp)}</td></tr>`).join('')}</table>
-  <h3>3. Mục đích công tác</h3><p class="txt">${esc(r.mucDich)||'…'}</p>
-  <h3>4. Nội dung công tác</h3><p class="txt">${esc(r.noiDung)||'…'}</p>
-  <h3>5. Kinh phí ${bc?'dự kiến và thực tế':'dự kiến'}</h3>
-  <table><tr><th>Khoản mục</th><th class="num">Dự kiến</th>${bc?'<th class="num">Thực tế</th><th class="num">Chênh lệch</th>':''}</tr>
+  <div class="head"><div><h2>Tß╗£ TR├îNH C├öNG T├üC</h2><span class="chip ${c}">${n}</span></div><div class="ma">Sß╗æ: ${r.id}<br>FOM318 ┬╖ A01</div></div>
+  <h3>1. Th├┤ng tin c├┤ng t├íc</h3>
+  <p><span class="lbl">Thß╗¥i gian:</span> Tß╗½ ng├áy <b>${dmy(r.tu)}</b> ─æß║┐n <b>${dmy(r.den)}</b>${r.tu&&r.den?` (${ngayCong(r.tu,r.den)} ng├áy)`:''}</p>
+  <p><span class="lbl">─Éß╗ïa ─æiß╗âm:</span> ${esc(r.diaDiem)||'ΓÇª'}</p>
+  <p><span class="lbl">Bß╗Ö phß║¡n thß╗▒c hiß╗çn:</span> ${esc(r.boPhan)} &nbsp; ┬╖ &nbsp;<span class="lbl">Ng╞░ß╗¥i phß╗Ñ tr├ích:</span> <b>${esc(r.phuTrach)}</b></p>
+  <h3>2. Th├ánh phß║ºn tham gia</h3>
+  <table><tr><th style="width:44px">TT</th><th>Hß╗ì t├¬n</th><th>Bß╗Ö phß║¡n</th></tr>${r.thanhPhan.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.ten)}</td><td>${esc(p.bp)}</td></tr>`).join('')}</table>
+  <h3>3. Mß╗Ñc ─æ├¡ch c├┤ng t├íc</h3><p class="txt">${esc(r.mucDich)||'ΓÇª'}</p>
+  <h3>4. Nß╗Öi dung c├┤ng t├íc</h3><p class="txt">${esc(r.noiDung)||'ΓÇª'}</p>
+  <h3>5. Kinh ph├¡ ${bc?'dß╗▒ kiß║┐n v├á thß╗▒c tß║┐':'dß╗▒ kiß║┐n'}</h3>
+  <table><tr><th>Khoß║ún mß╗Ñc</th><th class="num">Dß╗▒ kiß║┐n</th>${bc?'<th class="num">Thß╗▒c tß║┐</th><th class="num">Ch├¬nh lß╗çch</th>':''}</tr>
   ${KP.map(([k,t])=>{const d=+kp[k]||0,a=+bc?.thucTe?.[k]||0,l=a-d;return `<tr><td>${t}</td><td class="num">${tien(d)}</td>${bc?`<td class="num">${tien(a)}</td><td class="num ${l>0?'diff-pos':l<0?'diff-neg':''}">${l>0?'+':''}${tien(l)}</td>`:''}</tr>`}).join('')}
-  <tr class="tot"><td>Tổng cộng</td><td class="num">${tien(tong(kp))}</td>${bc?`<td class="num">${tien(tong(bc.thucTe))}</td><td class="num">${(l=>(l>0?'+':'')+tien(l))(tong(bc.thucTe)-tong(kp))}</td>`:''}</tr></table>
-  <h3>6. Trách nhiệm thực hiện</h3>
-  <p>Sau chuyến công tác, người phụ trách <b>${esc(r.phuTrach)}</b> sẽ báo cáo kết quả và quyết toán chi phí theo quy định của công ty.</p>
-  <p>Kính đề nghị Ban Giám đốc xem xét và phê duyệt.</p>
-  <div class="sign">${KY.map((k,i)=>{const s=r.ky[i];return `<div>Ngày ${s?dmy(s.ngay):'…/…/……'}<b>${k}</b>(Ký, họ tên)${s?`<div class="ky">✓ ${esc(s.ten)}</div>`:(r.trangThai==='Bị trả lại'&&r.tuChoi?.buoc===i?'<div class="ky no">✗ Trả lại</div>':'')}</div>`}).join('')}</div>
-  ${bc?`<h3>Báo cáo kết quả (${dmy(bc.ngay)})</h3><p class="txt">${esc(bc.ketQua)}</p>`:''}
+  <tr class="tot"><td>Tß╗òng cß╗Öng</td><td class="num">${tien(tong(kp))}</td>${bc?`<td class="num">${tien(tong(bc.thucTe))}</td><td class="num">${(l=>(l>0?'+':'')+tien(l))(tong(bc.thucTe)-tong(kp))}</td>`:''}</tr></table>
+  <h3>6. Tr├ích nhiß╗çm thß╗▒c hiß╗çn</h3>
+  <p>Sau chuyß║┐n c├┤ng t├íc, ng╞░ß╗¥i phß╗Ñ tr├ích <b>${esc(r.phuTrach)}</b> sß║╜ b├ío c├ío kß║┐t quß║ú v├á quyß║┐t to├ín chi ph├¡ theo quy ─æß╗ïnh cß╗ºa c├┤ng ty.</p>
+  <p>K├¡nh ─æß╗ü nghß╗ï Ban Gi├ím ─æß╗æc xem x├⌐t v├á ph├¬ duyß╗çt.</p>
+  <div class="sign">${KY.map((k,i)=>{const s=r.ky[i];return `<div>Ng├áy ${s?dmy(s.ngay):'ΓÇª/ΓÇª/ΓÇªΓÇª'}<b>${k}</b>(K├╜, hß╗ì t├¬n)${s?`<div class="ky">Γ£ô ${esc(s.ten)}</div>`:(r.trangThai==='Bß╗ï trß║ú lß║íi'&&r.tuChoi?.buoc===i?'<div class="ky no">Γ£ù Trß║ú lß║íi</div>':'')}</div>`}).join('')}</div>
+  ${bc?`<h3>B├ío c├ío kß║┐t quß║ú (${dmy(bc.ngay)})</h3><p class="txt">${esc(bc.ketQua)}</p>`:''}
  </div>
  <div class="bar"><button data-a="in">In / PDF</button>${act}</div>`;
 }
 
 function form(r){
  const kp=r.kinhPhi||{},moi=!r.id;
- $('#pane').innerHTML=`<h2>${moi?'Tờ trình công tác mới':'Sửa tờ trình '+r.id}</h2>
+ $('#pane').innerHTML=`<h2>${moi?'Tß╗¥ tr├¼nh c├┤ng t├íc mß╗¢i':'Sß╗¡a tß╗¥ tr├¼nh '+r.id}</h2>
  <datalist id="dsnv">${D.nv.map(n=>`<option value="${esc(n.ten)}">`).join('')}</datalist>
- <h3>1. Thông tin công tác</h3>
+ <h3>1. Th├┤ng tin c├┤ng t├íc</h3>
  <div class="grid">
-  <div class="c3"><label class="req">Từ ngày</label><input type="date" id="f_tu" value="${r.tu||''}"></div>
-  <div class="c3"><label class="req">Đến ngày</label><input type="date" id="f_den" value="${r.den||''}"></div>
-  <div class="c6"><label class="req">Địa điểm</label><input id="f_diaDiem" value="${esc(r.diaDiem)}" placeholder="Đơn vị, tỉnh/thành phố"></div>
-  <div class="c6"><label class="req">Bộ phận thực hiện</label><input id="f_boPhan" value="${esc(r.boPhan)}"></div>
-  <div class="c6"><label class="req">Người phụ trách</label><input id="f_phuTrach" list="dsnv" value="${esc(r.phuTrach)}"></div>
+  <div class="c3"><label class="req">Tß╗½ ng├áy</label><input type="date" id="f_tu" value="${r.tu||''}"></div>
+  <div class="c3"><label class="req">─Éß║┐n ng├áy</label><input type="date" id="f_den" value="${r.den||''}"></div>
+  <div class="c6"><label class="req">─Éß╗ïa ─æiß╗âm</label><input id="f_diaDiem" value="${esc(r.diaDiem)}" placeholder="─É╞ín vß╗ï, tß╗ënh/th├ánh phß╗æ"></div>
+  <div class="c6"><label class="req">Bß╗Ö phß║¡n thß╗▒c hiß╗çn</label><input id="f_boPhan" value="${esc(r.boPhan)}"></div>
+  <div class="c6"><label class="req">Ng╞░ß╗¥i phß╗Ñ tr├ích</label><input id="f_phuTrach" list="dsnv" value="${esc(r.phuTrach)}"></div>
  </div>
- <h3>2. Thành phần tham gia</h3>
- <table id="tp"><tr><th style="width:44px">TT</th><th>Họ tên</th><th>Bộ phận</th><th style="width:40px"></th></tr></table>
- <button class="sm" id="themNg" style="margin-top:6px">+ Thêm người</button>
- <h3>3. Mục đích công tác</h3><textarea id="f_mucDich">${esc(r.mucDich)}</textarea>
- <h3>4. Nội dung công tác</h3><textarea id="f_noiDung" style="min-height:110px" placeholder="Lịch trình từng ngày, đơn vị làm việc, việc cần đạt">${esc(r.noiDung)}</textarea>
- <h3>5. Kinh phí dự kiến (đồng)</h3>
- <table><tr><th>Khoản mục</th><th class="num" style="width:200px">Dự kiến</th></tr>
+ <h3>2. Th├ánh phß║ºn tham gia</h3>
+ <table id="tp"><tr><th style="width:44px">TT</th><th>Hß╗ì t├¬n</th><th>Bß╗Ö phß║¡n</th><th style="width:40px"></th></tr></table>
+ <button class="sm" id="themNg" style="margin-top:6px">+ Th├¬m ng╞░ß╗¥i</button>
+ <h3>3. Mß╗Ñc ─æ├¡ch c├┤ng t├íc</h3><textarea id="f_mucDich">${esc(r.mucDich)}</textarea>
+ <h3>4. Nß╗Öi dung c├┤ng t├íc</h3><textarea id="f_noiDung" style="min-height:110px" placeholder="Lß╗ïch tr├¼nh tß╗½ng ng├áy, ─æ╞ín vß╗ï l├ám viß╗çc, viß╗çc cß║ºn ─æß║ít">${esc(r.noiDung)}</textarea>
+ <h3>5. Kinh ph├¡ dß╗▒ kiß║┐n (─æß╗ông)</h3>
+ <table><tr><th>Khoß║ún mß╗Ñc</th><th class="num" style="width:200px">Dß╗▒ kiß║┐n</th></tr>
  ${KP.map(([k,t])=>`<tr><td>${t}</td><td><input class="num kp" data-k="${k}" inputmode="numeric" value="${kp[k]?tien(kp[k]):''}"></td></tr>`).join('')}
- <tr class="tot"><td>Tổng cộng</td><td class="num" id="tongKp">0</td></tr></table>
- <div class="bar"><button data-a="huy">Huỷ</button><button data-a="luu">Lưu nháp</button><button class="pri" data-a="luuGui">Lưu và gửi duyệt</button></div>`;
+ <tr class="tot"><td>Tß╗òng cß╗Öng</td><td class="num" id="tongKp">0</td></tr></table>
+ <div class="bar"><button data-a="huy">Huß╗╖</button><button data-a="luu">L╞░u nh├íp</button><button class="pri" data-a="luuGui">L╞░u v├á gß╗¡i duyß╗çt</button></div>`;
  const tp=(r.thanhPhan?.length?r.thanhPhan:[{ten:'',bp:''}]).map(p=>({...p}));
- const veTp=()=>{$('#tp').querySelectorAll('tr.r').forEach(x=>x.remove());tp.forEach((p,i)=>$('#tp').insertAdjacentHTML('beforeend',`<tr class="r"><td>${i+1}</td><td><input list="dsnv" data-i="${i}" data-f="ten" value="${esc(p.ten)}"></td><td><input data-i="${i}" data-f="bp" value="${esc(p.bp)}"></td><td><button class="sm bad" data-x="${i}" title="Bỏ dòng">×</button></td></tr>`))};
+ const veTp=()=>{$('#tp').querySelectorAll('tr.r').forEach(x=>x.remove());tp.forEach((p,i)=>$('#tp').insertAdjacentHTML('beforeend',`<tr class="r"><td>${i+1}</td><td><input list="dsnv" data-i="${i}" data-f="ten" value="${esc(p.ten)}"></td><td><input data-i="${i}" data-f="bp" value="${esc(p.bp)}"></td><td><button class="sm bad" data-x="${i}" title="Bß╗Å d├▓ng">├ù</button></td></tr>`))};
  veTp();
  $('#tp').oninput=e=>{const t=e.target;if(!t.dataset.f)return;tp[t.dataset.i][t.dataset.f]=t.value;
   if(t.dataset.f==='ten'){const n=D.nv.find(x=>x.ten===t.value);if(n&&n.bp&&!tp[t.dataset.i].bp){tp[t.dataset.i].bp=n.bp;t.closest('tr').querySelector('[data-f=bp]').value=n.bp}}};
@@ -226,28 +227,28 @@ function docForm(){const{r,tp}=sua,v=id=>$('#f_'+id).value.trim();
  return {id:r.id||'',tu:v('tu'),den:v('den'),diaDiem:v('diaDiem'),boPhan:v('boPhan'),phuTrach:v('phuTrach'),mucDich:v('mucDich'),noiDung:v('noiDung'),
   thanhPhan:tp.filter(p=>p.ten.trim()),kinhPhi:Object.fromEntries([...document.querySelectorAll('.kp')].map(i=>[i.dataset.k,soTien(i.value)]))}}
 function kiemTra(o){document.querySelectorAll('.miss').forEach(x=>x.classList.remove('miss'));const thieu=[];
- [['tu','Từ ngày'],['den','Đến ngày'],['diaDiem','Địa điểm'],['boPhan','Bộ phận'],['phuTrach','Người phụ trách'],['mucDich','Mục đích'],['noiDung','Nội dung']].forEach(([k,t])=>{if(!o[k]){thieu.push(t);$('#f_'+k).classList.add('miss')}});
- if(!o.thanhPhan.length)thieu.push('Thành phần tham gia');
- if(o.tu&&o.den&&o.den<o.tu){thieu.push('Đến ngày phải sau Từ ngày');$('#f_den').classList.add('miss')}
- if(!tong(o.kinhPhi))thieu.push('Kinh phí dự kiến');
- if(thieu.length){toast('Chưa đủ: '+thieu.join(', '));return false}return true}
+ [['tu','Tß╗½ ng├áy'],['den','─Éß║┐n ng├áy'],['diaDiem','─Éß╗ïa ─æiß╗âm'],['boPhan','Bß╗Ö phß║¡n'],['phuTrach','Ng╞░ß╗¥i phß╗Ñ tr├ích'],['mucDich','Mß╗Ñc ─æ├¡ch'],['noiDung','Nß╗Öi dung']].forEach(([k,t])=>{if(!o[k]){thieu.push(t);$('#f_'+k).classList.add('miss')}});
+ if(!o.thanhPhan.length)thieu.push('Th├ánh phß║ºn tham gia');
+ if(o.tu&&o.den&&o.den<o.tu){thieu.push('─Éß║┐n ng├áy phß║úi sau Tß╗½ ng├áy');$('#f_den').classList.add('miss')}
+ if(!tong(o.kinhPhi))thieu.push('Kinh ph├¡ dß╗▒ kiß║┐n');
+ if(thieu.length){toast('Ch╞░a ─æß╗º: '+thieu.join(', '));return false}return true}
 
 function baoCaoForm(r){
  const t=r.baoCao?.thucTe||r.kinhPhi;
- $('#pane').innerHTML=`<h2>Báo cáo kết quả & quyết toán · ${r.id}</h2><p style="color:var(--mute);margin:2px 0">${esc(r.diaDiem)} · ${dmy(r.tu)} → ${dmy(r.den)}</p>
- <h3>Kết quả công tác</h3><textarea id="b_kq" style="min-height:110px" placeholder="Đã làm được gì, khách hàng phản hồi ra sao, việc cần theo dõi tiếp">${esc(r.baoCao?.ketQua)}</textarea>
- <h3>Chi phí thực tế (đồng)</h3>
- <table><tr><th>Khoản mục</th><th class="num">Dự kiến</th><th class="num" style="width:170px">Thực tế</th><th class="num">Chênh lệch</th></tr>
+ $('#pane').innerHTML=`<h2>B├ío c├ío kß║┐t quß║ú & quyß║┐t to├ín ┬╖ ${r.id}</h2><p style="color:var(--mute);margin:2px 0">${esc(r.diaDiem)} ┬╖ ${dmy(r.tu)} ΓåÆ ${dmy(r.den)}</p>
+ <h3>Kß║┐t quß║ú c├┤ng t├íc</h3><textarea id="b_kq" style="min-height:110px" placeholder="─É├ú l├ám ─æ╞░ß╗úc g├¼, kh├ích h├áng phß║ún hß╗ôi ra sao, viß╗çc cß║ºn theo d├╡i tiß║┐p">${esc(r.baoCao?.ketQua)}</textarea>
+ <h3>Chi ph├¡ thß╗▒c tß║┐ (─æß╗ông)</h3>
+ <table><tr><th>Khoß║ún mß╗Ñc</th><th class="num">Dß╗▒ kiß║┐n</th><th class="num" style="width:170px">Thß╗▒c tß║┐</th><th class="num">Ch├¬nh lß╗çch</th></tr>
  ${KP.map(([k,tt])=>`<tr><td>${tt}</td><td class="num">${tien(r.kinhPhi[k])}</td><td><input class="num tt" data-k="${k}" inputmode="numeric" value="${tien(t[k]||0)}"></td><td class="num" id="cl_${k}"></td></tr>`).join('')}
- <tr class="tot"><td>Tổng cộng</td><td class="num">${tien(tong(r.kinhPhi))}</td><td class="num" id="tt_tong"></td><td class="num" id="cl_tong"></td></tr></table>
- <div class="bar"><button data-a="huy">Huỷ</button><button class="pri" data-a="nopBc">Nộp báo cáo quyết toán</button></div>`;
+ <tr class="tot"><td>Tß╗òng cß╗Öng</td><td class="num">${tien(tong(r.kinhPhi))}</td><td class="num" id="tt_tong"></td><td class="num" id="cl_tong"></td></tr></table>
+ <div class="bar"><button data-a="huy">Huß╗╖</button><button class="pri" data-a="nopBc">Nß╗Öp b├ío c├ío quyß║┐t to├ín</button></div>`;
  const tinh=()=>{let s=0;document.querySelectorAll('.tt').forEach(i=>{const a=soTien(i.value),l=a-(+r.kinhPhi[i.dataset.k]||0);s+=a;const c=$('#cl_'+i.dataset.k);c.textContent=(l>0?'+':'')+tien(l);c.className='num '+(l>0?'diff-pos':l<0?'diff-neg':'')});
   $('#tt_tong').textContent=tien(s);const l=s-tong(r.kinhPhi);$('#cl_tong').textContent=(l>0?'+':'')+tien(l)};
  document.querySelectorAll('.tt').forEach(i=>i.oninput=()=>{const v=soTien(i.value);i.value=tien(v);tinh()});tinh();
 }
 
 function capNhat(o,msg){const i=D.rows.findIndex(x=>x.id===o.id);
- // quyền thao tác tính lại ở máy chủ khi tải; tạm thời suy ra để hiện đúng ngay
+ // quyß╗ün thao t├íc t├¡nh lß║íi ß╗ƒ m├íy chß╗º khi tß║úi; tß║ím thß╗¥i suy ra ─æß╗â hiß╗çn ─æ├║ng ngay
  o.laChu=o.maNv.toLowerCase()===String(D.user.ma).toLowerCase();o.duocDuyet=false;
  if(i<0)D.rows.push(o);else D.rows[i]=o;chon=o.id;sua=null;toast(msg);ve();tai(true)}
 
@@ -256,19 +257,20 @@ $('#pane').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const r=D.r
  if(a==='huy'){sua=null;return ve()}
  if(a==='sua')return form(r);
  if(a==='bc')return baoCaoForm(r);
- if(a==='xoa'){if(!confirm('Xoá tờ trình '+r.id+'? Không khôi phục được.'))return;if(await goi(e.target,'ctXoa',r.id)){D.rows=D.rows.filter(x=>x!==r);chon=null;toast('Đã xoá '+r.id);ve()}return}
- if(a==='luu'||a==='luuGui'){const o=docForm();if(a==='luuGui'&&!kiemTra(o))return;const kq=await goi(e.target,'ctLuu',o,a==='luuGui');if(kq)capNhat(kq,a==='luu'?'Đã lưu nháp '+kq.id:'Đã gửi '+kq.id+' cho Trưởng bộ phận duyệt');return}
- if(a==='gui'){const kq=await goi(e.target,'ctLuu',r,true);if(kq)capNhat(kq,'Đã gửi '+kq.id+' cho Trưởng bộ phận duyệt');return}
- if(a==='duyet'){const kq=await goi(e.target,'ctDuyet',r.id);if(kq)capNhat(kq,kq.trangThai==='Đã duyệt'?'Đã phê duyệt — tờ trình có hiệu lực':'Đã ký, chuyển '+KY[kq.buoc]);return}
- if(a==='tra'){const ly=prompt('Lý do trả lại:');if(!ly||!ly.trim())return;const kq=await goi(e.target,'ctTraLai',r.id,ly);if(kq)capNhat(kq,'Đã trả lại người lập');return}
- if(a==='nopBc'){const kq0=$('#b_kq').value.trim();if(!kq0){$('#b_kq').classList.add('miss');return toast('Chưa nhập kết quả công tác')}
-  const kq=await goi(e.target,'ctBaoCao',r.id,kq0,Object.fromEntries([...document.querySelectorAll('.tt')].map(i=>[i.dataset.k,soTien(i.value)])));if(kq)capNhat(kq,'Đã nộp báo cáo quyết toán');return}
+ if(a==='xoa'){if(!confirm('Xo├í tß╗¥ tr├¼nh '+r.id+'? Kh├┤ng kh├┤i phß╗Ñc ─æ╞░ß╗úc.'))return;if(await goi(e.target,'ctXoa',r.id)){D.rows=D.rows.filter(x=>x!==r);chon=null;toast('─É├ú xo├í '+r.id);ve()}return}
+ if(a==='luu'||a==='luuGui'){const o=docForm();if(a==='luuGui'&&!kiemTra(o))return;const kq=await goi(e.target,'ctLuu',o,a==='luuGui');if(kq)capNhat(kq,a==='luu'?'─É├ú l╞░u nh├íp '+kq.id:'─É├ú gß╗¡i '+kq.id+' cho Tr╞░ß╗ƒng bß╗Ö phß║¡n duyß╗çt');return}
+ if(a==='gui'){const kq=await goi(e.target,'ctLuu',r,true);if(kq)capNhat(kq,'─É├ú gß╗¡i '+kq.id+' cho Tr╞░ß╗ƒng bß╗Ö phß║¡n duyß╗çt');return}
+ if(a==='duyet'){const kq=await goi(e.target,'ctDuyet',r.id);if(kq)capNhat(kq,kq.trangThai==='─É├ú duyß╗çt'?'─É├ú ph├¬ duyß╗çt ΓÇö tß╗¥ tr├¼nh c├│ hiß╗çu lß╗▒c':'─É├ú k├╜, chuyß╗ân '+KY[kq.buoc]);return}
+ if(a==='tra'){const ly=prompt('L├╜ do trß║ú lß║íi:');if(!ly||!ly.trim())return;const kq=await goi(e.target,'ctTraLai',r.id,ly);if(kq)capNhat(kq,'─É├ú trß║ú lß║íi ng╞░ß╗¥i lß║¡p');return}
+ if(a==='nopBc'){const kq0=$('#b_kq').value.trim();if(!kq0){$('#b_kq').classList.add('miss');return toast('Ch╞░a nhß║¡p kß║┐t quß║ú c├┤ng t├íc')}
+  const kq=await goi(e.target,'ctBaoCao',r.id,kq0,Object.fromEntries([...document.querySelectorAll('.tt')].map(i=>[i.dataset.k,soTien(i.value)])));if(kq)capNhat(kq,'─É├ú nß╗Öp b├ío c├ío quyß║┐t to├ín');return}
 };
+$('#retry').onclick=()=>tai();
 $('#moi').onclick=()=>{chon=null;veDs();const u=D.user;
  form({id:'',tu:'',den:'',diaDiem:'',boPhan:u.bp||'',phuTrach:u.ten,thanhPhan:[{ten:u.ten,bp:u.bp||''}],mucDich:'',noiDung:'',kinhPhi:{}})};
  $('#login').onsubmit=e=>e.preventDefault();
  $('#out').onclick=()=>{if(!EMBED)location.href='/api/auth?action=dang-xuat'};
-function ve(){veDs();const r=D.rows.find(x=>x.id===chon);if(r)xem(r);else $('#pane').innerHTML='<p class="empty">Chọn một tờ trình bên trái, hoặc bấm “+ Tạo tờ trình”.</p>'}
+function ve(){veDs();const r=D.rows.find(x=>x.id===chon);if(r)xem(r);else $('#pane').innerHTML='<p class="empty">Chß╗ìn mß╗Öt tß╗¥ tr├¼nh b├¬n tr├íi, hoß║╖c bß║Ñm ΓÇ£+ Tß║ío tß╗¥ tr├¼nhΓÇ¥.</p>'}
 let tt;function toast(m){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),3000)}
  if(EMBED){document.querySelector('header.band').hidden=true;$('#login').hidden=true;$('#out').hidden=true;$('main').style.margin='0';$('main').style.padding='10px';document.querySelectorAll('.who a').forEach(a=>a.hidden=true)}
  tai();

@@ -209,7 +209,7 @@
     }catch(e){ewThongBaoLoi(box,e);}
   }
   if(SSO){
-    window.pgCongTac=function(){return '<iframe title="Quản lý công tác" src="/nhat-ky-sheet/cong-tac/?embed=ework" style="width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:12px;background:#eef1f7"></iframe>';};
+    window.pgCongTac=function(){setTimeout(function(){var body=document.getElementById('ewCtBody');if(!body)return;var toast=document.createElement('div');toast.textContent='Lỗi: Chưa cấu hình kết nối Apps Script cho Nhật ký.';toast.style.cssText='position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:#26315d;color:#fff;border-radius:8px;padding:10px 16px;z-index:1000;font-size:13px';document.body.appendChild(toast);setTimeout(function(){toast.remove()},3500)},0);return '<div id="ewCtApp" style="min-height:calc(100vh - 150px);background:#eef1f7"><div id="ewCtBody" style="min-height:calc(100vh - 210px);background:#eef1f7"></div></div>';};
     window.pgTkDs=function(){
       setTimeout(ewTaiDsLoad,0);
       return '<div class="ph"><h1>Tài khoản hệ thống</h1><span class="stamp">Dữ liệu thật từ AVANTA</span><div class="sp"></div><button class="btn pri" onclick="__ewTkThem()">+ Tạo tài khoản</button></div>'
