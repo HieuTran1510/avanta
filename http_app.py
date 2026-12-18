@@ -117,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
             fn, args = body.get("fn"), body.get("args", [])
             allowed = {"taiDuLieu", "goiYMa", "luu", "capNhatTrangThai", "xoa", "khoiPhuc",
                        "ctTai", "ctLuu", "ctDuyet", "ctTraLai", "ctXoa", "ctBaoCao", "khTai", "khLuu",
-                       "donTai", "donLuu"}
+                       "donTai", "donLuu", "donXoa"}
             if fn not in allowed or not isinstance(args, list) or len(args) > 10:
                 return self.send(400, {"ok": False, "error": "Yêu cầu Apps Script không hợp lệ."})
             if fn == "ctLuu" and (not isinstance(args[0], dict) or not isinstance(args[1], bool)):
@@ -132,9 +132,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(400, {"ok": False, "error": "Loại đơn không hợp lệ."})
             if fn == "donLuu" and (len(args) != 2 or args[0] not in ("bg", "ts", "hd") or not isinstance(args[1], dict)):
                 return self.send(400, {"ok": False, "error": "Dữ liệu đơn không hợp lệ."})
+            if fn == "donXoa" and (len(args) != 2 or args[0] not in ("bg", "ts", "hd") or not isinstance(args[1], str)):
+                return self.send(400, {"ok": False, "error": "Xóa đơn không hợp lệ."})
             limits = {"taiDuLieu": 0, "goiYMa": 3, "luu": 1, "capNhatTrangThai": 3, "xoa": 1,
                       "khoiPhuc": 1, "ctTai": 0, "ctLuu": 2, "ctDuyet": 1, "ctTraLai": 2,
-                      "ctXoa": 1, "ctBaoCao": 3, "khTai": 0, "khLuu": 5, "donTai": 1, "donLuu": 2}
+                      "ctXoa": 1, "ctBaoCao": 3, "khTai": 0, "khLuu": 5, "donTai": 1, "donLuu": 2, "donXoa": 2}
             if len(args) != limits[fn]:
                 return self.send(400, {"ok": False, "error": "Số tham số yêu cầu không hợp lệ."})
             try:

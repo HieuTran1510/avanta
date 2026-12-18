@@ -314,6 +314,7 @@ function hdTai(i){const h=HDS[i];return mbXuat('hd'+h.loai,h,`${loaiOf(h).hau.sl
 function hdText(h){const b=h.b,L=loaiOf(h),gt=hdGiaTri(h);return `${L.full} ${h.so} – ký ngày ${dmy(h.ngay)}\nBên B: ${b.ten}\nĐịa chỉ: ${b.dia_chi}\nMST: ${b.mst}\nĐại diện: ${b.dai_dien} – ${b.chuc_vu}${b.dien_thoai?'\nĐiện thoại: '+b.dien_thoai:''}${b.email?'\nEmail: '+b.email:''}
 ${h.loai==='nt'?'':'Nội dung: '+hdNoiDung(h)+'\n'}${gt?GT_NHAN[h.loai]+': '+vnd(gt)+' đ\n':''}${HAN_NHAN[h.loai]}: ${dmy(hdHan(h))}`}
 function hdSetSt(i,st){HDS[i].st=st;donLuuSync('hd',HDS[i]);draw();toast('Đã chuyển: '+st)}
+async function hdXoa(i){const h=HDS[i];if(!(typeof laAdmin==='function'&&laAdmin())){toast('Chỉ Admin mới xóa được hợp đồng');return}if(!h||!confirm('Xóa hợp đồng '+h.so+' của khách '+h.b.ten+'? Dữ liệu trên Sheet cũng bị xóa hẳn.'))return;const ok=await donXoaSync('hd',h);if(ok===false)return;HDS.splice(i,1);hdV={v:'list'};draw();toast('Đã xóa hợp đồng '+h.so)}
 function hdView(i){
   const h=HDS[i],L=loaiOf(h),gt=hdGiaTri(h);
   return `<div class="ph"><button class="btn" onclick="hdV={v:'list'};draw()">‹ Danh sách</button><h1>${escH(h.so)}</h1><span class="badge ${stCls(h.st)}">${escH(h.st)}</span><span class="stamp">${escH(h.b.ten)}</span></div>
@@ -327,7 +328,8 @@ function hdView(i){
       <div class="row2"><span>Trạng thái</span><select onchange="hdSetSt(${i},this.value)" style="border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit">${ST_HD[h.loai].map(s=>`<option ${s===h.st?'selected':''}>${s}</option>`).join('')}</select></div>
       <div class="acts"><button class="btn pri" onclick="hdTai(${i})">⬇ Tải file Word</button>
         <button class="btn" onclick="copyText(hdText(HDS[${i}]))">Sao chép thông tin</button>
-        <button class="btn" onclick="bgNew();bgD.kh=HDS[${i}].b.ten;keepView=1;location.hash='bao-gia'">Lập báo giá cho khách này</button></div>
+        <button class="btn" onclick="bgNew();bgD.kh=HDS[${i}].b.ten;keepView=1;location.hash='bao-gia'">Lập báo giá cho khách này</button>
+        ${(typeof laAdmin==='function'&&laAdmin())?`<button class="btn bad" onclick="hdXoa(${i})">Xóa hợp đồng</button>`:''}</div>
       ${mbCo('hd'+h.loai)?`<p style="color:var(--ok);font-size:12px;margin:14px 0 0">✓ File Word xuất theo mẫu công ty: ${escH(MAU['hd'+h.loai].fname)} (v${MAU['hd'+h.loai].ver}).</p>`:`<p style="color:var(--muted);font-size:12px;margin:14px 0 0">${MB_TT['hd'+h.loai]==='dang'?'Đang nạp mẫu công ty… ':String(MB_TT['hd'+h.loai]||'').startsWith('lỗi')?'<span style="color:var(--bad)">Không nạp được mẫu công ty ('+escH(MB_TT['hd'+h.loai])+').</span> ':''}Đang dùng mẫu tạm của app. Cập nhật mẫu Word của công ty tại <a href="#tai-khoan-t3">Quản trị hệ thống › Mẫu biểu</a>.</p>`}
     </div></div>`;
 }

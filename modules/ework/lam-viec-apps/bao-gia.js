@@ -74,6 +74,11 @@ function donLuuSync(loai,rec){
   return donApi('donLuu',loai,payload).then(res=>{if(res&&res.id)rec._donId=res.id;return res})
     .catch(e=>{try{toast('Chưa đồng bộ lên Sheet: '+e.message)}catch(_){}return null});
 }
+function donXoaSync(loai,rec){
+  if(!donCoSSO()||!rec||!rec._donId)return Promise.resolve(true);
+  return donApi('donXoa',loai,rec._donId).then(()=>true)
+    .catch(e=>{try{toast('Chưa xóa được trên Sheet: '+e.message)}catch(_){}return false});
+}
 async function donNapTuSheet(){
   if(!donCoSSO())return;
   try{
@@ -217,6 +222,7 @@ function bgSave(gui){
   bgD=null;bgV={v:'view',i};draw();scrollTo(0,0);toast(gui?'Đã lưu – đánh dấu đã gửi khách':'Đã lưu nháp');
 }
 function bgSetSt(i,st,ct){const b=BGS[i];b.st=st;b.ls.push({t:nowS(),ai:ME,ct:ct||st});donLuuSync('bg',b);draw();toast(ct||st)}
+async function bgXoa(i){const b=BGS[i];if(!(typeof laAdmin==='function'&&laAdmin())){toast('Chỉ Admin mới xóa được báo giá');return}if(!b||!confirm('Xóa báo giá '+b.so+' của khách '+b.kh+'? Dữ liệu trên Sheet cũng bị xóa hẳn.'))return;const ok=await donXoaSync('bg',b);if(ok===false)return;BGS.splice(i,1);bgV={v:'list'};draw();toast('Đã xóa báo giá '+b.so)}
 function bgTsktOf(ma,kh){const k=TSK.filter(t=>t.items.some(x=>x.ma===ma)).sort((a,b)=>(b.kh===kh)-(a.kh===kh)||b.ngay.localeCompare(a.ngay))[0];return k?{so:k.so,ts:k.items.find(x=>x.ma===ma).ts}:null}
 function bgDoc(b){
   const t=bgTien(b),[y,m,d]=b.ngay.split('-');
@@ -244,7 +250,7 @@ function bgView(i){
   if(b.st==='Đã gửi')A.push(`<button class="btn pri" onclick="bgSetSt(${i},'Trúng / ký HĐ','Cập nhật kết quả: Trúng / ký HĐ')">Khách đồng ý – trúng</button>`,`<button class="btn" onclick="bgSetSt(${i},'Không trúng','Cập nhật kết quả: Không trúng')">Không trúng</button>`);
   if(b.st==='Trúng / ký HĐ')A.push(`<button class="btn pri" onclick="toast('Module Hợp đồng đang thiết kế – sẽ tạo hợp đồng từ báo giá này')">Tạo hợp đồng từ báo giá</button>`);
   if(b.st==='Nháp'||b.st==='Chờ duyệt')A.push(`<button class="btn" onclick="bgEdit(${i})">Sửa báo giá</button>`);
-  A.push(`<button class="btn" onclick="bgDup(${i})">Nhân bản</button>`,`<button class="btn" onclick="copyText(bgText(BGS[${i}]))">Sao chép nội dung</button>`,`<a class="btn" href="#bao-gia-t1">Xem TSKT</a>`,`<button class="btn" onclick="mbXuat('bg',BGS[${i}],'Bao gia '+BGS[${i}].so+' - '+BGS[${i}].kh)">⬇ Tải file Word</button>`);
+  A.push(`<button class="btn" onclick="bgDup(${i})">Nhân bản</button>`,`<button class="btn" onclick="copyText(bgText(BGS[${i}]))">Sao chép nội dung</button>`,`<a class="btn" href="#bao-gia-t1">Xem TSKT</a>`,`<button class="btn" onclick="mbXuat('bg',BGS[${i}],'Bao gia '+BGS[${i}].so+' - '+BGS[${i}].kh)">⬇ Tải file Word</button>`,`${(typeof laAdmin==='function'&&laAdmin())?'<button class="btn bad" onclick="bgXoa(${i})">Xóa báo giá</button>':''}`);
   return `<div class="ph"><button class="btn" onclick="bgBack()">‹ Danh sách</button><h1>${escH(b.so)}</h1>${badge(b.st,BG_C)}<span class="stamp">${escH(b.kh)}</span></div>
   <div class="vw">${bgDoc(b)}
     <div class="card side"><h3 style="margin-bottom:8px">Thông tin</h3>
@@ -424,10 +430,11 @@ function tsDriveHtml(i){const t=TSK[i],d=t.drive;
   :t.driveLoi&&!tsDang?`<p style="color:var(--bad);font-size:12.5px;margin:0 0 8px">Chưa tạo được link: ${escH(t.driveLoi)}</p><div class="acts"><button class="btn pri" onclick="tsDrive(${i})">Thử lại</button></div>`
   :`<p style="color:var(--muted);font-size:13px;margin:0">⏳ Đang tự tạo link Drive…</p>`}`}
 function tsSetSt(i,st){TSK[i].st=st;donLuuSync('ts',TSK[i]);draw();toast('Đã chuyển sang “'+st+'”')}
+async function tsXoa(i){const t=TSK[i];if(!(typeof laAdmin==='function'&&laAdmin())){toast('Chỉ Admin mới xóa được TSKT');return}if(!t||!confirm('Xóa TSKT '+t.so+' của khách '+t.kh+'? Dữ liệu trên Sheet cũng bị xóa hẳn.'))return;const ok=await donXoaSync('ts',t);if(ok===false)return;TSK.splice(i,1);tsV={v:'list'};draw();toast('Đã xóa TSKT '+t.so)}
 function tsView(i){
   const t=TSK[i],A=[];
   if(t.st==='Nháp'||t.st==='Đã duyệt')A.push(`<button class="btn pri" onclick="tsSetSt(${i},'Đã gửi')">Đánh dấu đã gửi khách</button>`,`<button class="btn" onclick="tsEdit(${i})">Sửa</button>`);
-  A.push(`<button class="btn" onclick="tsDup(${i})">Nhân bản cho khách khác</button>`,`<button class="btn" onclick="copyText(tsText(TSK[${i}]))">Sao chép nội dung</button>`,`<button class="btn" onclick="mbXuat('tskt',TSK[${i}],tsTen(TSK[${i}]))">⬇ Tải file Word</button>`);
+  A.push(`<button class="btn" onclick="tsDup(${i})">Nhân bản cho khách khác</button>`,`<button class="btn" onclick="copyText(tsText(TSK[${i}]))">Sao chép nội dung</button>`,`<button class="btn" onclick="mbXuat('tskt',TSK[${i}],tsTen(TSK[${i}]))">⬇ Tải file Word</button>`,`${(typeof laAdmin==='function'&&laAdmin())?'<button class="btn bad" onclick="tsXoa(${i})">Xóa TSKT</button>':''}`);
   return `<div class="ph"><button class="btn" onclick="tsBack()">‹ Danh sách</button><h1>${escH(t.so)}</h1>${badge(t.st,TS_C)}<span class="stamp">${escH(t.kh)}</span></div>
   <div class="vw">${tsDoc(t)}
     <div class="card side"><h3 style="margin-bottom:8px">Thông tin</h3>
