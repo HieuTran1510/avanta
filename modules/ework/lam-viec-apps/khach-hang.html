@@ -382,12 +382,12 @@ function dbTT(ten,tay){
     .map(([cdt,x])=>({ten:cdt,tinh:x.tinh,kenh:'ETC',ta:x.ta>0,tt:`Trúng thầu ${TT.nam}${x.ld?' (liên danh)':''}: ${x.n} mặt hàng · ${fmt(Math.round(x.ds))} đ${x.ta?` · HÀNG TA ${x.ta} mặt hàng (${[...x.tah].join(', ')})`:' · chưa có hàng ta'} · hãng: ${[...x.hang].filter(Boolean).join(', ')} · gần nhất ${x.ngay}`}));
 }
 async function tai(){
-  if(!token)return hienLogin();
+  if(!token&&!window.EWORK_SSO_PAGE)return hienLogin();
   $('#login').hidden=true;$('#app').hidden=false;
-  try{S=await api('khTai')}catch(e){return loi(e)}
+  try{S=await api('khTai');if(window.EWORK_SSO_PAGE){S.user.ten=window.EWORK_SSO.ten;S.user.ql=false;}}catch(e){return loi(e)}
   homNay=S.homNay;
   $('#who').hidden=false;$('#kpis').hidden=false;$('#uten').textContent=S.user.ten;$('#dangTai').hidden=true;$('#secI').hidden=false;
-  if(S.user.ql){$('#nvWrap').hidden=false;const cu=$('#nv').value;
+  if(S.user.ql&&!window.EWORK_SSO_PAGE){$('#nvWrap').hidden=false;const cu=$('#nv').value;
     $('#nv').innerHTML='<option value="">Tất cả nhân viên</option>'+S.nv.map(n=>`<option>${esc(n)}</option>`).join('');$('#nv').value=S.nv.includes(cu)?cu:''}
   if(!$('#tu').value)datKhung('quy');
   bung();ve();taiTT();

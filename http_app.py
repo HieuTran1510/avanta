@@ -257,8 +257,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not kq:
                     return self._ework_send(503, {"loi": "Chưa lấy được dữ liệu bán hàng từ Sheet BÁN HÀNG."}, "application/json; charset=utf-8")
                 if user.get("vai_tro") not in ("admin", "quan_ly") and not user.get("quan_tri"):
-                    names = [x for x in (user.get("kq_nv"), user.get("cv_nv"), user.get("ten")) if x]
-                    kq = {**kq, "csv": ework_service.bh_filter_csv(kq["csv"], names)}
+                    names = [x for x in (user.get("kq_nv"), user.get("cv_nv")) if x]
+                    kq = {**kq, "csv": ework_service.bh_filter_csv(kq["csv"], names or ())}
                 return self._ework_send(200, kq, "application/json; charset=utf-8")
             if u.path == "/api/ework/drive" and self.command == "GET":
                 kq = ework_service.drive(p.get("id", ""), p.get("kieu", ""), getattr(v, "SSL_CTX", None))

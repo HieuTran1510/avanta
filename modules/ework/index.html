@@ -725,7 +725,7 @@ function pgSubFrame(m,sub){
 function pgApp(m){const sp=SPEC[m.id];
   // nguồn doanh số (sheet BÁN HÀNG) – chỉ admin thấy
   const bh=m.id==='khach-hang'&&laAdmin()&&typeof BH_NGUON!=='undefined'?`<div class="bhbar"><span class="bhsrc">📊 Doanh số gắn theo khách hàng từ sheet <a href="${escH(BH_NGUON.link)}" target="_blank" rel="noopener">${escH(BH_NGUON.ten||'BÁN HÀNG')}</a> · ${BH_NGUON.dong.toLocaleString('vi-VN')} dòng · cập nhật ${dmy(BH_NGUON.ngay)}</span><span class="sp"></span><button class="btn" onclick="bhDongBo()">↻ Lấy lại từ Sheet</button><button class="btn" onclick="bhSheet()">🔗 Đổi Sheet</button></div>`:'';
-  return bh+`<iframe class="appf${bh?' cobar':''}" src="${sp.app}" title="${sp.appName}"></iframe>`}
+  return bh+`<iframe class="appf${bh?' cobar':''}" src="${sp.app}" title="${sp.appName}" onload="window.eworkInjectFrame&&window.eworkInjectFrame(this)"></iframe>`}
 
 /* ========== Router ========== */
 function draw(keepFocus){

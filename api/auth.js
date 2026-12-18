@@ -153,8 +153,6 @@ const pub = u => ({ id: u.id, ten: u.ten, email: u.email, sdt: u.sdt, vai_tro: u
   ten_vai_tro: (ROLES[u.vai_tro] || {}).ten || u.vai_tro, trang_thai: u.trang_thai, tabs: tabsOf(u), module_roles: moduleRolesOf(u), kq_nv: kqOf(u), cv_nv: u.cv_nv || "",
   ngon_ngu: u.ngon_ngu || "vi",
   tao_luc: u.tao_luc, duyet_luc: u.duyet_luc, dang_nhap_cuoi: u.dang_nhap_cuoi });
-module.exports.customerNames = customerNames;
-
 function body(req) {
   if (req.body && typeof req.body === "object") return req.body;
   try { return JSON.parse(req.body || "{}"); } catch (e) { return {}; }
